@@ -1,3 +1,8 @@
+/*!
+ * Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Custom border and radius utilities
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
+ */
 .border-1 {
   border-width: 1px !important;
 }
@@ -27,15 +32,15 @@
 }
 
 .rounded-1 {
-  border-radius: 0.2rem !important;
-}
-
-.rounded-2 {
   border-radius: 0.25rem !important;
 }
 
+.rounded-2 {
+  border-radius: 0.375rem !important;
+}
+
 .rounded-3 {
-  border-radius: 0.3rem !important;
+  border-radius: 0.5rem !important;
 }
 
 .rounded-4 {

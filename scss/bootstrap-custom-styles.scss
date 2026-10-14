@@ -1,6 +1,17 @@
-// bootstrap-custom-style.scss
+/*!
+ * Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Custom border and radius utilities
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
+ */
 
-// Import Bootstrap 4.6.2 variables, mixins
+// Set extension defaults before loading Bootstrap's default variables.
+$border-radius: .375rem !default;
+$border-radius-sm: .25rem !default;
+$border-radius-lg: .5rem !default;
+$border-radius-xl: 1rem !default;
+$border-radius-xxl: 2rem !default;
+
+// Import Bootstrap 4.6.2 variables and mixins without generating component CSS.
 @import "./functions";
 @import "./variables";
 @import "./mixins";
@@ -12,8 +23,8 @@ $border-widths: (
   2: 2px,
   3: 3px,
   4: 4px,
-  5: 5px,
-);
+  5: 5px
+) !default;
 // stylelint-disable declaration-no-important
 @each $key, $value in $border-widths {
   .border-#{$key} {
@@ -21,14 +32,6 @@ $border-widths: (
   }
 }
 // stylelint-enable declaration-no-important
-
-// Define custom border radius
-// Apply Bootstrap 5 border radius styles
-$border-radius: .375rem !default;
-$border-radius-sm: .25rem !default;
-$border-radius-lg: .5rem !default;
-$border-radius-xl: 1rem !default;
-$border-radius-xxl: 2rem !default;
 
 // stylelint-disable property-disallowed-list, declaration-no-important
 .rounded-xl {

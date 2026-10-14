@@ -1,0 +1,40 @@
+name: Custom CSS
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    defaults:
+      run:
+        working-directory: build/custom-breakpoints
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: build/custom-breakpoints/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Lint extension source and build scripts
+        run: npm run lint
+      - name: Install test browser
+        run: npx playwright install --with-deps chromium
+      - name: Build and run breakpoint regression tests
+        run: npm test
+      - name: Verify committed CSS and source maps are current
+        run: git diff --exit-code -- ../../dist/css/bootstrap-custom-breakpoints* ../../dist/css/bootstrap-custom-styles*

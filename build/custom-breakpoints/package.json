@@ -1,0 +1,26 @@
+{
+  "name": "bootstrap-custom-breakpoints-build",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build and verify the additive Bootstrap 4.6.2 breakpoint and custom style sheets.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "lint": "eslint *.js && stylelint ../../scss/bootstrap-custom-*.scss --config .stylelintrc.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "autoprefixer": "10.6.1",
+    "clean-css": "5.3.3",
+    "postcss": "8.5.30",
+    "sass": "1.105.1"
+  },
+  "devDependencies": {
+    "eslint": "8.57.1",
+    "playwright": "1.62.1",
+    "stylelint": "14.9.1",
+    "stylelint-config-twbs-bootstrap": "4.0.0"
+  }
+}
