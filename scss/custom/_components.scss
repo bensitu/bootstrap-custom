@@ -1,0 +1,162 @@
+@use "sass:list";
+@use "sass:map";
+@use "./bootstrap" as *;
+
+// Bootstrap 4's navbar container rules only cover direct responsive children.
+@function navbar-containers($widths) {
+  $selectors: ();
+  @each $size in map.keys($widths) {
+    $selectors: list.append($selectors, "> .container-#{$size}", comma);
+  }
+  @return $selectors;
+}
+
+@mixin navbar-layout($infix, $children) {
+  .navbar-expand#{$infix} {
+    flex-flow: row nowrap;
+    justify-content: flex-start;
+
+    #{$children} {
+      flex-wrap: nowrap;
+    }
+
+    .navbar-nav {
+      flex-direction: row;
+
+      .dropdown-menu { position: absolute; }
+
+      .nav-link {
+        padding-right: $navbar-nav-link-padding-x;
+        padding-left: $navbar-nav-link-padding-x;
+      }
+    }
+
+    .navbar-nav-scroll { overflow: visible; }
+
+    .navbar-collapse {
+      display: flex !important; // stylelint-disable-line declaration-no-important
+      flex-basis: auto;
+    }
+
+    .navbar-toggler { display: none; }
+  }
+}
+
+@mixin horizontal-list($infix) {
+  .list-group-horizontal#{$infix} {
+    flex-direction: row;
+
+    > .list-group-item {
+      &:first-child {
+        @include border-bottom-left-radius($list-group-border-radius);
+        @include border-top-right-radius(0);
+      }
+
+      &:last-child {
+        @include border-top-right-radius($list-group-border-radius);
+        @include border-bottom-left-radius(0);
+      }
+
+      &.active { margin-top: 0; }
+
+      + .list-group-item {
+        border-top-width: $list-group-border-width;
+        border-left-width: 0;
+
+        &.active {
+          margin-left: -$list-group-border-width;
+          border-left-width: $list-group-border-width;
+        }
+      }
+    }
+  }
+}
+
+// A larger dialog follows each smaller modal limit until its own tier.
+@mixin modals($breakpoints, $widths) {
+  $limits: map.merge((lg: $modal-lg, xl: $modal-xl), $widths);
+  @each $tier, $limit in $limits {
+    @if map.has-key($breakpoints, $tier) {
+      $dialogs: ();
+      @each $name in map.keys($widths) {
+        @if map.get($breakpoints, $name) >= map.get($breakpoints, $tier) {
+          $dialogs: list.append($dialogs, ".modal-#{$name}", comma);
+        }
+      }
+      @include media-breakpoint-up($tier, $breakpoints) {
+        #{$dialogs} { max-width: $limit; }
+      }
+    }
+  }
+}
+
+@mixin responsive($breakpoints, $widths) {
+  $added: navbar-containers($widths);
+  $all: list.join(("> .container", "> .container-fluid"), navbar-containers(map.merge($container-max-widths, $widths)), comma);
+
+  .navbar {
+    #{$added} {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  // Teach existing navbar expansion classes about the added containers.
+  // The last original tier produces the unconditional .navbar-expand rules.
+  @each $tier in map.keys($grid-breakpoints) {
+    $next: breakpoint-next($tier);
+    .navbar-expand#{breakpoint-infix($next)} {
+      @include media-breakpoint-down($tier) {
+        #{$added} {
+          padding-right: 0;
+          padding-left: 0;
+        }
+      }
+      @include media-breakpoint-up($next) {
+        #{$added} { flex-wrap: nowrap; }
+      }
+    }
+  }
+
+  @each $tier in map.keys($widths) {
+    $infix: breakpoint-infix($tier, $breakpoints);
+    // Bootstrap 4's down() includes the supplied tier. Stop before this one.
+    $previous: list.nth(map.keys($breakpoints), list.index(map.keys($breakpoints), $tier) - 1);
+    @include media-breakpoint-down($previous, $breakpoints) {
+      .navbar-expand#{$infix} {
+        #{$all} {
+          padding-right: 0;
+          padding-left: 0;
+        }
+      }
+
+      .table-responsive#{$infix} {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+
+        > .table-bordered { border: 0; }
+      }
+    }
+
+    @include media-breakpoint-up($tier, $breakpoints) {
+      @include navbar-layout($infix, $all);
+      @include horizontal-list($infix);
+
+      .dropdown-menu#{$infix}-left {
+        right: auto;
+        left: 0;
+      }
+
+      .dropdown-menu#{$infix}-right {
+        right: 0;
+        left: auto;
+      }
+    }
+  }
+
+  @include modals($breakpoints, $widths);
+}

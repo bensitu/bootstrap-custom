@@ -7,6 +7,8 @@ const crypto = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 const { chromium, firefox, webkit } = require('playwright')
 const sass = require('sass')
+const postcss = require('postcss')
+const { componentFixture, readComponents, checkComponents } = require('./components')
 
 const root = path.resolve(__dirname, '../..')
 const directory = path.join(root, 'dist/css')
@@ -31,6 +33,30 @@ function originalHashes() {
   return Object.fromEntries(fs.readdirSync(directory)
     .filter(file => /^bootstrap(?:-grid|-reboot)?(?:\.min)?\.css(?:\.map)?$/.test(file))
     .map(file => [file, crypto.createHash('sha256').update(fs.readFileSync(path.join(directory, file))).digest('hex')]))
+}
+
+function testBreakpointCoverage(suffix) {
+  const classes = filename => {
+    const sheet = postcss.parse(fs.readFileSync(path.join(directory, filename), 'utf8'))
+    const names = new Set()
+    sheet.walkRules(rule => {
+      if (filename.startsWith(name)) {
+        assert.ok(rule.parent.name === 'media' && /^screen(?: and |$)/.test(rule.parent.params),
+          `${rule.selector} must only apply to screens`)
+      }
+      for (const match of rule.selector.matchAll(/\.([a-z][\w-]*)/g)) {
+        names.add(match[1])
+      }
+    })
+    return names
+  }
+  const original = classes(`bootstrap.${suffix}`)
+  const extension = classes(`${name}.${suffix}`)
+  const xl = [...original].filter(key => /-xl(?:-|$)/.test(key))
+  for (const bp of Object.keys(breakpoints)) {
+    const variants = xl.map(key => key.replace(/-xl(?=-|$)/, '-' + bp))
+    equal(variants.filter(key => !extension.has(key)), [], `Missing ${bp} equivalents of Bootstrap xl classes`)
+  }
 }
 
 function testSassImports() {
@@ -236,9 +262,12 @@ async function test(browser, filename) {
   try {
     const baseline = await context.newPage()
     const page = await context.newPage()
-    const original = fs.readFileSync(path.join(directory, 'bootstrap.css'), 'utf8')
+    const original = fs.readFileSync(path.join(directory, filename.endsWith('.min.css') ? 'bootstrap.min.css' : 'bootstrap.css'), 'utf8')
+    const html = `<style>${original}</style>${fixture()}${utilityFixture()}
+      ${Object.keys(breakpoints).map(regressionFixture).join('')}
+      ${Object.keys(breakpoints).map(componentFixture).join('')}`
     for (const target of [baseline, page]) {
-      await target.setContent(`<style>${original}</style>${fixture()}${utilityFixture()}${Object.keys(breakpoints).map(regressionFixture).join('')}`)
+      await target.setContent(html)
     }
     await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename), 'utf8') })
     for (const width of widths) {
@@ -246,6 +275,7 @@ async function test(browser, filename) {
       await page.setViewportSize({ width, height: 4000 })
       equal(await snapshot(page), await snapshot(baseline), `${filename}: original styles at ${width}px`)
       await testUtilities(page, width)
+      checkComponents(await readComponents(page), width, breakpoints, equal)
       const { grid, container, crossDisplay } = await measureGrid(page)
       const expectedMax = width >= 2000 ? 1800 : width >= 1600 ? 1540 : width >= 1400 ? 1320 : null
       const maxWidth = expectedMax ? expectedMax + 'px' : await baseline.locator('#container').evaluate(el => getComputedStyle(el).maxWidth)
@@ -274,6 +304,18 @@ async function test(browser, filename) {
     await page.emulateMedia({ media: 'print' })
     await baseline.emulateMedia({ media: 'print' })
     await testUtilities(page, null, true)
+    // WebKit can cache screen styles below display:none. Verify the live
+    // switch first, then measure freshly rendered components in print.
+    for (const target of [baseline, page]) {
+      const navbars = await target.locator('.navbar').evaluateAll(nodes => nodes.every(nav => getComputedStyle(nav).display === 'none'))
+      equal(navbars, true, 'All navbars are hidden in print')
+      await target.locator('[data-components]').evaluateAll(nodes => {
+        for (const node of nodes) {
+          node.replaceWith(node.cloneNode(true))
+        }
+      })
+    }
+    equal(await readComponents(page), await readComponents(baseline), 'Components preserve print styles')
     equal(await snapshot(page), await snapshot(baseline), `${filename}: original print styles`)
     const { printHidden, printVisible } = await measureGrid(page)
     equal(printHidden, 'none', 'Print hidden utility')
@@ -319,6 +361,8 @@ async function main() {
   equal(Object.keys(hashes).length, 12, 'All original CSS and map files are protected')
   execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'inherit' })
   equal(originalHashes(), hashes, 'Building the extension leaves original CSS and maps unchanged')
+  testBreakpointCoverage('css')
+  testBreakpointCoverage('min.css')
   for (const stylesheet of [name, 'bootstrap-custom-styles']) {
     for (const suffix of ['css', 'min.css']) {
       const map = JSON.parse(fs.readFileSync(path.join(directory, `${stylesheet}.${suffix}.map`), 'utf8'))

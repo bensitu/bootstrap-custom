@@ -8,6 +8,7 @@
 @use "sass:list";
 @use "sass:map";
 @use "./bootstrap" as *;
+@use "./components";
 @use "./utilities";
 
 // Keep the official breakpoint variables and source files unchanged.
@@ -60,33 +61,6 @@ $custom-all-breakpoints: map.merge($grid-breakpoints, $custom-grid-breakpoints);
   @each $breakpoint in map.keys($custom-grid-breakpoints) {
     .container-#{$breakpoint} {
       @include make-container();
-    }
-
-    .navbar > .container-#{$breakpoint} {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  // Match Bootstrap's collapsed and expanded states for the new containers.
-  @each $breakpoint in map.keys($grid-breakpoints) {
-    $next: breakpoint-next($breakpoint);
-    $infix: breakpoint-infix($next);
-
-    .navbar-expand#{$infix} {
-      @each $size in map.keys($custom-container-max-widths) {
-        > .container-#{$size} {
-          @include media-breakpoint-down($breakpoint) {
-            padding-right: 0;
-            padding-left: 0;
-          }
-          @include media-breakpoint-up($next) {
-            flex-wrap: nowrap;
-          }
-        }
-      }
     }
   }
 
@@ -154,6 +128,8 @@ $custom-all-breakpoints: map.merge($grid-breakpoints, $custom-grid-breakpoints);
       }
     }
   }
+
+  @include components.responsive($custom-all-breakpoints, $custom-container-max-widths);
 
   // Keep the smaller responsive rules before the larger ones in the cascade.
   @each $breakpoint in map.keys($custom-all-breakpoints) {
