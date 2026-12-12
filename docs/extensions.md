@@ -38,7 +38,7 @@ For flex and CSS Grid layouts, use native `gap`. In browsers without flex gap su
 | --- | --- |
 | Spacing | `gap-{bp}-2`, `row-gap-{bp}-2`, `column-gap-{bp}-2`, `g-{bp}-2`, `gx-{bp}-2`, `gy-{bp}-2`. Each accepts 0 through 5. |
 | Layout | `d-{bp}-grid`, `d-{bp}-inline-grid`, `row-cols-{bp}-auto`, `justify-content-{bp}-evenly`, `hstack`, `vstack`, `vr` |
-| Logical sides | `ms-{bp}-2`, `me-{bp}-auto`, `ps-{bp}-2`, `pe-{bp}-2`, `text-{bp}-start`, `text-{bp}-end`, `border-start`, `border-end`, `border-start-0`, `border-end-0` |
+| Logical sides | `ms-{bp}-2`, `me-{bp}-auto`, `ps-{bp}-2`, `pe-{bp}-2`, `text-{bp}-start`, `text-{bp}-end`, `float-{bp}-start`, `float-{bp}-end`, `border-start`, `border-end`, `border-start-0`, `border-end-0` |
 | Position | Pair `position-absolute` or `position-fixed` with `top-{bp}-0`, `bottom-{bp}-0`, `start-{bp}-0`, `end-{bp}-0`, `left-{bp}-0` or `right-{bp}-0`. Each accepts 0, 50 or 100. |
 | Alignment and layers | `translate-middle`, `translate-middle-x`, `translate-middle-y`, `sticky-{bp}-top`, `sticky-{bp}-bottom`, `z-n1`, `z-0` through `z-3` |
 | Overflow | `overflow-visible`, `overflow-scroll`, `overflow-x-{bp}-auto`, `overflow-y-{bp}-hidden`. Both axes accept auto, hidden, scroll and visible. |
@@ -50,6 +50,8 @@ For flex and CSS Grid layouts, use native `gap`. In browsers without flex gap su
 | Shadows | `shadow-xs`, `shadow-md`, `shadow-xl`, `shadow-xxl`, `shadow-inner`, `shadow-hover` |
 
 Logical sides follow the element's writing direction. The original Bootstrap 4 left and right classes keep their physical meaning. Use native `disabled` on disabled buttons. Pointer events alone do not block keyboard activation.
+
+These helpers target modern browsers. Mixing responsive grid and display helpers with Bootstrap 4 classes uses `:where()`. Logical positioning, CSS Grid and sticky cells depend on browser support for those CSS features.
 
 ### Media ratios
 

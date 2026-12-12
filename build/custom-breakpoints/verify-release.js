@@ -91,7 +91,7 @@ async function smokeTest() {
     const css = html.match(/<link href="\/docs\/4\.6\/dist\/css\/bootstrap\.min\.css"[^>]*>/)[0]
     const jquery = html.match(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/jquery@[^"]+"[^>]*><\/script>/)[0]
     const bundle = html.match(/<script src="\/docs\/4\.6\/dist\/js\/bootstrap\.bundle\.min\.js"[^>]*><\/script>/)[0]
-    const extensions = ['breakpoints', 'styles'].map(name => {
+    const extensions = ['breakpoints', 'styles', 'utilities', 'components'].map(name => {
       const file = `css/bootstrap-custom-${name}.min.css`
       return `<link rel="stylesheet" href="${docs}${file}" integrity="${files[file]}">`
     }).join('')
@@ -99,7 +99,7 @@ async function smokeTest() {
       const url = new URL(route.request().url())
       if (url.href === 'https://release.test/') {
         return route.fulfill({ contentType: 'text/html', body: `<!doctype html>${css}${extensions}
-          <main class="container"><button type="button" class="btn btn-primary rounded-3"
+          <main class="container hstack gap-2"><button type="button" class="btn btn-primary rounded-3 btn-xs"
           data-toggle="button" aria-pressed="false">Toggle</button></main>${jquery}${bundle}` })
       }
       if (url.href === jquery.match(/src="([^"]+)"/)[1]) {
@@ -118,6 +118,8 @@ async function smokeTest() {
     assert.deepEqual(errors, [])
     assert.equal(await button.getAttribute('aria-pressed'), 'true')
     assert.equal(await button.evaluate(node => getComputedStyle(node).borderTopLeftRadius), '8px')
+    assert.equal(await button.evaluate(node => getComputedStyle(node).fontSize), '12px')
+    assert.equal(await page.locator('main').evaluate(node => getComputedStyle(node).gap), '8px')
     assert.equal(await page.locator('main').evaluate(node => node.offsetWidth), 1320)
     assert.equal(await page.evaluate(() => window.jQuery.fn.button.Constructor.VERSION), bootstrap)
     console.log('Chromium loaded the minified release with integrity checks and toggled a Bootstrap button.')

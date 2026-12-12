@@ -4,25 +4,28 @@
 
 // Use the row's negative margins and column padding. Native flex gap would wrap two col-6 children.
 @mixin gutters($infix) {
-  @each $n, $size in $spacers {
-    $half: math.div($size, 2);
+  // Axis overrides follow every two-axis size at the same breakpoint.
+  @each $axis in g, gx, gy {
+    @each $n, $size in $spacers {
+      .row.#{$axis}#{$infix}-#{$n} {
+        @if $axis != gy {
+          &:not(.no-gutters) {
+            $half: math.div($size, 2);
+            margin-right: -$half;
+            margin-left: -$half;
 
-    .row.g#{$infix}-#{$n}:not(.no-gutters),
-    .row.gx#{$infix}-#{$n}:not(.no-gutters) {
-      margin-right: -$half;
-      margin-left: -$half;
+            > * {
+              padding-right: $half;
+              padding-left: $half;
+            }
+          }
+        }
+        @if $axis != gx {
+          margin-top: -$size;
 
-      > * {
-        padding-right: $half;
-        padding-left: $half;
+          > * { margin-top: $size; }
+        }
       }
-    }
-
-    .row.g#{$infix}-#{$n},
-    .row.gy#{$infix}-#{$n} {
-      margin-top: -$size;
-
-      > * { margin-top: $size; }
     }
   }
 }
@@ -42,8 +45,45 @@
   @return $selectors;
 }
 
+// Preserve Bootstrap's order within each tier: equal columns, row defaults,
+// then explicit widths. :where() keeps the extra parent at zero specificity.
+@mixin automatic-columns($infix, $tiers, $current) {
+  $auto: earlier(row-cols, auto, $tiers, $current);
+  @if $infix != "" {
+    :where(#{$auto}) > .col#{$infix} {
+      flex-basis: 0;
+      flex-grow: 1;
+      max-width: 100%;
+    }
+    @if $grid-row-columns > 0 {
+      @for $n from 1 through $grid-row-columns {
+        .row-cols#{$infix}-#{$n}:where(#{$auto}) {
+          @include row-cols($n);
+        }
+      }
+    }
+  }
+
+  .row-cols#{$infix}-auto > * {
+    @include make-col-auto();
+  }
+
+  $auto: list.append($auto, ".row-cols#{$infix}-auto", comma);
+  :where(#{$auto}) {
+    > .col#{$infix}-auto { @include make-col-auto(); }
+
+    @if $grid-columns > 0 {
+      @for $n from 1 through $grid-columns {
+        > .col#{$infix}-#{$n} { @include make-col($n); }
+      }
+    }
+  }
+}
+
 // stylelint-disable declaration-no-important
 @mixin responsive($infix, $tiers, $current) {
+  @include automatic-columns($infix, $tiers, $current);
+
   @if $infix != "" {
     $grids: earlier(d, (grid, inline-grid), $tiers, $current);
     @each $display in $displays {
@@ -60,13 +100,9 @@
       .text#{$infix}-#{$side}:where(#{$align}) { text-align: $side !important; }
     }
 
-    $auto: earlier(row-cols, auto, $tiers, $current);
-    @if $grid-row-columns > 0 {
-      @for $n from 1 through $grid-row-columns {
-        .row-cols#{$infix}-#{$n}:where(#{$auto}) {
-          @include row-cols($n);
-        }
-      }
+    $floats: earlier(float, (start, end), $tiers, $current);
+    @each $side in left, right, none {
+      .float#{$infix}-#{$side}:where(#{$floats}) { float: $side !important; }
     }
 
     .sticky#{$infix}-top {
@@ -81,17 +117,13 @@
   .justify-content#{$infix}-evenly { justify-content: space-evenly !important; }
   .text#{$infix}-start { text-align: start !important; }
   .text#{$infix}-end { text-align: end !important; }
+  .float#{$infix}-start { float: inline-start !important; }
+  .float#{$infix}-end { float: inline-end !important; }
 
   .sticky#{$infix}-bottom {
     position: sticky;
     bottom: 0;
     z-index: $zindex-sticky;
-  }
-
-  .row-cols#{$infix}-auto > * {
-    flex: 0 0 auto;
-    width: auto;
-    max-width: 100%;
   }
 }
 // stylelint-enable declaration-no-important

@@ -11,6 +11,7 @@ const componentFixture = `
   </div>
   <div id="controls">
     <a class="visually-hidden-focusable focus-ring" href="#table">Skip</a>
+    <button type="button" class="focus-ring" id="fixed" style="position:fixed">Action</button>
     <span class="visually-hidden">Loading</span>
     <div class="form-floating"><input id="name" class="form-control" placeholder=" "><label for="name">Name</label></div>
     <div class="form-floating"><select id="plan" class="custom-select"><option>A</option></select><label for="plan">Plan</label></div>
@@ -74,10 +75,12 @@ async function checkControls(page, equal) {
   equal(await style('.toast-container', 'pointerEvents'), 'none', 'Toast container does not block its surroundings')
   equal(await style('.toast', 'display'), 'none', 'Bootstrap still hides dismissed toasts')
   equal(await style('.visually-hidden', 'width'), '1px', 'Hidden description')
-  equal(await style('.focus-ring', 'width'), '1px', 'Skip link hidden at rest')
-  await page.locator('.focus-ring').focus()
-  equal(await style('.focus-ring', 'position'), 'static', 'Focused skip link is visible')
-  equal(await style('.focus-ring', 'outlineWidth'), '3px', 'Focus ring preserved')
+  equal(await style('.visually-hidden-focusable', 'width'), '1px', 'Skip link hidden at rest')
+  await page.locator('.visually-hidden-focusable').focus()
+  equal(await style('.visually-hidden-focusable', 'position'), 'static', 'Focused skip link is visible')
+  equal(await style('.visually-hidden-focusable', 'outlineWidth'), '3px', 'Focus ring preserved')
+  await page.locator('#fixed').focus()
+  equal(await style('#fixed', 'position'), 'fixed', 'Focus must not move a fixed control')
   equal(await style('.skeleton-circle', 'height'), '48px', 'Circle skeleton')
   equal(await page.locator('.list-group-item').evaluate(el =>
     getComputedStyle(el, '::before').content.includes('bc-item')), true, 'Numbered list')

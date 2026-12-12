@@ -88,7 +88,7 @@ function testBreakpointCoverage(framework, suffix) {
         if (!original || tokens.some(token => !original.has(token))) {
           continue
         }
-        if (selector === ':root') {
+        if (selector === ':root' && (filename.startsWith(name) || filename.startsWith(overlay))) {
           rule.walkDecls(decl => assert.match(decl.prop, /^--breakpoint-x{2,4}l$/))
           continue
         }
@@ -134,8 +134,9 @@ function testSassImports() {
   }
   const modules = compile(`@use "bootstrap"; @use "${name}"; @use "${styles}";`)
   equal(modules.includes(bootstrap) && modules.includes(radii), true, 'Dart Sass module integration')
-  const layered = compile(`@use "bootstrap"; @use "${overlay}"; @use "${styles}";`)
-  equal(layered.includes(bootstrap) && layered.includes(radii), true, 'Overlay preserves compiled Bootstrap Sass')
+  const layered = compile(['bootstrap', overlay, styles, ...addons].map(source => `@use "${source}";`).join('\n'))
+  equal(layered.includes(bootstrap) && layered.includes(radii), true, 'All optional modules preserve compiled Bootstrap Sass')
+  equal(layered.includes('.modal-fullscreen-xxxxl-down') && layered.includes('.g-xxxxl-5'), true, 'Combined add-on build')
   const custom = compile(`@use "${name}" with (
     $grid-columns: 6, $custom-grid-breakpoints: (wide: 1500px), $custom-container-max-widths: (wide: 1450px)
   );`)

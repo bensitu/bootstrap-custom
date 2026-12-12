@@ -6,7 +6,7 @@
     },
     {
       "path": "./dist/css/bootstrap-custom-utilities.min.css",
-      "maxSize": "9 kB"
+      "maxSize": "10 kB"
     },
     {
       "path": "./dist/css/bootstrap-custom-overlay.min.css",

@@ -13,6 +13,10 @@ const utilityFixture = `
       <div class="col-6">B</div>
     </div>
     <div class="row no-gutters gx-4"><div id="flush" class="col">C</div></div>
+    <div class="row g-4 gx-0 gy-1"><div class="col-6" id="axis">Spacing</div></div>
+    <div class="row row-cols-auto row-cols-md-2">
+      <div id="half" class="col-md-6 col-xl-3">A</div><div id="intrinsic" class="col-md-auto">B</div>
+    </div>
     <div id="auto" class="row row-cols-auto row-cols-md-2 row-cols-xl-auto">
       <div class="col">A</div><div class="col">B</div>
     </div>
@@ -23,6 +27,7 @@ const utilityFixture = `
     <span>A</span><div class="vr"></div><span>B</span>
   </div>
   <div id="logical" dir="rtl" class="ms-2 me-3 ps-1 pe-2 text-start text-md-center"></div>
+  <div dir="rtl" style="width: 100px"><div id="direction" class="border-start border-primary float-start float-md-none"></div></div>
   <div id="fit" class="object-fit-contain object-fit-md-cover overflow-x-auto overflow-y-hidden"></div>
   <div id="type" class="fw-medium fw-md-semibold fst-italic text-decoration-underline lh-1 text-primary text-opacity-50"></div>
   <div id="pointer" class="cursor-grab pe-none opacity-75 shadow-inner position-absolute top-0 end-0 z-n1"></div>`
@@ -41,6 +46,10 @@ async function testUtilityClasses(page, equal) {
           ...read('#row > .col-6', 'paddingRight', 'marginTop'), ...read('#row .row .col', 'paddingLeft'),
           ...read('#flush', 'paddingLeft')],
         auto: read('#auto > .col', 'flexBasis'),
+        gutters: read('#axis', 'paddingLeft', 'marginTop'),
+        columns: [...read('#half', 'flexBasis'), ...read('#intrinsic', 'flexBasis')],
+        direction: [...read('#direction', 'borderRightColor', 'borderRightWidth'),
+          document.querySelector('#direction').getBoundingClientRect().left],
         ratio: document.querySelector('#media').offsetHeight,
         grid: read('#grid', 'display', 'columnGap', 'rowGap'),
         stack: read('#stack', 'display', 'alignItems', 'justifyContent'),
@@ -57,6 +66,9 @@ async function testUtilityClasses(page, equal) {
     const y = width >= 1600 ? 0 : xl ? 24 : 8
     equal(result.row, [true, `${-x}px`, `${-y}px`, `${x}px`, `${y}px`, '15px', '0px'], 'Gutters preserve halves and nested rows')
     equal(result.auto, [md && !xl ? '50%' : 'auto'], 'Mixed automatic and numbered row columns')
+    equal(result.gutters, ['0px', '4px'], 'Axis spacing overrides a larger two-axis gutter')
+    equal(result.columns, [xl ? '25%' : md ? '50%' : 'auto', 'auto'], 'Explicit widths override automatic row columns')
+    equal(result.direction, ['rgb(0, 123, 255)', '1px', md ? 0 : 99], 'Logical border colors and RTL float')
     equal(result.ratio, 200, '3:2 ratio')
     equal(result.grid, [width >= 1400 ? 'none' : xl ? 'inline-grid' : md ? 'flex' : 'grid',
       md ? '16px' : '8px', xl ? '4px' : md ? '16px' : '8px'], 'Mixed grid and original display cascade')
@@ -75,13 +87,17 @@ async function testAddons(browser, framework, directory, suffix, tiers, equal) {
     const css = fs.readFileSync(path.join(framework, 'bootstrap.' + suffix), 'utf8')
     const markup = `<!doctype html><style>${css}</style>${utilityFixture}${componentFixture}`
     await page.setContent(markup)
-    for (const name of addons) {
-      await page.addStyleTag({ path: path.join(directory, name + '.' + suffix) })
-    }
+    const load = name => page.addStyleTag({ path: path.join(directory, name + '.' + suffix) })
+    const utilities = await load(addons[0])
     await testUtilityClasses(page, equal)
-    await testComponents(page, tiers, equal)
     await page.emulateMedia({ media: 'print' })
     equal(await page.locator('#grid').evaluate(el => getComputedStyle(el).columnGap), 'normal', 'Print ignores gaps')
+    await page.emulateMedia({ media: 'screen' })
+    await utilities.evaluate(el => el.remove())
+    await load(addons[1])
+    await testComponents(page, tiers, equal)
+    await page.emulateMedia({ media: 'print' })
+    equal(await page.locator('.skeleton-circle').evaluate(el => getComputedStyle(el).display), 'inline', 'Print ignores skeletons')
   } finally {
     await page.close()
   }
