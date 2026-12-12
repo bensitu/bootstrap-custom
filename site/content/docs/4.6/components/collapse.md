@@ -107,7 +107,7 @@ Using the [card]({{< docsref "/components/card" >}}) component, you can extend t
       </h2>
     </div>
 
-    <div id="collapseOne" class="collapse show" aria-labelledby="headingOne" data-parent="#accordionExample">
+    <div id="collapseOne" class="collapse show" role="region" aria-labelledby="headingOne" data-parent="#accordionExample">
       <div class="card-body">
         Some placeholder content for the first accordion panel. This panel is shown by default, thanks to the <code>.show</code> class.
       </div>
@@ -121,7 +121,7 @@ Using the [card]({{< docsref "/components/card" >}}) component, you can extend t
         </button>
       </h2>
     </div>
-    <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionExample">
+    <div id="collapseTwo" class="collapse" role="region" aria-labelledby="headingTwo" data-parent="#accordionExample">
       <div class="card-body">
         Some placeholder content for the second accordion panel. This panel is hidden by default.
       </div>
@@ -135,7 +135,7 @@ Using the [card]({{< docsref "/components/card" >}}) component, you can extend t
         </button>
       </h2>
     </div>
-    <div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-parent="#accordionExample">
+    <div id="collapseThree" class="collapse" role="region" aria-labelledby="headingThree" data-parent="#accordionExample">
       <div class="card-body">
         And lastly, the placeholder content for the third and final accordion panel. This panel is hidden by default.
       </div>

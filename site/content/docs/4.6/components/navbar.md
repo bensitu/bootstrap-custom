@@ -587,7 +587,7 @@ Sometimes you want to use the collapse plugin to trigger a container element for
 <div class="fixed-top">
   <div class="collapse" id="navbarToggleExternalContent">
     <div class="bg-dark p-4">
-      <h5 class="text-white h4">Collapsed content</h5>
+      <h4 class="text-white h4">Collapsed content</h4>
       <span class="text-muted">Toggleable via the navbar brand.</span>
     </div>
   </div>

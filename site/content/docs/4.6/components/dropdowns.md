@@ -650,7 +650,7 @@ Add a header to label sections of actions in any dropdown menu.
 
 {{< example >}}
 <div class="dropdown-menu">
-  <h6 class="dropdown-header">Dropdown header</h6>
+  <h4 class="h6 dropdown-header">Dropdown header</h4>
   <a class="dropdown-item" href="#">Action</a>
   <a class="dropdown-item" href="#">Another action</a>
 </div>

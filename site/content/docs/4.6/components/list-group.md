@@ -40,7 +40,7 @@ Add `.disabled` to a `.list-group-item` to make it _appear_ disabled. Note that 
 
 {{< example >}}
 <ul class="list-group">
-  <li class="list-group-item disabled" aria-disabled="true">A disabled item</li>
+  <li class="list-group-item disabled">A disabled item</li>
   <li class="list-group-item">A second item</li>
   <li class="list-group-item">A third item</li>
   <li class="list-group-item">A fourth item</li>
@@ -173,7 +173,7 @@ Add nearly any HTML within, even for linked list groups like the one below, with
 <div class="list-group">
   <a href="#" class="list-group-item list-group-item-action active">
     <div class="d-flex w-100 justify-content-between">
-      <h5 class="mb-1">List group item heading</h5>
+      <h3 class="h5 mb-1">List group item heading</h3>
       <small>3 days ago</small>
     </div>
     <p class="mb-1">Some placeholder content in a paragraph.</p>
@@ -181,7 +181,7 @@ Add nearly any HTML within, even for linked list groups like the one below, with
   </a>
   <a href="#" class="list-group-item list-group-item-action">
     <div class="d-flex w-100 justify-content-between">
-      <h5 class="mb-1">List group item heading</h5>
+      <h3 class="h5 mb-1">List group item heading</h3>
       <small class="text-muted">3 days ago</small>
     </div>
     <p class="mb-1">Some placeholder content in a paragraph.</p>
@@ -189,7 +189,7 @@ Add nearly any HTML within, even for linked list groups like the one below, with
   </a>
   <a href="#" class="list-group-item list-group-item-action">
     <div class="d-flex w-100 justify-content-between">
-      <h5 class="mb-1">List group item heading</h5>
+      <h3 class="h5 mb-1">List group item heading</h3>
       <small class="text-muted">3 days ago</small>
     </div>
     <p class="mb-1">Some placeholder content in a paragraph.</p>
