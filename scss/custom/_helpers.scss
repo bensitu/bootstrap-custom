@@ -1,0 +1,83 @@
+@use "sass:map";
+@use "sass:math";
+@use "./bootstrap" as *;
+
+// stylelint-disable declaration-no-important
+@mixin base() {
+  .hstack,
+  .vstack {
+    display: flex;
+  }
+
+  .hstack {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .vstack {
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .vr {
+    display: inline-block;
+    align-self: stretch;
+    width: 1px;
+    min-height: 1em;
+    background-color: currentcolor;
+    opacity: .25;
+  }
+
+  .ratio {
+    position: relative;
+    width: 100%;
+
+    &::before {
+      display: block;
+      padding-top: var(--bs-aspect-ratio, 100%);
+      content: "";
+    }
+
+    > * {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  @each $x, $y in (1 1), (4 3), (16 9), (21 9), (3 2), (2 3), (3 4), (9 16) {
+    .ratio-#{$x}x#{$y} { --bs-aspect-ratio: #{math.percentage(math.div($y, $x))}; }
+  }
+
+  .shadow-hover:hover,
+  .shadow-hover:focus {
+    box-shadow: $box-shadow !important;
+  }
+
+  @each $amount in 25, 50, 75, 100 {
+    .text-opacity-#{$amount} { --bc-text-opacity: #{math.div($amount, 100)}; }
+  }
+
+  // Bootstrap 4 uses opaque text colors. Change alpha only on explicit combinations.
+  @each $color, $value in map.merge($theme-colors, ("white": $white, "body": $body-color, "muted": $text-muted)) {
+    .text-#{$color}.text-opacity-25,
+    .text-#{$color}.text-opacity-50,
+    .text-#{$color}.text-opacity-75,
+    .text-#{$color}.text-opacity-100 {
+      color: rgba($value, var(--bc-text-opacity)) !important;
+    }
+  }
+
+  @each $lines in 2, 3, 4 {
+    .text-clamp-#{$lines} {
+      display: -webkit-box; // stylelint-disable-line value-no-vendor-prefix
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: $lines;
+    }
+  }
+}
+// stylelint-enable declaration-no-important

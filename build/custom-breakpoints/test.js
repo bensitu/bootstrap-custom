@@ -11,6 +11,8 @@ const postcss = require('postcss')
 const { componentFixture, readComponents, checkComponents } = require('./components')
 const { version } = require('./package.json')
 const upstream = require('./upstream')
+const stylesheets = require('./stylesheets')
+const { testAddons, addons } = require('./test-addons')
 
 const root = path.resolve(__dirname, '../..')
 const directory = path.join(root, 'dist/css')
@@ -90,14 +92,19 @@ function testBreakpointCoverage(framework, suffix) {
     return names
   }
   const original = classes(framework, `bootstrap.${suffix}`)
-  classes(directory, `${styles}.${suffix}`, original)
+  const existing = new Set([...original, ...classes(directory, `${styles}.${suffix}`, original)])
   const xl = [...original].filter(key => /-xl(?:-|$)/.test(key))
   for (const entry of [name, overlay]) {
     const extension = classes(directory, `${entry}.${suffix}`, original)
+    extension.forEach(token => existing.add(token))
     for (const bp of Object.keys(breakpoints)) {
       const variants = xl.map(key => key.replace(/-xl(?=-|$)/, '-' + bp))
       equal(variants.filter(key => !extension.has(key)), [], `Missing ${bp} equivalents of Bootstrap xl classes`)
     }
+  }
+  for (const addon of addons) {
+    const added = classes(directory, `${addon}.${suffix}`, existing)
+    added.forEach(token => existing.add(token))
   }
 }
 
@@ -125,6 +132,14 @@ function testSassImports() {
   equal(custom.includes('.col-wide-6') && !custom.includes('.col-wide-7'), true, 'Configurable grid column count')
   equal(custom.includes('min-width: 1500px') && custom.includes('max-width: 1450px'), true, 'Custom tier and container')
   const partial = compile(`@use "${styles}" with ($custom-border-radii: (1: 1px, 4: 24px));`)
+  const api = compile(`@use "bootstrap-custom-utilities" with (
+    $custom-grid-breakpoints: (wide: 1500px), $enable-custom-gutters: false,
+    $custom-utilities: ("cursor": false, "measure": (class: measure, property: max-width, responsive: true, values: (narrow: 40ch)))
+  );`)
+  assert.match(api, /\.measure-wide-narrow \{\s+max-width: 40ch !important;/)
+  equal(/\.cursor-|\.gx-|\.gap-xxl-/.test(api), false, 'Disabled families and replaced tiers')
+  assert.throws(() => compile('@use "bootstrap-custom-utilities" with ($custom-utilities: ("broken": (property: width)));'),
+    /requires property and values/)
   equal(partial.includes('.rounded-xl {\n  border-radius: 24px !important;'), true, 'Configured radius alias')
   equal(partial.includes('.rounded-xxl'), false, 'No empty alias for an omitted radius')
   for (const [width, container] of [['1500', '1400px'], ['1500px', '1400']]) {
@@ -344,7 +359,9 @@ async function test(browser, framework, filename) {
     }
     await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename), 'utf8') })
     if (preserve) {
-      await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename.replace(overlay, styles)), 'utf8') })
+      for (const extra of [styles, ...addons]) {
+        await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename.replace(overlay, extra)), 'utf8') })
+      }
     }
     const containers = target => target.locator('[data-original-container]').evaluateAll(nodes =>
       nodes.map(node => [node.offsetWidth, getComputedStyle(node).maxWidth, node.querySelector('.col-6').offsetWidth]))
@@ -450,7 +467,7 @@ async function main() {
     testBreakpointCoverage(framework, 'css')
     testBreakpointCoverage(framework, 'min.css')
   }
-  for (const stylesheet of [name, overlay, styles]) {
+  for (const stylesheet of stylesheets) {
     for (const suffix of ['css', 'min.css']) {
       const css = fs.readFileSync(path.join(directory, `${stylesheet}.${suffix}`), 'utf8')
       equal(css.includes(`Bootstrap Custom v${version} for Bootstrap v4.6.2`), true, 'Extension and framework versions')
@@ -475,6 +492,7 @@ async function main() {
         await test(browser, framework, `${name}.${suffix}`)
         await test(browser, framework, `${overlay}.${suffix}`)
         await testCustomStyles(browser, framework, `${styles}.${suffix}`)
+        await testAddons(browser, framework, directory, suffix, tiers, equal)
       }
     }
   })

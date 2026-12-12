@@ -1,6 +1,10 @@
 {
   "files": [
     {
+      "path": "./dist/css/bootstrap-custom-utilities.min.css",
+      "maxSize": "9 kB"
+    },
+    {
       "path": "./dist/css/bootstrap-custom-overlay.min.css",
       "maxSize": "8.5 kB"
     },

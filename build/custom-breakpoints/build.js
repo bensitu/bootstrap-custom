@@ -7,6 +7,7 @@ const postcss = require('postcss')
 const autoprefixer = require('autoprefixer')
 const CleanCSS = require('clean-css')
 const { normalizeMap, writeStylesheet } = require('../css-output')
+const stylesheets = require('./stylesheets')
 
 const root = path.resolve(__dirname, '../..')
 const outputDirectory = path.join(root, 'dist/css')
@@ -41,9 +42,9 @@ async function buildStylesheet(name) {
 }
 
 async function build() {
-  await buildStylesheet('bootstrap-custom-breakpoints')
-  await buildStylesheet('bootstrap-custom-overlay')
-  await buildStylesheet('bootstrap-custom-styles')
+  for (const name of stylesheets) {
+    await buildStylesheet(name)
+  }
 }
 
 build().catch(error => {

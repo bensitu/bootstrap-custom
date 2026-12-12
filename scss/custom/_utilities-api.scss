@@ -1,0 +1,36 @@
+@use "sass:map";
+@use "sass:meta";
+
+// A family can be disabled with false. Lists use the same CSS value and class suffix.
+@mixin generate($families, $infix) {
+  @each $name, $config in $families {
+    @if $config != false {
+      @if meta.type-of($config) != "map" or not map.has-key($config, property) or not map.has-key($config, values) {
+        @error "Utility #{$name} requires property and values.";
+      }
+      @if $infix == "" or map.get($config, responsive) {
+        $prefix: map.get($config, class) or $name;
+        $properties: map.get($config, property);
+        $values: map.get($config, values);
+        @if meta.type-of($values) != "map" {
+          $pairs: ();
+          @each $value in $values {
+            $pairs: map.set($pairs, $value, $value);
+          }
+          $values: $pairs;
+        }
+        @each $key, $value in $values {
+          $suffix: "";
+          @if $key != null {
+            $suffix: "-#{$key}";
+          }
+          .#{$prefix}#{$infix}#{$suffix} {
+            @each $property in $properties {
+              #{$property}: $value !important; // stylelint-disable-line declaration-no-important
+            }
+          }
+        }
+      }
+    }
+  }
+}

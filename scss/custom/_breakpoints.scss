@@ -1,5 +1,5 @@
 /*!
- * Bootstrap Custom v1.2.0 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Bootstrap Custom v1.3.0 for Bootstrap v4.6.2 (https://getbootstrap.com/)
  * Responsive grid, components and utilities
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
  */
@@ -11,17 +11,14 @@
 @use "sass:meta";
 @use "./bootstrap" as *;
 @use "./components";
+@use "./tiers";
 @use "./utilities";
 
 // The original breakpoint entry point also expands Bootstrap's containers.
 $expand-bootstrap-containers: true !default;
 
 // Keep the official breakpoint variables and source files unchanged.
-$custom-grid-breakpoints: (
-  xxl: 1400px,
-  xxxl: 1600px,
-  xxxxl: 2000px
-) !default;
+$custom-grid-breakpoints: tiers.$defaults !default;
 
 // Container widths follow the existing project's large-screen layout.
 $custom-container-max-widths: (
@@ -36,30 +33,21 @@ $custom-container-max-widths: (
     @error "Custom breakpoints and containers must have the same ordered keys.";
   }
 
-  $previous-width: list.nth(map.values($grid-breakpoints), -1);
   $previous-container: list.nth(map.values($container-max-widths), -1);
   @each $name, $width in $custom-grid-breakpoints {
     $container: map.get($custom-container-max-widths, $name);
-    @if list.index((fluid, auto, print, first, last, cols), $name) {
-      @error "Custom breakpoint #{$name} conflicts with a Bootstrap class.";
-    }
-    @if meta.type-of($width) != "number" or meta.type-of($container) != "number" or
-      math.is-unitless($width) or math.is-unitless($container) {
+    @if meta.type-of($container) != "number" or math.is-unitless($container) {
       @error "Breakpoint #{$name} and its container must have length units.";
-    }
-    @if map.has-key($grid-breakpoints, $name) or $width <= $previous-width {
-      @error "Custom breakpoint #{$name} must follow the existing breakpoints in ascending order.";
     }
     @if $container <= $previous-container or $container > $width {
       @error "Container #{$name} must increase in size without exceeding its breakpoint.";
     }
-    $previous-width: $width;
     $previous-container: $container;
   }
 }
 
+$custom-all-breakpoints: tiers.extend($custom-grid-breakpoints);
 @include validate-breakpoints();
-$custom-all-breakpoints: map.merge($grid-breakpoints, $custom-grid-breakpoints);
 
 // Keep Bootstrap's print utilities effective regardless of the print viewport.
 @media screen {

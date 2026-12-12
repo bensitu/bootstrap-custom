@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
+## [1.3.0]
+
+### Added
+
+- Added an optional utilities stylesheet and a configurable Sass utility generator. New classes cover responsive gaps, grid gutters, stacks, alignment, logical spacing, positioning, ratios, media sizing, overflow, opacity, cursors, typography, stacking order and shadows.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added

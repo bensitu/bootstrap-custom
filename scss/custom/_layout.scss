@@ -1,0 +1,97 @@
+@use "sass:list";
+@use "sass:math";
+@use "./bootstrap" as *;
+
+// Use the row's negative margins and column padding. Native flex gap would wrap two col-6 children.
+@mixin gutters($infix) {
+  @each $n, $size in $spacers {
+    $half: math.div($size, 2);
+
+    .row.g#{$infix}-#{$n}:not(.no-gutters),
+    .row.gx#{$infix}-#{$n}:not(.no-gutters) {
+      margin-right: -$half;
+      margin-left: -$half;
+
+      > * {
+        padding-right: $half;
+        padding-left: $half;
+      }
+    }
+
+    .row.g#{$infix}-#{$n},
+    .row.gy#{$infix}-#{$n} {
+      margin-top: -$size;
+
+      > * { margin-top: $size; }
+    }
+  }
+}
+
+// Later Bootstrap 4 tiers occur earlier in the stylesheet order. Restore them
+// only on elements that also carry one of our lower-tier classes.
+@function earlier($prefix, $values, $tiers, $current) {
+  $selectors: ();
+  @each $name, $width in $tiers {
+    @if $name == $current {
+      @return $selectors;
+    }
+    @each $value in $values {
+      $selectors: list.append($selectors, ".#{$prefix}#{breakpoint-infix($name, $tiers)}-#{$value}", comma);
+    }
+  }
+  @return $selectors;
+}
+
+// stylelint-disable declaration-no-important
+@mixin responsive($infix, $tiers, $current) {
+  @if $infix != "" {
+    $grids: earlier(d, (grid, inline-grid), $tiers, $current);
+    @each $display in $displays {
+      .d#{$infix}-#{$display}:where(#{$grids}) { display: $display !important; }
+    }
+
+    $even: earlier(justify-content, evenly, $tiers, $current);
+    @each $key, $value in (start: flex-start, end: flex-end, center: center, between: space-between, around: space-around) {
+      .justify-content#{$infix}-#{$key}:where(#{$even}) { justify-content: $value !important; }
+    }
+
+    $align: earlier(text, (start, end), $tiers, $current);
+    @each $side in left, center, right {
+      .text#{$infix}-#{$side}:where(#{$align}) { text-align: $side !important; }
+    }
+
+    $auto: earlier(row-cols, auto, $tiers, $current);
+    @if $grid-row-columns > 0 {
+      @for $n from 1 through $grid-row-columns {
+        .row-cols#{$infix}-#{$n}:where(#{$auto}) {
+          @include row-cols($n);
+        }
+      }
+    }
+
+    .sticky#{$infix}-top {
+      position: sticky;
+      top: 0;
+      z-index: $zindex-sticky;
+    }
+  }
+
+  .d#{$infix}-grid { display: grid !important; }
+  .d#{$infix}-inline-grid { display: inline-grid !important; }
+  .justify-content#{$infix}-evenly { justify-content: space-evenly !important; }
+  .text#{$infix}-start { text-align: start !important; }
+  .text#{$infix}-end { text-align: end !important; }
+
+  .sticky#{$infix}-bottom {
+    position: sticky;
+    bottom: 0;
+    z-index: $zindex-sticky;
+  }
+
+  .row-cols#{$infix}-auto > * {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
+  }
+}
+// stylelint-enable declaration-no-important

@@ -7,11 +7,12 @@ const fs = require('fs')
 const path = require('path')
 const { version } = require('./custom-breakpoints/package.json')
 const { version: bootstrap } = require('../package.json')
+const stylesheets = require('./custom-breakpoints/stylesheets')
 
 const dist = path.resolve(__dirname, '../dist')
 const manifest = path.join(dist, 'integrity.json')
 const assets = {
-  css: ['bootstrap', 'bootstrap-grid', 'bootstrap-reboot', 'bootstrap-custom-breakpoints', 'bootstrap-custom-overlay', 'bootstrap-custom-styles'],
+  css: ['bootstrap', 'bootstrap-grid', 'bootstrap-reboot', ...stylesheets],
   js: ['bootstrap', 'bootstrap.bundle']
 }
 

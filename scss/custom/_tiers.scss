@@ -1,0 +1,25 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:math";
+@use "sass:meta";
+@use "./bootstrap" as *;
+
+$defaults: (xxl: 1400px, xxxl: 1600px, xxxxl: 2000px);
+
+// The optional modules must not load the grid or expand any containers.
+@function extend($additional) {
+  $previous: list.nth(map.values($grid-breakpoints), -1);
+  @each $name, $width in $additional {
+    @if list.index((fluid, auto, print, first, last, cols), $name) {
+      @error "Custom breakpoint #{$name} conflicts with a Bootstrap class.";
+    }
+    @if meta.type-of($width) != "number" or math.is-unitless($width) {
+      @error "Breakpoint #{$name} must have length units.";
+    }
+    @if map.has-key($grid-breakpoints, $name) or $width <= $previous {
+      @error "Custom breakpoint #{$name} must follow the existing breakpoints in ascending order.";
+    }
+    $previous: $width;
+  }
+  @return map.merge($grid-breakpoints, $additional);
+}

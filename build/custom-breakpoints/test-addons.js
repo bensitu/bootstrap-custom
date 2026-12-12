@@ -1,0 +1,88 @@
+'use strict'
+
+const fs = require('node:fs')
+const path = require('node:path')
+
+const addons = ['bootstrap-custom-utilities']
+
+const utilityFixture = `
+  <div style="width:300px">
+    <div id="row" class="row g-2 gx-md-3 gy-xl-4 g-xxxl-0">
+      <div class="col-6"><div class="row"><div class="col">Nested</div></div></div>
+      <div class="col-6">B</div>
+    </div>
+    <div class="row no-gutters gx-4"><div id="flush" class="col">C</div></div>
+    <div id="auto" class="row row-cols-auto row-cols-md-2 row-cols-xl-auto">
+      <div class="col">A</div><div class="col">B</div>
+    </div>
+    <div class="ratio ratio-3x2"><div id="media"></div></div>
+  </div>
+  <div id="grid" class="d-grid d-md-flex d-xl-inline-grid d-xxl-none gap-2 gap-md-3 row-gap-xl-1"></div>
+  <div id="stack" class="hstack gap-3 justify-content-evenly justify-content-md-between">
+    <span>A</span><div class="vr"></div><span>B</span>
+  </div>
+  <div id="logical" dir="rtl" class="ms-2 me-3 ps-1 pe-2 text-start text-md-center"></div>
+  <div id="fit" class="object-fit-contain object-fit-md-cover overflow-x-auto overflow-y-hidden"></div>
+  <div id="type" class="fw-medium fw-md-semibold fst-italic text-decoration-underline lh-1 text-primary text-opacity-50"></div>
+  <div id="pointer" class="cursor-grab pe-none opacity-75 shadow-inner position-absolute top-0 end-0 z-n1"></div>`
+
+async function testUtilityClasses(page, equal) {
+  for (const width of [375, 768, 1200, 1400, 1600]) {
+    await page.setViewportSize({ width, height: 850 })
+    const result = await page.evaluate(() => {
+      const read = (selector, ...keys) => {
+        const style = getComputedStyle(document.querySelector(selector))
+        return keys.map(key => style[key])
+      }
+      const [first, second] = document.querySelector('#row').children
+      return {
+        row: [first.offsetTop === second.offsetTop, ...read('#row', 'marginLeft', 'marginTop'),
+          ...read('#row > .col-6', 'paddingRight', 'marginTop'), ...read('#row .row .col', 'paddingLeft'),
+          ...read('#flush', 'paddingLeft')],
+        auto: read('#auto > .col', 'flexBasis'),
+        ratio: document.querySelector('#media').offsetHeight,
+        grid: read('#grid', 'display', 'columnGap', 'rowGap'),
+        stack: read('#stack', 'display', 'alignItems', 'justifyContent'),
+        rtl: read('#logical', 'marginRight', 'marginLeft', 'paddingRight', 'paddingLeft', 'textAlign'),
+        fit: read('#fit', 'objectFit', 'overflowX', 'overflowY'),
+        type: read('#type', 'fontWeight', 'fontStyle', 'textDecorationLine', 'lineHeight', 'color'),
+        pointer: read('#pointer', 'cursor', 'pointerEvents', 'opacity', 'top', 'right', 'zIndex'),
+        shadow: read('#pointer', 'boxShadow')[0].includes('inset')
+      }
+    })
+    const md = width >= 768
+    const xl = width >= 1200
+    const x = width >= 1600 ? 0 : md ? 8 : 4
+    const y = width >= 1600 ? 0 : xl ? 24 : 8
+    equal(result.row, [true, `${-x}px`, `${-y}px`, `${x}px`, `${y}px`, '15px', '0px'], 'Gutters preserve halves and nested rows')
+    equal(result.auto, [md && !xl ? '50%' : 'auto'], 'Mixed automatic and numbered row columns')
+    equal(result.ratio, 200, '3:2 ratio')
+    equal(result.grid, [width >= 1400 ? 'none' : xl ? 'inline-grid' : md ? 'flex' : 'grid',
+      md ? '16px' : '8px', xl ? '4px' : md ? '16px' : '8px'], 'Mixed grid and original display cascade')
+    equal(result.stack, ['flex', 'center', md ? 'space-between' : 'space-evenly'], 'Stack alignment')
+    equal(result.rtl, ['8px', '16px', '4px', '8px', md ? 'center' : 'start'], 'Logical spacing in RTL')
+    equal(result.fit, [md ? 'cover' : 'contain', 'auto', 'hidden'], 'Object fit and overflow')
+    equal(result.type, [md ? '600' : '500', 'italic', 'underline', '16px', 'rgba(0, 123, 255, 0.5)'], 'Typography')
+    equal(result.pointer, ['grab', 'none', '0.75', '0px', '0px', '-1'], 'Pointer and positioning')
+    equal(result.shadow, true, 'Inset shadow')
+  }
+}
+
+async function testAddons(browser, framework, directory, suffix, tiers, equal) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  try {
+    const css = fs.readFileSync(path.join(framework, 'bootstrap.' + suffix), 'utf8')
+    const markup = `<!doctype html><style>${css}</style>${utilityFixture}`
+    await page.setContent(markup)
+    for (const name of addons) {
+      await page.addStyleTag({ path: path.join(directory, name + '.' + suffix) })
+    }
+    await testUtilityClasses(page, equal)
+    await page.emulateMedia({ media: 'print' })
+    equal(await page.locator('#grid').evaluate(el => getComputedStyle(el).columnGap), 'normal', 'Print ignores gaps')
+  } finally {
+    await page.close()
+  }
+}
+
+module.exports = { testAddons, addons }
