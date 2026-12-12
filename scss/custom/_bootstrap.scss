@@ -1,0 +1,9 @@
+// Load the legacy Sass globals once in a private module. Importing _variables
+// twice in the host stylesheet would append Bootstrap's embed ratios twice.
+@import "../functions";
+@import "../variables";
+@import "../mixins";
+
+@mixin custom-assert-ascending($values, $name) {
+  @include _assert-ascending($values, $name);
+}

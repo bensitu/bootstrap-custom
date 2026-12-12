@@ -60,6 +60,14 @@ The extension supplies responsive containers, numeric/equal/automatic columns, o
 
 The separate `dist/css/bootstrap-custom-styles.css` file contains the project's optional `.border-1` through `.border-5` (1px through 5px) and `.rounded-1` through `.rounded-5` (0.25rem, 0.375rem, 0.5rem, 1rem and 2rem) utilities, plus `.rounded-xl` and `.rounded-xxl`. It is not required for the breakpoint extension.
 
+For a combined Dart Sass build, load the framework first so the extension wins the cascade. The screen grid uses a separate Sass module to avoid sharing placeholders with Bootstrap. Override `$custom-border-radii` in the styles entry point to customize the numeric radii independently of Bootstrap's component defaults.
+
+```scss
+@use "scss/bootstrap";
+@use "scss/bootstrap-custom-breakpoints";
+@use "scss/bootstrap-custom-styles";
+```
+
 ### Build and verify only the extensions
 
 The extension has its own locked build dependencies and uses Dart Sass. Node.js 20 or later is required; CI verifies Node.js 22 and 24. The legacy upstream build commands are separate from this workflow.

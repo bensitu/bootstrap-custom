@@ -23,14 +23,6 @@
   border-width: 5px !important;
 }
 
-.rounded-xl {
-  border-radius: 1rem !important;
-}
-
-.rounded-xxl {
-  border-radius: 2rem !important;
-}
-
 .rounded-1 {
   border-radius: 0.25rem !important;
 }
@@ -48,6 +40,14 @@
 }
 
 .rounded-5 {
+  border-radius: 2rem !important;
+}
+
+.rounded-xl {
+  border-radius: 1rem !important;
+}
+
+.rounded-xxl {
   border-radius: 2rem !important;
 }
 /*# sourceMappingURL=bootstrap-custom-styles.css.map */

@@ -6,10 +6,12 @@ const path = require('node:path')
 const crypto = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 const { chromium } = require('playwright')
+const sass = require('sass')
 
 const root = path.resolve(__dirname, '../..')
 const directory = path.join(root, 'dist/css')
 const breakpoints = { xxl: 1400, xxxl: 1600, xxxxl: 2000 }
+const originalBreakpoints = { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 }
 const widths = [375, 575, 576, 767, 768, 991, 992, 1199, 1200, 1399, 1400, 1599, 1600, 1999, 2000, 2560]
 const name = 'bootstrap-custom-breakpoints'
 let checks = 0
@@ -28,6 +30,58 @@ function originalHashes() {
   return Object.fromEntries(fs.readdirSync(directory)
     .filter(file => /^bootstrap(?:-grid|-reboot)?(?:\.min)?\.css(?:\.map)?$/.test(file))
     .map(file => [file, crypto.createHash('sha256').update(fs.readFileSync(path.join(directory, file))).digest('hex')]))
+}
+
+function testSassImports() {
+  const compile = sources => sass.compileString(sources.map(source => `@import "${source}";`).join('\n'), {
+    charset: false,
+    loadPaths: [path.join(root, 'scss')],
+    logger: sass.Logger.silent
+  }).css
+  const styles = 'bootstrap-custom-styles'
+  const bootstrap = compile(['bootstrap'])
+  const radii = compile([styles])
+  for (const order of [['bootstrap', name, styles], [styles, name, 'bootstrap']]) {
+    const css = compile(order)
+    equal(css.includes(bootstrap), true, `Bootstrap Sass is unchanged with ${order.join(', ')}`)
+    equal(css.includes(radii), true, 'Radius defaults are independent of Bootstrap variables')
+    equal(css.includes('.col-xxxxl-12'), true, 'Combined Sass includes the extended grid')
+  }
+}
+
+function regressionFixture(bp) {
+  const autoColumns = Object.keys(originalBreakpoints).map(key => {
+    const col = key === 'xs' ? 'col-auto' : `col-${key}-auto`
+    return `<div class="row"><div class="${col}">Test</div><div class="${col} col-${bp}-6">Test</div></div>`
+  }).join('')
+  return `<div id="regression-${bp}" class="container-fluid">
+    <div class="auto-columns">${autoColumns}</div>
+    <div class="row-${bp} no-gutters"><div class="col-${bp}-6">Flush</div></div>
+    <div class="text-wrap text-${bp}-truncate" style="width: 60px">Long text to truncate</div>
+    <nav class="navbar navbar-expand-lg"><div class="container-xl"></div><div class="container-${bp}"></div></nav>
+  </div>`
+}
+
+async function testRegressions(page, bp, width, active) {
+  const values = await page.locator(`#regression-${bp}`).evaluate(section => {
+    const read = (element, keys) => keys.map(key => getComputedStyle(element)[key])
+    return {
+      columns: Array.from(section.querySelectorAll('.auto-columns .row'), row =>
+        [row, ...row.children].map(element => element.getBoundingClientRect().width)),
+      gutters: read(section.querySelector('.no-gutters'), ['marginLeft', 'marginRight']),
+      text: read(section.querySelector('.text-wrap'), ['whiteSpace', 'overflow', 'textOverflow']),
+      navbar: Array.from(section.querySelectorAll('.navbar > div'), element =>
+        read(element, ['display', 'flexWrap', 'justifyContent', 'alignItems', 'paddingLeft', 'paddingRight']))
+    }
+  })
+  const label = `${bp} at ${width}px`
+  values.columns.forEach(([row, reference, mixed], index) => {
+    const key = Object.keys(originalBreakpoints)[index]
+    near(mixed, active ? row / 2 : reference, `${key} auto width with ${label}`)
+  })
+  equal(values.gutters, ['0px', '0px'], `No gutters on responsive row ${label}`)
+  equal(values.text, active ? ['nowrap', 'hidden', 'ellipsis'] : ['normal', 'visible', 'clip'], `Truncation ${label}`)
+  equal(values.navbar[1], values.navbar[0], `Navbar container ${label}`)
 }
 
 function fixture() {
@@ -84,7 +138,7 @@ async function test(browser, filename) {
     const page = await context.newPage()
     const original = fs.readFileSync(path.join(directory, 'bootstrap.css'), 'utf8')
     for (const target of [baseline, page]) {
-      await target.setContent(`<style>${original}</style>${fixture()}`)
+      await target.setContent(`<style>${original}</style>${fixture()}${Object.keys(breakpoints).map(regressionFixture).join('')}`)
     }
     await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename), 'utf8') })
     for (const width of widths) {
@@ -98,6 +152,7 @@ async function test(browser, filename) {
       equal((await styles(page, '#cross-display')).display, width >= 1600 ? 'block' : 'none', 'Display cascade')
       for (const [bp, minimum] of Object.entries(breakpoints)) {
         const active = width >= minimum
+        await testRegressions(page, bp, width, active)
         const row = await styles(page, `#number-${bp}`)
         const number = await styles(page, `#number-${bp} > :first-child`)
         near(number.width, row.width * (active ? 0.5 : 1), `${bp}: numeric column at ${width}px`)
@@ -165,6 +220,7 @@ async function testCustomStyles(browser, filename) {
 }
 
 async function main() {
+  testSassImports()
   const hashes = originalHashes()
   equal(Object.keys(hashes).length, 12, 'All original CSS and map files are protected')
   execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'inherit' })
