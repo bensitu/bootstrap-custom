@@ -2,25 +2,25 @@
 
 All notable changes to Bootstrap Custom are documented here.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Bootstrap Custom is versioned independently of Bootstrap 4.6.2.
+Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
-## [Unreleased]
-
-## [1.2.0]
+## [1.2.0] - 2026-12-13
 
 ### Added
 
+- Added [bootstrap-custom-overlay.min.css](dist/css/bootstrap-custom-overlay.min.css) for unmodified Bootstrap 4.6.x installations. Existing container widths stay intact. Add `.container-xxl` alongside `.container` to opt into wider layouts.
+- Added a [side-by-side layout comparison](demo/index.html), a GitHub Actions workflow for Pages deployment and a [jsDelivr example](examples/overlay.html) with the standard Bootstrap plugins.
 - Extended responsive sizing, viewport units, positioning, borders, visibility, font weight and text wrapping to `sm` through `xl`. These utilities now cover all seven responsive tiers through `xxxxl`.
 - Added font sizes `.fs-1` through `.fs-6` and their responsive variants, zero widths and heights, and minimum and maximum sizing utilities.
 - Added navbar expansion, responsive tables, dropdown alignment, horizontal list groups and modal sizes for `xxl`, `xxxl` and `xxxxl`.
 - Exposed `--breakpoint-xxl`, `--breakpoint-xxxl` and `--breakpoint-xxxxl` on `:root` for screen layouts.
-- Added `npm run dist:release` and `npm run verify:release` for full builds and local verification. Browser tests now cover Chromium, Firefox and WebKit.
+- Added release verification and browser tests for Bootstrap 4.6.0, 4.6.1 and 4.6.2 across Chromium, Firefox and WebKit, including bundled and standalone scripts from jsDelivr.
 
 ### Changed
 
+- Limited `npm run dist` and `npm run dist:release` to extension assets and the local integrity manifest. Use `npm run dist:framework` to rebuild the bundled framework explicitly.
 - Rebuilt the bundled Bootstrap 4.6.2 CSS, JavaScript, plugins and source maps. Self-hosted deployments should refresh cached assets and use the new [SHA-384 hashes](dist/integrity.json). Official CDN files retain their own hashes.
 - Switched the framework build from Node Sass to Dart Sass and separated framework and extension CSS output.
 - Isolated extension Sass settings from Bootstrap defaults. Use `$custom-border-radii` for numeric radii and matching ordered keys for custom breakpoint and container maps. See the [Sass integration guide](README.md#sass-integration).
@@ -37,7 +37,7 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.2.
 
 - Updated the HTML validator and scoped dependency overrides for archive detection, file watching and lint caches.
 
-## [1.1.0]
+## [1.1.0] - 2026-10-15
 
 ### Added
 
@@ -54,7 +54,7 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.2.
 - Restored equal-width behavior for classes such as `.col-xxl` while keeping `.col-xxl-auto` content-sized. Large-screen columns now stack below their breakpoint unless another column class applies.
 - Corrected the compiled radii of `.rounded-1`, `.rounded-2` and `.rounded-3` from 0.2rem, 0.25rem and 0.3rem to 0.25rem, 0.375rem and 0.5rem respectively.
 
-## [1.0.0]
+## [1.0.0] - 2024-09-04
 
 ### Added
 
@@ -63,8 +63,3 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.2.
 - Added large-screen display, flex, float, spacing, sizing, positioning, border, visibility and text utilities.
 - Shipped optional border widths `.border-1` through `.border-5`, numeric radii `.rounded-1` through `.rounded-5` and the `.rounded-xl` and `.rounded-xxl` aliases.
 - Provided separate breakpoint and style Sass entry points, expanded and minified CSS, and source maps.
-
-[Unreleased]: https://github.com/bensitu/bootstrap-custom/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/bensitu/bootstrap-custom/compare/1.1.0...v1.2.0
-[1.1.0]: https://github.com/bensitu/bootstrap-custom/compare/1.0.0...1.1.0
-[1.0.0]: https://github.com/bensitu/bootstrap-custom/tree/1.0.0

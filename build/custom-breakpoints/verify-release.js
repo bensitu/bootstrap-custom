@@ -42,8 +42,8 @@ function checkMaps() {
 }
 
 function checkDocs() {
-  const headings = read('CHANGELOG.md').split(/\r?\n/).filter(line => line.startsWith('## '))
-  assert.deepEqual(headings.slice(0, 2), ['## [Unreleased]', `## [${version}]`], 'Latest changelog entry')
+  const latest = read('CHANGELOG.md').match(/^## \[(\d+\.\d+\.\d+)\](?: - \d{4}-\d{2}-\d{2})?\r?$/m)
+  assert.equal(latest && latest[1], version, 'Latest changelog entry')
   assert.equal(require('../../node_modules/bootstrap/package.json').version, bootstrap)
   const config = read('config.yml')
   const upstream = {

@@ -7,11 +7,13 @@
 <h3 align="center">Bootstrap Custom v1.2.0</h3>
 
 <p align="center">
-  Responsive CSS extensions for Bootstrap 4.6.2
+  Responsive CSS extensions for Bootstrap 4.6.x
   <br>
   <a href="https://getbootstrap.com/docs/4.6/"><strong>Explore Bootstrap docs »</strong></a>
   <br>
   <br>
+  <a href="https://bensitu.github.io/bootstrap-custom/">Interactive demo</a>
+  ·
   <a href="https://github.com/bensitu/bootstrap-custom/issues">Report an extension issue</a>
   ·
   <a href="CHANGELOG.md">Release notes</a>
@@ -24,7 +26,25 @@
 
 ## Quick start
 
-Use the compiled files from this repository. Installing `bootstrap@4.6.2` alone supplies only the framework. The extension works with the original CSS and JavaScript, including Bootstrap 4's `data-toggle` and `data-target`. Bootstrap 4 is [end of life](https://getbootstrap.com/docs/4.6/end-of-life/).
+Keep your existing Bootstrap 4.6.x CSS and JavaScript. Copy [bootstrap-custom-overlay.min.css](dist/css/bootstrap-custom-overlay.min.css) to your site and load it **after** Bootstrap. You can use the official npm files, a local copy or [jsDelivr](https://getbootstrap.com/docs/4.6/getting-started/introduction/). The extension needs no additional JavaScript, Sass compilation or changes to Bootstrap.
+
+This example uses the official 4.6.2 CDN stylesheet. If Bootstrap is already on the page, skip the first link. The last link adds optional border and radius utilities.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
+      integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+<link rel="stylesheet" href="dist/css/bootstrap-custom-overlay.min.css">
+<link rel="stylesheet" href="dist/css/bootstrap-custom-styles.min.css">
+```
+
+Use exactly one responsive stylesheet. Both offer the same new utilities and components.
+
+| Stylesheet | Existing Bootstrap containers | How to use it |
+| --- | --- | --- |
+| `bootstrap-custom-overlay.min.css` | Keep their original widths, including the 1140px limit on large screens | Add `container-xxl` alongside `container` where you want a wider layout. |
+| `bootstrap-custom-breakpoints.min.css` | Automatically expand from 1400px, as in previous versions | Keep this entry point for sites that use the automatic expansion of `.container` and `.container-sm` through `.container-xl`. |
+
+Both keep `.container-fluid` fluid. Existing Bootstrap utilities and print rules remain available. The responsive styles apply to screen media only.
 
 | Breakpoint | Minimum viewport width | Container maximum width |
 | --- | --- | --- |
@@ -32,18 +52,10 @@ Use the compiled files from this repository. Installing `bootstrap@4.6.2` alone 
 | `xxxl` | 1600px | 1540px |
 | `xxxxl` | 2000px | 1800px |
 
-Load the extension **after** the official Bootstrap 4.6.2 stylesheet:
+Use the standard Bootstrap 4 naming conventions with the new breakpoint suffixes.
 
 ```html
-<link rel="stylesheet" href="dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="dist/css/bootstrap-custom-breakpoints.min.css">
-<link rel="stylesheet" href="dist/css/bootstrap-custom-styles.min.css">
-```
-
-Use the standard Bootstrap 4 naming conventions with the new breakpoint suffixes:
-
-```html
-<div class="container">
+<div class="container container-xxl">
   <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-3 row-cols-xxxl-4 row-cols-xxxxl-6">
     <div class="col">Content</div>
   </div>
@@ -56,7 +68,11 @@ Use the standard Bootstrap 4 naming conventions with the new breakpoint suffixes
 </div>
 ```
 
-At the new breakpoints, `.container` and existing responsive containers expand to the maximum widths above. `.container-fluid` stays fluid. New column classes stack at full width below their breakpoint unless another Bootstrap column class applies. The breakpoint stylesheet only affects screens. Print styles remain under Bootstrap's control.
+Combining `.container` with `.container-xxl` keeps Bootstrap's smaller container limits. Used on its own, `.container-xxl` stays fluid below 1400px. New column classes stack at full width below their breakpoint unless another Bootstrap column class applies.
+
+Open the [interactive demo](https://bensitu.github.io/bootstrap-custom/) to compare layouts or use the [complete jsDelivr example](examples/overlay.html) for a navbar, dropdown and modal. These components use Bootstrap 4's original `data-toggle` and `data-target` attributes. Keep your existing scripts or load jQuery followed by one matching Bootstrap bundle. When using standalone Bootstrap JS, load Popper 1 between jQuery and Bootstrap.
+
+Tests cover Bootstrap 4.6.0, 4.6.1 and 4.6.2. Bootstrap 4 has reached [end of life](https://getbootstrap.com/docs/4.6/end-of-life/).
 
 The separate `dist/css/bootstrap-custom-styles.css` file contains the project's optional `.border-1` through `.border-5` (1px through 5px) and `.rounded-1` through `.rounded-5` (0.25rem, 0.375rem, 0.5rem, 1rem and 2rem) utilities, plus `.rounded-xl` and `.rounded-xxl`. It is not required for the breakpoint extension.
 
@@ -103,7 +119,7 @@ For a combined Dart Sass build, load the framework first so the extension wins t
 
 ```scss
 @use "scss/bootstrap";
-@use "scss/bootstrap-custom-breakpoints";
+@use "scss/bootstrap-custom-overlay";
 @use "scss/bootstrap-custom-styles";
 ```
 
@@ -111,7 +127,7 @@ If overriding `$custom-grid-breakpoints` and `$custom-container-max-widths`, pro
 
 ### Build and verify only the extensions
 
-The extension has its own locked build dependencies and uses Dart Sass. Use Node.js 22 or 24 for this workflow. The root project's framework and documentation tools require Node.js 22.17 or newer. Running the root `css` or `dist` scripts rebuilds upstream assets and can change their bytes. Those commands are unnecessary for extension development.
+The extension has its own locked build dependencies and uses Dart Sass. Use Node.js 22 or 24 for this workflow. The root project's framework and documentation tools require Node.js 22.17 or newer.
 
 ```sh
 npm ci --prefix build/custom-breakpoints
@@ -119,13 +135,23 @@ npm run css-custom
 npm --prefix build/custom-breakpoints run lint
 npm exec --prefix build/custom-breakpoints -- playwright install chromium
 npm run test-custom
+npm run test-custom-upstream
+npm run test:pages
 ```
 
 For local testing with an installed Chrome or Edge, set `PLAYWRIGHT_CHANNEL` to `chrome` or `msedge` instead of downloading Chromium. To run all three engines, install `chromium firefox webkit` with the Playwright command above and set `PLAYWRIGHT_BROWSERS` to `chromium firefox webkit`. CI runs Chromium on Node.js 22 and all three engines on Node.js 24.
 
-`npm run css-custom` writes only the breakpoint and custom style sheets, their minified variants and source maps. It does not rebuild or overwrite any original Bootstrap CSS or JavaScript. The tests cover the expanded and minified variants, breakpoint boundaries, original styles, grid behavior, display precedence, borders, radii and printing, and verify that the 12 original CSS/map files remain byte-for-byte unchanged during the build.
+`npm run css-custom` writes only the three extension stylesheets, their minified variants and source maps. The tests check that framework Sass, JavaScript, compiled files and maps stay byte-for-byte unchanged. Browser tests compare expanded and minified styles at 21 widths and in print. The selector checks reject overlay rules that target original markup without a new class, except for the three new breakpoint properties on `:root`.
 
-The `Custom CSS` GitHub Actions workflow also checks generated files and integrity hashes. Run `npm run release-sri` after changing a built asset. Commit the generated files and [integrity manifest](dist/integrity.json) together.
+`npm run test-custom-upstream` tests all three official 4.6.x releases using locked npm files, including the interactive example with both bundled and standalone JavaScript. `npm run test-custom-cdn` runs the same example against live jsDelivr URLs and requires internet access. Run `npm run release-sri` after changing a built asset. Commit the generated files and [integrity manifest](dist/integrity.json) together.
+
+### Demo and GitHub Pages
+
+Open [demo/index.html](demo/index.html) with internet access to compare the same HTML in two independent frames. Both load Bootstrap 4.6.2 from jsDelivr. Only the second frame loads the extension stylesheets. At 1600px, the sample grid fits 12 items into four columns and three rows. The original layout uses two columns and six rows. The demo measures container widths, row counts and list heights as the viewport changes. Its controls and scripts stay outside the library.
+
+`npm run build:pages` stages the static demo, example, extension CSS, maps and license in `.cache/pages/`. `npm run test:pages` builds the site and checks its controls and relative paths under a project URL.
+
+Select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. The [workflow](.github/workflows/custom-breakpoints.yml) tests pull requests and deploys the demo to the `github-pages` environment after successful checks on pushes to `main` or manual runs on `main`. The deployment job reports the site URL.
 
 ### Verify the full release
 
@@ -140,11 +166,14 @@ npm test
 npm --prefix build/custom-breakpoints run lint
 npm run test-custom
 npm run test-custom-upstream
+npm run test:pages
 npm run verify:release
 npm pack --dry-run
 ```
 
-`dist:release` rebuilds the framework, both extensions and the local SHA-384 manifest. `npm test` also builds the documentation and validates its HTML. `test-custom-upstream` repeats the extension tests with the official npm Bootstrap 4.6.2 CSS. `verify:release` checks the maps, documentation assets, CDN hashes, minified browser behavior and compressed size limits. Use the manifest hashes for these exact local files. Official CDN files have independent hashes in `config.yml`. The root package keeps the upstream name and version for the framework build. Distribute this fork using its Git tag and release assets.
+`npm run dist` and `npm run dist:release` rebuild only the extensions and local SHA-384 manifest. Explicit framework maintenance commands (`dist:framework`, `css` and `js`) can change the bundled framework files. `npm test` runs the framework tests and validates the documentation, demo and example HTML. `verify:release` checks source maps, documentation assets, CDN hashes, minified browser behavior and compressed size limits.
+
+The bundled framework was built locally. Use the integrity manifest for those exact bytes. Official CDN assets have their own integrity hashes for each version. The root package keeps the upstream name and version for the framework build. Distribute this fork using its Git tag and release assets.
 
 ## What's included
 
@@ -161,6 +190,10 @@ bootstrap/
     │   ├── bootstrap-custom-breakpoints.css.map
     │   ├── bootstrap-custom-breakpoints.min.css
     │   ├── bootstrap-custom-breakpoints.min.css.map
+    │   ├── bootstrap-custom-overlay.css
+    │   ├── bootstrap-custom-overlay.css.map
+    │   ├── bootstrap-custom-overlay.min.css
+    │   ├── bootstrap-custom-overlay.min.css.map
     │   ├── bootstrap-custom-styles.css
     │   ├── bootstrap-custom-styles.css.map
     │   ├── bootstrap-custom-styles.min.css
@@ -205,9 +238,9 @@ Documentation search is powered by [Algolia's DocSearch](https://community.algol
 
 ### Running documentation locally
 
-1. Run `npm install` to install the Node.js dependencies, including Hugo (the site builder).
-2. Run `npm run test` (or a specific npm script) to rebuild distributed CSS and JavaScript files, as well as our docs assets.
-3. Run `npm start` to compile CSS and JavaScript files, generate our docs, and watch for changes.
+1. Run `npm ci` and `npm ci --prefix build/custom-breakpoints` to install the locked dependencies, including Hugo.
+2. Run `npm test` to test the bundled framework and validate the docs.
+3. Run `npm start` to build the extensions, serve the documentation and watch for changes.
 4. Open `http://localhost:9001/` in your browser, and voilà.
 
 Learn more about using Hugo by reading its [documentation](https://gohugo.io/documentation/).
