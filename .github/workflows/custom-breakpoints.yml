@@ -44,3 +44,5 @@ jobs:
         run: npm test
       - name: Verify committed CSS and source maps are current
         run: git diff --exit-code -- ../../dist/css/bootstrap-custom-breakpoints* ../../dist/css/bootstrap-custom-styles*
+      - name: Check local asset integrity and release metadata
+        run: node ../generate-sri.js --check

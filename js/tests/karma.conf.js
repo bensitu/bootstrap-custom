@@ -6,9 +6,12 @@ const path = require('path')
 const { networkInterfaces } = require('os')
 const { browsers, browsersKeys } = require('./browsers')
 
-const USE_OLD_JQUERY = Boolean(process.env.USE_OLD_JQUERY)
-const BUNDLE = Boolean(process.env.BUNDLE)
-const BROWSERSTACK = Boolean(process.env.BROWSERSTACK)
+const enabled = value => value === 'true' || value === '1'
+const USE_OLD_JQUERY = enabled(process.env.USE_OLD_JQUERY)
+const BUNDLE = enabled(process.env.BUNDLE)
+const BROWSERSTACK = enabled(process.env.BROWSERSTACK)
+const MINIFIED = enabled(process.env.MINIFIED)
+const WITH_POPPER = BUNDLE && enabled(process.env.WITH_POPPER)
 const JQUERY_FILE = USE_OLD_JQUERY ?
   'https://cdn.jsdelivr.net/npm/jquery@1.9.1/jquery.min.js' :
   'node_modules/jquery/dist/jquery.slim.min.js'
@@ -29,7 +32,7 @@ const detectBrowsers = {
   usePhantomJS: false,
   postDetection(availableBrowser) {
     // On CI just use Chrome
-    if (process.env.CI === true) {
+    if (enabled(process.env.CI)) {
       return ['ChromeHeadless']
     }
 
@@ -49,10 +52,10 @@ const detectBrowsers = {
   }
 }
 
-let files = [
-  'node_modules/popper.js/dist/umd/popper.min.js',
-  'node_modules/hammer-simulator/index.js'
-]
+let files = ['node_modules/hammer-simulator/index.js']
+if (!WITH_POPPER) {
+  files.unshift('node_modules/popper.js/dist/umd/popper.min.js')
+}
 
 const conf = {
   basePath: '../..',
@@ -78,7 +81,7 @@ if (BUNDLE) {
   conf.detectBrowsers = detectBrowsers
   files = [...files,
     JQUERY_FILE,
-    'dist/js/bootstrap.js']
+    `dist/js/bootstrap${WITH_POPPER ? '.bundle' : ''}${MINIFIED ? '.min' : ''}.js`]
 } else if (BROWSERSTACK) {
   const network = Object.values(networkInterfaces()).flat()
     .find(address => !address.internal && address.family === 'IPv4')

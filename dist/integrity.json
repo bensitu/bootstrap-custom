@@ -1,0 +1,21 @@
+{
+  "version": "1.2.0",
+  "releaseDate": "2026-12-14",
+  "bootstrap": "4.6.2",
+  "files": {
+    "css/bootstrap.css": "sha384-MOeAKvhXNFjloXurH4+2Ul3zvKmC1XMivPOaxUB7jUkdRPEtWoO1hwZXGwPpMdhZ",
+    "css/bootstrap.min.css": "sha384-e9Qc8Y+uvPuMOmTvMCYHMexNKbYz5ZzsuFoqpE0nO+Hbcpk8/4LG+q6AmWO5UhPY",
+    "css/bootstrap-grid.css": "sha384-lcmVEW/ATpiKmX9yvuIP4AvEbeaDezhleIcLQ71lqYrlRBORKEaSz0KlzZ3t4vMN",
+    "css/bootstrap-grid.min.css": "sha384-q5gPawYkiz0cChc/77/dEoBAAAa8V+Vl/lrMzGDM9MERmvnKhjWj9kPMPAM+GKRj",
+    "css/bootstrap-reboot.css": "sha384-FT9yzpb4QPZs/6XAhcbm+SZDCmL5v0AUPpx1uXl2Vw+iUuaZ4YIiUYT3Fp3rr83l",
+    "css/bootstrap-reboot.min.css": "sha384-uxiEXHpjqsIXieQXf7xEJOLjda+wGVbdABsKTHCE6qoZ7jFIDIcW3vp1syJ3R4+g",
+    "css/bootstrap-custom-breakpoints.css": "sha384-wHVx0vZ/IPFaJ+No8FnSGZIaHvfwoha5+yBtaP5kqDJGeH32guhUkOpusOqRieYG",
+    "css/bootstrap-custom-breakpoints.min.css": "sha384-5Rm9HIPWME2zAI92W7p03P5X1JXi0ugMDxelPzbHNWMSUzYjmEOBTD29okIsf684",
+    "css/bootstrap-custom-styles.css": "sha384-29epiw+hx++vkqyJxzJex8CIqAUNJV0c2y47OoAQhEb6taOGRbS2Gk29PSsUHdxY",
+    "css/bootstrap-custom-styles.min.css": "sha384-ObiI447DxM9z/HRmj4hpkt4i5vrLdtg2sJ14tVQcSlma25/PRR5wp9nCJ898X/dl",
+    "js/bootstrap.js": "sha384-50inccn4N7gkZScq6V8kKuWueIykcQ52xCA7UtyZJ5f9KSEExTmjGR541F2fUytc",
+    "js/bootstrap.min.js": "sha384-MqyUTxhoUlNgRmhAcO3yfvh84p3sYm7lyjravclhynMXkmcbw4aAGMRhcDZE+EOd",
+    "js/bootstrap.bundle.js": "sha384-emjmnF/gTWCScC+YsiFPT1vZvBjdwmVYryZU1178ZNSKnkPrmNyVnUC/UCv93TZ6",
+    "js/bootstrap.bundle.min.js": "sha384-Q52AcUWh2Oo79HPYzebuFn6/PSgyrOWCr4rWm5MGKOwcfdmrn8G/PKD6csEaGKx7"
+  }
+}

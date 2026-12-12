@@ -14,7 +14,7 @@ const sh = require('shelljs')
 
 const pkg = require('../package.json')
 
-const versionShort = pkg.config.version_short
+const versionShort = pkg.version.split('.').slice(0, 2).join('.')
 const distFolder = `bootstrap-${pkg.version}-examples`
 const rootDocsDir = '_site'
 const docsDir = `${rootDocsDir}/docs/${versionShort}/`

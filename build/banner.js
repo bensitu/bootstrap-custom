@@ -1,7 +1,7 @@
 'use strict'
 
 const pkg = require('../package.json')
-const year = new Date().getFullYear()
+const year = require('./custom-breakpoints/package.json').releaseDate.slice(0, 4)
 
 function getBanner(pluginFilename) {
   return `/*!

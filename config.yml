@@ -33,6 +33,8 @@ module:
   mounts:
     - source:           dist
       target:           static/docs/4.6/dist
+    - source:           dist/integrity.json
+      target:           data/integrity.json
     - source:           site/assets
       target:           assets
     - source:           site/content
