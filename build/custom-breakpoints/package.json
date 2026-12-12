@@ -28,6 +28,7 @@
     "playwright": "1.66.0",
     "popper.js": "1.16.1",
     "postcss-scss": "4.0.9",
+    "postcss-selector-parser": "6.1.6",
     "stylelint": "14.9.1",
     "stylelint-config-twbs-bootstrap": "4.0.0"
   },

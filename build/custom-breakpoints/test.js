@@ -8,6 +8,7 @@ const { execFileSync } = require('node:child_process')
 const forEachBrowser = require('./browsers')
 const sass = require('sass')
 const postcss = require('postcss')
+const selectors = require('postcss-selector-parser')()
 const { componentFixture, readComponents, checkComponents } = require('./components')
 const { version } = require('./package.json')
 const upstream = require('./upstream')
@@ -60,6 +61,26 @@ function frameworkCss(framework, filename) {
   return fs.readFileSync(path.join(framework, file), 'utf8')
 }
 
+// A class inside :not() does not opt in. Every branch of :is() or :where() must opt in.
+function requiresNewClass(selector, original) {
+  return selector.nodes.some(node => {
+    if (node.type === 'class') {
+      return !original.has(node.value)
+    }
+    return node.type === 'pseudo' && [':is', ':where'].includes(node.value) &&
+      node.nodes.length > 0 && node.nodes.every(branch => requiresNewClass(branch, original))
+  })
+}
+
+function testSelectorGuard() {
+  const original = new Set(['btn', 'active'])
+  const guarded = value => selectors.astSync(value).nodes.every(branch => requiresNewClass(branch, original))
+  assert.ok(guarded('.btn:where(.extra, .other), .extra .btn'))
+  assert.ok(!guarded('.btn:not(.extra)'))
+  assert.ok(!guarded('.btn:is(.extra, .active)'))
+  assert.ok(!guarded('.extra, .btn'))
+}
+
 function testBreakpointCoverage(framework, suffix) {
   const classes = (base, filename, original) => {
     const sheet = postcss.parse(fs.readFileSync(path.join(base, filename), 'utf8'))
@@ -82,12 +103,13 @@ function testBreakpointCoverage(framework, suffix) {
         assert.ok(rule.parent.name === 'media' && /^screen(?: and |$)/.test(rule.parent.params),
           `${rule.selector} must only apply to screens`)
       }
-      for (const selector of rule.selectors) {
-        const tokens = Array.from(selector.matchAll(/\.([a-z][\w-]*)/g), match => match[1])
-        tokens.forEach(token => names.add(token))
-        if (!original || tokens.some(token => !original.has(token))) {
+      const parsed = selectors.astSync(rule.selector)
+      parsed.walkClasses(node => names.add(node.value))
+      for (const branch of parsed.nodes) {
+        if (!original || requiresNewClass(branch, original)) {
           continue
         }
+        const selector = branch.toString().trim()
         if (selector === ':root' && (filename.startsWith(name) || filename.startsWith(overlay))) {
           rule.walkDecls(decl => assert.match(decl.prop, /^--breakpoint-x{2,4}l$/))
           continue
@@ -170,6 +192,34 @@ function testSassImports() {
   assert.throws(() => compile(`@use "${name}" with (
     $custom-grid-breakpoints: (wide: 1600px), $custom-container-max-widths: (wide: 1650px)
   );`), /without exceeding/)
+}
+
+function testOfficialSass() {
+  for (const { version, dist } of upstream) {
+    // Resolve scss/bootstrap in the locked official package, not the bundled Sass tree.
+    const compile = source => sass.compileString(source, {
+      charset: false,
+      loadPaths: [path.dirname(dist), path.join(root, 'scss')],
+      logger: sass.Logger.silent
+    }).css
+    for (const directive of ['use', 'import']) {
+      const framework = `@${directive} "scss/bootstrap";`
+      const extensions = [overlay, styles, ...addons].map(entry => `@${directive} "${entry}";`).join('\n')
+      const baseline = compile(framework)
+      for (const order of [[framework, extensions], [extensions, framework]]) {
+        const result = compile(order.join('\n'))
+        equal(result.split(baseline).length, 2, `Bootstrap ${version} emitted exactly once with @${directive}`)
+        equal(result.includes('.gap-md-3') && result.includes('.modal-fullscreen-md-down'), true, 'Both optional modules compile')
+      }
+    }
+
+    const host = '$families: example; $primary: #700; $grid-columns: 8; @import "scss/bootstrap";'
+    const probe = '.probe { font-family: $families; color: $primary; width: $grid-columns * 1px; }'
+    const original = compile(host + probe)
+    const result = compile(host + '@import "bootstrap-custom-utilities";' + probe)
+    equal(result.slice(result.lastIndexOf('.probe')), original.slice(original.lastIndexOf('.probe')),
+      `Bootstrap ${version} and application variables survive the utilities import`)
+  }
 }
 
 function regressionFixture(bp) {
@@ -469,7 +519,11 @@ async function testCustomStyles(browser, framework, filename) {
 }
 
 async function main() {
+  testSelectorGuard()
   testSassImports()
+  if (official) {
+    testOfficialSass()
+  }
   const hashes = originalHashes()
   equal(Object.keys(hashes).length, 149, 'All framework sources, compiled files and maps are protected')
   execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'inherit' })

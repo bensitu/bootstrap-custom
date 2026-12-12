@@ -1,0 +1,84 @@
+/*!
+ * Bootstrap Custom v1.3.0 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Optional layout and utility classes
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
+ */
+
+@use "sass:map";
+@use "./bootstrap" as *;
+@use "./tiers";
+@use "./utilities-api" as api;
+@use "./layout";
+@use "./helpers";
+
+$custom-grid-breakpoints: tiers.$defaults !default;
+$custom-utilities: () !default;
+$enable-custom-gutters: true !default;
+$custom-breakpoints: tiers.extend($custom-grid-breakpoints);
+
+// Only add missing utilities. Bootstrap 4 supplies overflow-auto, overflow-hidden,
+// user-select, text-break, text-decoration-none and the original shadow sizes.
+$families: (
+  "gap": (property: gap, responsive: true, values: $spacers),
+  "row-gap": (property: row-gap, responsive: true, values: $spacers),
+  "column-gap": (property: column-gap, responsive: true, values: $spacers),
+  "object-fit": (property: object-fit, responsive: true, values: (
+    contain: contain, cover: cover, fill: fill, scale: scale-down, none: none
+  )),
+  "object-position": (property: object-position, responsive: true, values: center top right bottom left),
+  "overflow": (property: overflow, values: visible scroll),
+  "overflow-x": (property: overflow-x, responsive: true, values: auto hidden scroll visible),
+  "overflow-y": (property: overflow-y, responsive: true, values: auto hidden scroll visible),
+  "opacity": (property: opacity, values: (0: 0, 25: .25, 50: .5, 75: .75, 100: 1)),
+  "pointer-events": (property: pointer-events, class: pe, values: none auto),
+  "cursor": (property: cursor, values: auto default pointer text move grab grabbing not-allowed wait help),
+  "z-index": (property: z-index, class: z, values: (n1: -1, 0: 0, 1: 1, 2: 2, 3: 3)),
+  "font-weight": (property: font-weight, class: fw, responsive: true, values: (
+    lighter: $font-weight-lighter, light: $font-weight-light, normal: $font-weight-normal,
+    medium: 500, semibold: 600, bold: $font-weight-bold, bolder: $font-weight-bolder
+  )),
+  "font-style": (property: font-style, class: fst, values: italic normal),
+  "font": (property: font-family, values: (monospace: $font-family-monospace)),
+  "line-height": (property: line-height, class: lh, values: (1: 1, sm: 1.25, base: $line-height-base, lg: 2)),
+  "text-decoration": (property: text-decoration, values: underline line-through),
+  "white-space": (property: white-space, values: normal nowrap pre pre-wrap pre-line),
+  "word-break": (property: word-break, values: (all: break-all, keep-all: keep-all)),
+  "overflow-wrap": (property: overflow-wrap, values: anywhere),
+  "shadow": (property: box-shadow, values: (
+    xs: 0 .0625rem .125rem rgba($black, .075), md: $box-shadow,
+    xl: 0 1.5rem 3rem rgba($black, .18), xxl: 0 2rem 4rem rgba($black, .22),
+    inner: inset 0 .125rem .25rem rgba($black, .15)
+  )),
+  "translate-middle": (property: transform, values: (
+    null: translate(-50%, -50%), x: translateX(-50%), y: translateY(-50%)
+  ))
+);
+
+@each $edge, $property in (top: top, bottom: bottom, left: left, right: right, start: inset-inline-start, end: inset-inline-end) {
+  $families: map.set($families, $edge, (property: $property, responsive: true, values: (0: 0, 50: 50%, 100: 100%)));
+}
+
+@each $side, $abbr in (start: s, end: e) {
+  $logical: (
+    "m#{$abbr}": (property: margin-inline-#{$side}, responsive: true, values: map.merge($spacers, (auto: auto))),
+    "p#{$abbr}": (property: padding-inline-#{$side}, responsive: true, values: $spacers),
+    "border-#{$side}": (property: border-inline-#{$side}, values: (null: $border-width solid $border-color, 0: 0))
+  );
+  $families: map.merge($families, $logical);
+}
+
+$families: map.merge($families, $custom-utilities);
+
+@media screen {
+  @include helpers.base();
+  @each $name in map.keys($custom-breakpoints) {
+    $infix: breakpoint-infix($name, $custom-breakpoints);
+    @include media-breakpoint-up($name, $custom-breakpoints) {
+      @include api.generate($families, $infix);
+      @include layout.responsive($infix, $custom-breakpoints, $name);
+      @if $enable-custom-gutters {
+        @include layout.gutters($infix);
+      }
+    }
+  }
+}
