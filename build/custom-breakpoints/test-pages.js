@@ -10,6 +10,72 @@ const bootstrap = require('./upstream').at(-1)
 const base = 'https://demo.test/bootstrap-custom/'
 const css = `https://cdn.jsdelivr.net/npm/bootstrap@${bootstrap.version}/dist/css/bootstrap.min.css`
 
+async function checkAddons(page, check) {
+  const sample = async (demo, sheet, pattern) => {
+    await page.click(`[data-demo="${demo}"]`)
+    await page.locator(`[data-demo="${demo}"][aria-pressed="true"]`).waitFor()
+    assert.equal(page.url(), base + '#' + demo)
+    assert.equal(await page.locator('#sheet').textContent(), `bootstrap-custom-${sheet}.min.css`)
+    const [original, extended] = await page.locator('iframe').evaluateAll(frames =>
+      frames.map(frame => {
+        const root = frame.contentDocument.querySelector('#example')
+        return [root.className, root.innerHTML, root.offsetWidth]
+      }))
+    assert.deepEqual(extended, original, 'Add-ons use identical HTML and container widths')
+    assert.equal(extended[0], 'container')
+    assert.equal(await page.locator('#expand').getAttribute('aria-expanded'), 'false')
+    await page.click('#expand')
+    await page.click('#copy')
+    const copied = await page.evaluate(() => window.copied)
+    assert.match(copied, pattern)
+    assert.equal(await page.locator('#markup').textContent(), copied)
+    await page.click('#expand')
+  }
+
+  await sample('gutters', 'utilities', /row-cols-md-3 g-2 g-md-3 g-xl-4/)
+  await check('30px across · 0px down', '24px across · 24px down', 'Row gap from 0px to 24px')
+  await page.click('[data-preset="MD"]')
+  await check('30px across · 0px down', '16px across · 16px down', 'Row gap from 0px to 16px')
+  await page.click('#less')
+  await check('30px across · 0px down', '8px across · 8px down', 'Row gap from 0px to 8px')
+  await page.click('[data-preset="XXXL"]')
+  await sample('stacks', 'utilities', /hstack flex-wrap gap-2 gap-md-3 gap-xl-4/)
+  await check('3 rows · 0px gap', '1 row · 24px gap', '3 rows to 1 row')
+
+  await sample('labels', 'components', /form-floating[\s\S]*placeholder=" "[\s\S]*for="owner"/)
+  await check('Labels below fields', 'Labels inside fields', 'Labels float on focus or input')
+  const original = page.frameLocator('#base iframe')
+  const extended = page.frameLocator('#custom iframe')
+  const label = extended.locator('label[for="owner"]')
+  const fontSize = () => label.evaluate(node => parseFloat(getComputedStyle(node).fontSize))
+  const initial = await fontSize()
+  await extended.getByLabel('Owner').focus()
+  assert.ok(await fontSize() < initial)
+  await extended.getByLabel('Owner').fill('Sample')
+  await original.getByLabel('Owner').focus()
+  assert.equal(await original.getByLabel('Owner').inputValue(), 'Sample')
+  assert.ok(await fontSize() < initial)
+  await page.click('#copy')
+  assert.doesNotMatch(await page.evaluate(() => window.copied), /Sample/)
+  await original.getByLabel('Owner').fill('')
+  assert.equal(await fontSize(), initial)
+
+  await sample('table', 'components', /table-responsive[\s\S]*table-sticky-header[\s\S]*<tbody>/)
+  await check('Header out of view', 'Header visible', 'Column headings stay visible')
+  await original.getByRole('region').evaluate(region => {
+    region.scrollTop = 0
+  })
+  await check('Header visible', 'Header visible', 'Scroll to compare headers')
+  assert.equal(await extended.getByRole('region').evaluate(region => region.scrollTop), 0)
+  await extended.getByRole('region').evaluate(region => {
+    region.scrollTop = region.scrollHeight
+  })
+  await check('Header out of view', 'Header visible', 'Column headings stay visible')
+  const offsets = await page.locator('iframe').evaluateAll(frames =>
+    frames.map(frame => frame.contentDocument.querySelector('.table-responsive').scrollTop))
+  assert.ok(offsets[0] > 0 && offsets[0] === offsets[1])
+}
+
 async function test(browser) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
   page.setDefaultTimeout(10000)
@@ -55,7 +121,8 @@ async function test(browser) {
   assert.equal(overlay.language, 'en')
   assert.equal(original.markup, overlay.markup)
   assert.deepEqual(original.sheets, [css])
-  assert.deepEqual(overlay.sheets, [css, base + 'dist/css/bootstrap-custom-overlay.min.css', base + 'dist/css/bootstrap-custom-styles.min.css'])
+  const extensions = ['overlay', 'styles', 'utilities', 'components']
+  assert.deepEqual(overlay.sheets, [css, ...extensions.map(name => base + 'dist/css/bootstrap-custom-' + name + '.min.css')])
   assert.equal(await page.locator('#difference').textContent(), '396px less vertical space')
   assert.equal(await page.locator('[data-preset="XXXL"]').getAttribute('aria-pressed'), 'true')
   await page.click('#copy')
@@ -77,7 +144,9 @@ async function test(browser) {
   await check('100% · 1110px bar', '50% · 755px bar', '755px available beside the bar')
   await page.click('[data-preset="XXXXL"]')
   await check('100%', '1800px container · 25%', '1328px available beside the bar')
+  await checkAddons(page, check)
   await page.setViewportSize({ width: 320, height: 800 })
+  await page.click('[data-demo="width"]')
   await page.click('[data-preset="XS"]')
   await check('375px container · 100%', '375px container · 100%', 'Same layout at this width')
   await page.click('[data-demo="grid"]')
@@ -88,8 +157,19 @@ async function test(browser) {
   assert.equal(await page.locator('#custom .preview').evaluate(node => node.offsetWidth), 375)
   await page.click('#help')
   assert.equal(await page.locator('#guide a').evaluate(link => link.href), base + 'examples/overlay.html')
+  assert.equal(await page.locator('.note a').evaluate(link => link.href), base + 'examples/overlay.html')
+  assert.deepEqual(await page.locator('#guide dt code').allTextContents(), extensions.map(name => 'bootstrap-custom-' + name + '.min.css'))
   await page.keyboard.press('Escape')
   await page.locator('#guide').waitFor({ state: 'hidden' })
+  await page.goto(base + '#table')
+  await page.reload()
+  await check('Header out of view', 'Header visible', 'Column headings stay visible')
+  assert.equal(await page.inputValue('#px'), '375')
+  await page.click('#more')
+  await page.click('[data-demo="labels"]')
+  await check('Labels below fields', 'Labels inside fields', 'Labels float on focus or input')
+  assert.equal(await page.inputValue('#px'), '376')
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
   assert.deepEqual(errors, [])
   if (!process.argv.includes('--live')) {
     await page.route(css, route => route.abort())
@@ -97,7 +177,7 @@ async function test(browser) {
     await page.getByText('CSS unavailable', { exact: true }).waitFor()
     assert.equal(await page.locator('#copy').isDisabled(), true)
   }
-  console.log('Verified Pages paths, original and extended layouts, controls and copied markup.')
+  console.log('Verified seven Pages comparisons, add-on interactions, direct links and copied HTML.')
 }
 
 forEachBrowser(test).catch(error => {

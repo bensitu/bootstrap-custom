@@ -34,6 +34,7 @@ button:hover {
   background: #eff4f4;
 }
 button:focus-visible,
+a:focus-visible,
 input:focus-visible {
   outline: 3px solid #24776f;
   outline-offset: 3px;
@@ -59,6 +60,7 @@ header .shell,
 .bar,
 .tools,
 .control,
+.examples,
 .tabset,
 .switch,
 .summary,
@@ -274,19 +276,37 @@ p {
 }
 .tools {
   flex-wrap: wrap;
-  gap: 4px;
-  min-height: 56px;
+  gap: 0 18px;
   padding: 0 26px;
   border-block: 1px solid var(--line);
 }
+.examples {
+  gap: 24px;
+}
 .tabset {
-  gap: 22px;
+  display: grid;
+  grid-auto-flow: column;
+  gap: 0 18px;
+  padding-top: 12px;
+}
+.tabset + .tabset {
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+}
+.tabset span {
+  grid-area: 1 / 1 / 2 / span 2;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .07em;
 }
 .tabset button {
   position: relative;
+  grid-row: 2;
   padding: 0 1px;
   font-size: 14px;
-  line-height: 50px;
+  line-height: 42px;
   color: #4a5b66;
   white-space: nowrap;
   background: none;
@@ -298,7 +318,7 @@ p {
 }
 .tabset [aria-pressed="true"]::after {
   position: absolute;
-  inset: auto 0 -3px;
+  inset: auto 0 -1px;
   height: 3px;
   content: "";
   background: var(--brand);
@@ -432,10 +452,26 @@ iframe {
   background: #172630;
 }
 .sniphead {
+  flex-wrap: wrap;
   margin-bottom: 8px;
   font: 500 12px var(--mono);
   color: #bacad3;
   letter-spacing: .5px;
+}
+.sheet {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.expand {
+  padding: 6px;
+  font: 500 13px "Segoe UI", sans-serif;
+  color: #d3e4e8;
+}
+.expand:hover {
+  background: #2b3d48;
+}
+.snip button:focus-visible {
+  outline-color: #9edacc;
 }
 .copy {
   gap: 6px;
@@ -463,11 +499,20 @@ code {
 }
 .note {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: baseline;
   padding: 16px 2px 0;
   font-size: 13px;
   color: var(--muted);
+}
+.note p {
+  flex: 1 1 420px;
+}
+.note a {
+  font-weight: 600;
+  color: var(--brand);
+  text-underline-offset: 3px;
 }
 .note b {
   font: 600 13px var(--mono);
@@ -496,6 +541,11 @@ dialog a {
 dialog p {
   margin: 16px 0;
 }
+dialog dd {
+  margin: 2px 0 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
 dialog code {
   color: var(--brand);
 }
@@ -506,6 +556,12 @@ dialog button {
   background: var(--soft);
 }
 @media (min-width: 761px) and (max-width: 1040px) {
+  .summary {
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
   .stage[data-view="compare"] figcaption {
     flex-direction: column;
     gap: 3px;
@@ -539,8 +595,14 @@ dialog button {
   .snip {
     padding: 14px 16px;
   }
+  .examples {
+    gap: 15px;
+  }
   .tabset {
-    gap: 16px;
+    column-gap: 13px;
+  }
+  .tabset + .tabset {
+    padding-left: 15px;
   }
   main {
     padding-top: 22px;
@@ -575,9 +637,28 @@ dialog button {
   .presets button {
     font-size: 13px;
   }
-  .tabset {
-    justify-content: space-around;
+  .examples {
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
     width: 100%;
+    padding: 4px 0;
+  }
+  .tabset {
+    display: flex;
+    gap: 12px;
+    padding: 0;
+  }
+  .tabset + .tabset {
+    padding: 0;
+    border: 0;
+  }
+  .tabset span {
+    flex: 0 0 94px;
+    font-size: 10px;
+  }
+  .tabset button {
+    line-height: 40px;
   }
   .tabset [aria-pressed="true"]::after {
     bottom: 0;
@@ -628,6 +709,12 @@ dialog button {
   .note {
     font-size: 12px;
   }
+  .sheet {
+    flex-basis: 100%;
+  }
+  .sniphead {
+    gap: 6px;
+  }
   .panel {
     border-radius: 9px;
   }
@@ -650,6 +737,16 @@ dialog button {
   }
 }
 @media (max-width: 390px) {
+  .tabset {
+    gap: 8px;
+  }
+  .tabset span {
+    flex-basis: 80px;
+    letter-spacing: .02em;
+  }
+  .tabset button {
+    font-size: 13px;
+  }
   dialog {
     padding: 16px;
   }
@@ -657,7 +754,9 @@ dialog button {
     font-size: 18px;
   }
   .brand small {
-    display: none;
+    padding: 0;
+    font-size: 10px;
+    border: 0;
   }
   .controls,
   .snip {
