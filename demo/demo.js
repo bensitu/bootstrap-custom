@@ -298,6 +298,10 @@ for (const button of document.querySelectorAll('[data-demo]')) {
 }
 
 $('copy').addEventListener('click', async () => {
+  if (!ready) {
+    return
+  }
+
   clearTimeout(copyTimer)
   let ok = false
   try {
@@ -367,12 +371,15 @@ function loadFrame({ element, frame }) {
 }
 
 new ResizeObserver(schedule).observe($('stage'))
+$('copy').disabled = true
 update()
 Promise.all(panes.map(loadFrame)).then(() => {
   ready = true
   $('copy').disabled = false
   render()
 }, () => {
+  // Firefox may restore a button's enabled state across reloads.
+  $('copy').disabled = true
   $('measure').textContent = 'CSS unavailable'
   $('explain').textContent = 'Check your connection to jsDelivr and the paths to the overlay stylesheets, then reload this page.'
 })

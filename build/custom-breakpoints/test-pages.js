@@ -91,6 +91,12 @@ async function test(browser) {
   await page.keyboard.press('Escape')
   await page.locator('#guide').waitFor({ state: 'hidden' })
   assert.deepEqual(errors, [])
+  if (!process.argv.includes('--live')) {
+    await page.route(css, route => route.abort())
+    await page.reload()
+    await page.getByText('CSS unavailable', { exact: true }).waitFor()
+    assert.equal(await page.locator('#copy').isDisabled(), true)
+  }
   console.log('Verified Pages paths, original and extended layouts, controls and copied markup.')
 }
 
