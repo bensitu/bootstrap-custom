@@ -1,12 +1,43 @@
-# Bootstrap Custom v1.2.0
+<p align="center">
+  <a href="https://getbootstrap.com/docs/4.6/">
+    <img src="https://getbootstrap.com/docs/4.6/assets/brand/bootstrap-solid.svg" alt="Bootstrap logo" width="72" height="72">
+  </a>
+</p>
 
-Bootstrap Custom adds three large-screen breakpoints and responsive utilities to Bootstrap 4.6.x. Keep your existing Bootstrap CSS and JavaScript. With the overlay, you choose which containers can grow beyond 1140px.
+<h3 align="center">Bootstrap Custom</h3>
 
-[Download the overlay (ZIP)](https://github.com/bensitu/bootstrap-custom/releases/download/v1.2.0/bootstrap-custom-v1.2.0-overlay.zip) · [Compare layouts in the interactive demo](https://bensitu.github.io/bootstrap-custom/) · [Release notes](CHANGELOG.md)
+<p align="center">
+  Three extra breakpoints and responsive utilities for Bootstrap 4.6.x.
+  <br>
+  <a href="https://bensitu.github.io/bootstrap-custom/"><strong>Compare layouts in the demo »</strong></a>
+  <br>
+  <br>
+  <a href="https://github.com/bensitu/bootstrap-custom/releases/tag/v1.2.0">Download v1.2.0</a>
+  ·
+  <a href="CHANGELOG.md">Changelog</a>
+  ·
+  <a href="https://github.com/bensitu/bootstrap-custom/issues">Issues</a>
+</p>
+
+
+## Table of contents
+
+- [Quick start](#quick-start)
+- [What's included](#whats-included)
+  - [Breakpoints and containers](#breakpoints-and-containers)
+  - [Responsive utilities](#responsive-utilities)
+  - [Responsive components](#responsive-components)
+- [Sass integration](#sass-integration)
+- [Compatibility and support](#compatibility-and-support)
+- [Copyright and license](#copyright-and-license)
+
 
 ## Quick start
 
-Copy `dist/css/bootstrap-custom-overlay.min.css` from the ZIP to your site and load it **after** Bootstrap. If your page already loads Bootstrap from npm, a local file or a CDN, add only the second link.
+- [Download the overlay (ZIP)](https://github.com/bensitu/bootstrap-custom/releases/download/v1.2.0/bootstrap-custom-v1.2.0-overlay.zip) to extend an existing Bootstrap 4.6.x site. You choose which containers can grow beyond 1140px.
+- [Download the full distribution (ZIP)](https://github.com/bensitu/bootstrap-custom/releases/download/v1.2.0/bootstrap-custom-v1.2.0-dist.zip) for both responsive stylesheets, Bootstrap 4.6.2 and the Sass sources.
+
+To use the overlay, copy `dist/css/bootstrap-custom-overlay.min.css` to your site and load it **after** Bootstrap. If you already use Bootstrap from npm, a local file or a CDN, keep your existing CSS and JavaScript and add only the second link.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
@@ -27,7 +58,17 @@ Add `container-xxl` alongside `container` to widen a section on large screens. T
 </div>
 ```
 
-## Breakpoints and containers
+
+## What's included
+
+Choose **one** responsive stylesheet. Both provide the same grid, utilities and components, and both keep `.container-fluid` fluid.
+
+| Stylesheet | Container behavior |
+| --- | --- |
+| [bootstrap-custom-overlay.min.css](dist/css/bootstrap-custom-overlay.min.css) | Existing containers keep their original widths. Add `.container-xxl` where you want a wider layout. |
+| [bootstrap-custom-breakpoints.min.css](dist/css/bootstrap-custom-breakpoints.min.css) | From 1400px, `.container` and `.container-sm` through `.container-xl` expand automatically, as in earlier versions. |
+
+### Breakpoints and containers
 
 | Breakpoint | Minimum viewport width | Container maximum width |
 | --- | --- | --- |
@@ -37,14 +78,7 @@ Add `container-xxl` alongside `container` to widen a section on large screens. T
 
 Below 1400px, `.container.container-xxl` follows Bootstrap's usual width limits. Used alone, `.container-xxl` stays fluid below 1400px. The new breakpoints apply to screens only. Their values are available as `--breakpoint-xxl`, `--breakpoint-xxxl` and `--breakpoint-xxxxl` on `:root`.
 
-Choose **one** responsive stylesheet. Both provide the same grid, utilities and components, and both keep `.container-fluid` fluid.
-
-| Stylesheet | When to use it |
-| --- | --- |
-| [bootstrap-custom-overlay.min.css](dist/css/bootstrap-custom-overlay.min.css) | Keep existing containers at their original widths. Add `.container-xxl` where you want a wider layout. |
-| [bootstrap-custom-breakpoints.min.css](dist/css/bootstrap-custom-breakpoints.min.css) | Automatically widen `.container` and `.container-sm` through `.container-xl` from 1400px, as in earlier versions. This file is in the [full distribution (ZIP)](https://github.com/bensitu/bootstrap-custom/releases/download/v1.2.0/bootstrap-custom-v1.2.0-dist.zip). |
-
-## Responsive utilities
+### Responsive utilities
 
 Replace `{bp}` with `sm` (576px), `md` (768px), `lg` (992px), `xl` (1200px), `xxl`, `xxxl` or `xxxxl`. Omit the breakpoint for the base style. For example, this panel uses the full width by default, 75% from 768px, 50% from 1200px and 25% from 1400px.
 
@@ -69,14 +103,14 @@ Replace `{bp}` with `sm` (576px), `md` (768px), `lg` (992px), `xl` (1200px), `xx
 
 The three large breakpoints also support Bootstrap's display, flex, float, text alignment, spacing, column order and offset classes. The grid keeps 12 columns and 30px gutters. You can use `col-xxl-4`, `col-xxl-auto`, `row-cols-{bp}-1` through `row-cols-{bp}-6` and the `row-{bp}` aliases.
 
-### Optional borders and corners
+#### Optional borders and corners
 
 For additional border widths and corner radii, copy [bootstrap-custom-styles.min.css](dist/css/bootstrap-custom-styles.min.css) from either ZIP and load it after your responsive stylesheet.
 
 - Combine `.border` with `.border-1` through `.border-5` for widths of 1px through 5px.
 - Use `.rounded-1` through `.rounded-5` for radii of 0.25rem, 0.375rem, 0.5rem, 1rem and 2rem. The aliases `.rounded-xl` and `.rounded-xxl` match `.rounded-4` and `.rounded-5`.
 
-## Responsive components
+### Responsive components
 
 | Example | Behavior |
 | --- | --- |
@@ -89,6 +123,7 @@ For additional border widths and corner radii, copy [bootstrap-custom-styles.min
 Each component supports `xxl`, `xxxl` and `xxxxl`. Each modal stops growing at its own container maximum.
 
 The extension adds no JavaScript. For interactive components, keep Bootstrap 4's `data-toggle` and `data-target` attributes. Load jQuery before the Bootstrap bundle. If you use standalone Bootstrap JS, load Popper 1 between jQuery and Bootstrap. See the [complete jsDelivr example](examples/overlay.html).
+
 
 ## Sass integration
 
@@ -104,11 +139,13 @@ If your project uses Dart Sass, use the `scss` folder from the full distribution
 - Choose new names that differ from Bootstrap's existing breakpoints and the reserved suffixes `fluid`, `auto`, `print`, `first`, `last` and `cols`.
 - Apply shared settings such as `$grid-columns`, `$grid-gutter-width` and `$theme-colors` to both Bootstrap and the overlay. Use `$custom-border-radii` in the styles module to customize numeric radii.
 
+
 ## Compatibility and support
 
 Bootstrap Custom supports Bootstrap 4.6.0, 4.6.1 and 4.6.2. Bootstrap 4 has reached [end of life](https://getbootstrap.com/docs/4.6/end-of-life/). See the [Bootstrap 4.6 documentation](https://getbootstrap.com/docs/4.6/) for the original components and utilities.
 
 [Report an extension issue](https://github.com/bensitu/bootstrap-custom/issues) with the stylesheet order, browser, viewport width and a minimal example.
+
 
 ## Copyright and license
 
