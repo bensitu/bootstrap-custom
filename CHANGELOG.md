@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
-## [1.3.0]
+## [1.3.0] - 2026-12-13
 
 ### Added
 
@@ -14,7 +14,7 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 - Added an independent component stylesheet with responsive fullscreen dialogs, floating labels, loading placeholders and skeletons, accordion controls, extra button sizes, sticky table cells, table utilities, numbered lists and toast containers.
 - Added focus rings, visually hidden labels and focusable skip links. Loading animations respect reduced motion preferences.
 
-## [1.2.0] - 2026-12-13
+## [1.2.0] - 2026-12-12
 
 ### Added
 
