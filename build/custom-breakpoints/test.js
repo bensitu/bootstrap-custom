@@ -10,15 +10,19 @@ const sass = require('sass')
 const postcss = require('postcss')
 const { componentFixture, readComponents, checkComponents } = require('./components')
 const { version } = require('./package.json')
+const upstream = require('./upstream')
 
 const root = path.resolve(__dirname, '../..')
 const directory = path.join(root, 'dist/css')
-const framework = process.env.USE_UPSTREAM_CSS === 'true' ? path.join(root, 'node_modules/bootstrap/dist/css') : directory
+const official = process.argv.includes('--upstream') || process.env.USE_UPSTREAM_CSS === 'true'
+const frameworks = official ? upstream.map(item => path.join(item.dist, 'css')) : [directory]
 const breakpoints = { xxl: 1400, xxxl: 1600, xxxxl: 2000 }
 const originalBreakpoints = { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 }
 const tiers = { ...originalBreakpoints, ...breakpoints }
 const widths = [320, 375, 390, 575, 576, 767, 768, 991, 992, 1199, 1200, 1399, 1400, 1599, 1600, 1920, 1999, 2000, 2560, 3440, 3840]
 const name = 'bootstrap-custom-breakpoints'
+const overlay = 'bootstrap-custom-overlay'
+const styles = 'bootstrap-custom-styles'
 let checks = 0
 
 function equal(actual, expected, message) {
@@ -32,38 +36,68 @@ function near(actual, expected, message) {
 }
 
 function originalHashes() {
-  return Object.fromEntries(fs.readdirSync(directory)
-    .filter(file => /^bootstrap(?:-grid|-reboot)?(?:\.min)?\.css(?:\.map)?$/.test(file))
-    .map(file => [file, crypto.createHash('sha256').update(fs.readFileSync(path.join(directory, file))).digest('hex')]))
+  const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+  const hashes = { 'js/index.js': digest(path.join(root, 'js/index.js')) }
+  for (const folder of ['dist/css', 'dist/js', 'js/dist', 'js/src', 'scss']) {
+    const base = path.join(root, folder)
+    for (const file of fs.readdirSync(base, { recursive: true })) {
+      if (file.startsWith('bootstrap-custom-') || file.startsWith('custom' + path.sep)) {
+        continue
+      }
+      const source = path.join(base, file)
+      if (fs.statSync(source).isFile()) {
+        hashes[path.relative(root, source)] = digest(source)
+      }
+    }
+  }
+  return hashes
 }
 
-function frameworkCss(filename) {
+function frameworkCss(framework, filename) {
   const file = filename.endsWith('.min.css') ? 'bootstrap.min.css' : 'bootstrap.css'
   return fs.readFileSync(path.join(framework, file), 'utf8')
 }
 
-function testBreakpointCoverage(suffix) {
-  const classes = filename => {
-    const base = filename.startsWith(name) ? directory : framework
+function testBreakpointCoverage(framework, suffix) {
+  const classes = (base, filename, original) => {
     const sheet = postcss.parse(fs.readFileSync(path.join(base, filename), 'utf8'))
     const names = new Set()
+    if (original) {
+      sheet.walkAtRules(rule => assert.equal(rule.name, 'media', `Unexpected at-rule in ${filename}`))
+    }
     sheet.walkRules(rule => {
-      if (filename.startsWith(name)) {
+      if (original && !filename.startsWith(styles)) {
         assert.ok(rule.parent.name === 'media' && /^screen(?: and |$)/.test(rule.parent.params),
           `${rule.selector} must only apply to screens`)
       }
-      for (const match of rule.selector.matchAll(/\.([a-z][\w-]*)/g)) {
-        names.add(match[1])
+      for (const selector of rule.selectors) {
+        const tokens = Array.from(selector.matchAll(/\.([a-z][\w-]*)/g), match => match[1])
+        tokens.forEach(token => names.add(token))
+        if (!original || tokens.some(token => !original.has(token))) {
+          continue
+        }
+        if (selector === ':root') {
+          rule.walkDecls(decl => assert.match(decl.prop, /^--breakpoint-x{2,4}l$/))
+          continue
+        }
+        // Only the historical entry point can change an unmodified container.
+        assert.ok(filename.startsWith(name) && /^\.container(?:-sm|-md|-lg|-xl)?$/.test(selector),
+          `${filename} targets existing Bootstrap markup: ${selector}`)
+        assert.match(rule.parent.params, /min-width:\s*(1400|1600|2000)px/)
+        rule.walkDecls(decl => assert.equal(decl.prop, 'max-width'))
       }
     })
     return names
   }
-  const original = classes(`bootstrap.${suffix}`)
-  const extension = classes(`${name}.${suffix}`)
+  const original = classes(framework, `bootstrap.${suffix}`)
+  classes(directory, `${styles}.${suffix}`, original)
   const xl = [...original].filter(key => /-xl(?:-|$)/.test(key))
-  for (const bp of Object.keys(breakpoints)) {
-    const variants = xl.map(key => key.replace(/-xl(?=-|$)/, '-' + bp))
-    equal(variants.filter(key => !extension.has(key)), [], `Missing ${bp} equivalents of Bootstrap xl classes`)
+  for (const entry of [name, overlay]) {
+    const extension = classes(directory, `${entry}.${suffix}`, original)
+    for (const bp of Object.keys(breakpoints)) {
+      const variants = xl.map(key => key.replace(/-xl(?=-|$)/, '-' + bp))
+      equal(variants.filter(key => !extension.has(key)), [], `Missing ${bp} equivalents of Bootstrap xl classes`)
+    }
   }
 }
 
@@ -73,7 +107,6 @@ function testSassImports() {
     loadPaths: [path.join(root, 'scss')],
     logger: sass.Logger.silent
   }).css
-  const styles = 'bootstrap-custom-styles'
   const bootstrap = compile('@use "bootstrap";')
   const radii = compile(`@use "${styles}";`)
   for (const order of [['bootstrap', name, styles], [styles, name, 'bootstrap']]) {
@@ -84,6 +117,8 @@ function testSassImports() {
   }
   const modules = compile(`@use "bootstrap"; @use "${name}"; @use "${styles}";`)
   equal(modules.includes(bootstrap) && modules.includes(radii), true, 'Dart Sass module integration')
+  const layered = compile(`@use "bootstrap"; @use "${overlay}"; @use "${styles}";`)
+  equal(layered.includes(bootstrap) && layered.includes(radii), true, 'Overlay preserves compiled Bootstrap Sass')
   const custom = compile(`@use "${name}" with (
     $grid-columns: 6, $custom-grid-breakpoints: (wide: 1500px), $custom-container-max-widths: (wide: 1450px)
   );`)
@@ -290,19 +325,29 @@ async function measureGrid(page) {
   }, Object.keys(breakpoints))
 }
 
-async function test(browser, filename) {
+async function test(browser, framework, filename) {
+  const preserve = filename.startsWith(overlay)
   const context = await browser.newContext({ viewport: { width: 375, height: 4000 } })
   try {
     const baseline = await context.newPage()
     const page = await context.newPage()
-    const original = frameworkCss(filename)
-    const html = `<style>${original}</style>${fixture()}${utilityFixture()}
+    const original = frameworkCss(framework, filename)
+    const originalMarkup = ['', '-sm', '-md', '-lg', '-xl'].map(infix =>
+      `<div class="container${infix}" data-original-container><div class="row"><div class="col-6">Original</div></div></div>`).join('')
+    const html = `<!doctype html><style>${original}</style>${fixture()}${utilityFixture()}
+      ${originalMarkup}
+      <div id="opt-in" class="container container-xxl">Opt in</div>
       ${Object.keys(breakpoints).map(regressionFixture).join('')}
       ${Object.keys(breakpoints).map(componentFixture).join('')}`
     for (const target of [baseline, page]) {
       await target.setContent(html)
     }
     await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename), 'utf8') })
+    if (preserve) {
+      await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename.replace(overlay, styles)), 'utf8') })
+    }
+    const containers = target => target.locator('[data-original-container]').evaluateAll(nodes =>
+      nodes.map(node => [node.offsetWidth, getComputedStyle(node).maxWidth, node.querySelector('.col-6').offsetWidth]))
     for (const width of widths) {
       await baseline.setViewportSize({ width, height: 4000 })
       await page.setViewportSize({ width, height: 4000 })
@@ -311,8 +356,14 @@ async function test(browser, filename) {
       checkComponents(await readComponents(page), width, breakpoints, equal)
       const { grid, container, crossDisplay } = await measureGrid(page)
       const expectedMax = width >= 2000 ? 1800 : width >= 1600 ? 1540 : width >= 1400 ? 1320 : null
-      const maxWidth = expectedMax ? expectedMax + 'px' : await baseline.locator('#container').evaluate(el => getComputedStyle(el).maxWidth)
-      equal(container.maxWidth, maxWidth, `${filename}: container at ${width}px`)
+      const originalMax = await baseline.locator('#container').evaluate(el => getComputedStyle(el).maxWidth)
+      const maxWidth = expectedMax ? expectedMax + 'px' : originalMax
+      equal(container.maxWidth, preserve ? originalMax : maxWidth, `${filename}: container at ${width}px`)
+      equal(await page.locator('#opt-in').evaluate(el => getComputedStyle(el).maxWidth), maxWidth, 'Opt-in container limit')
+      const originalContainers = await containers(baseline)
+      const expectedContainers = preserve || !expectedMax ? originalContainers :
+        originalContainers.map(() => [expectedMax, maxWidth, expectedMax / 2])
+      equal(await containers(page), expectedContainers, `${filename}: original containers at ${width}px`)
       equal(crossDisplay, width >= 1600 ? 'block' : 'none', 'Display cascade')
       for (const [bp, minimum] of Object.entries(breakpoints)) {
         const active = width >= minimum
@@ -349,6 +400,7 @@ async function test(browser, filename) {
       })
     }
     equal(await readComponents(page), await readComponents(baseline), 'Components preserve print styles')
+    equal(await containers(page), await containers(baseline), 'Containers preserve print styles')
     equal(await snapshot(page), await snapshot(baseline), `${filename}: original print styles`)
     const { printHidden, printVisible } = await measureGrid(page)
     equal(printHidden, 'none', 'Print hidden utility')
@@ -358,12 +410,12 @@ async function test(browser, filename) {
   }
 }
 
-async function testCustomStyles(browser, filename) {
+async function testCustomStyles(browser, framework, filename) {
   const context = await browser.newContext()
   try {
     const baseline = await context.newPage()
     const page = await context.newPage()
-    const html = `<style>${frameworkCss(filename)}</style>${fixture()}
+    const html = `<!doctype html><style>${frameworkCss(framework, filename)}</style>${fixture()}
       ${[1, 2, 3, 4, 5].map(value => `<div id="border-${value}" class="border border-${value}">Border</div>
         <div id="radius-${value}" class="rounded-${value}">Radius</div>`).join('')}
       <div id="radius-xl" class="rounded-xl">Radius XL</div><div id="radius-xxl" class="rounded-xxl">Radius XXL</div>`
@@ -389,15 +441,16 @@ async function testCustomStyles(browser, filename) {
 }
 
 async function main() {
-  console.log(`Using Bootstrap CSS from ${path.relative(root, framework)}`)
   testSassImports()
   const hashes = originalHashes()
-  equal(Object.keys(hashes).length, 12, 'All original CSS and map files are protected')
+  equal(Object.keys(hashes).length, 149, 'All framework sources, compiled files and maps are protected')
   execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'inherit' })
-  equal(originalHashes(), hashes, 'Building the extension leaves original CSS and maps unchanged')
-  testBreakpointCoverage('css')
-  testBreakpointCoverage('min.css')
-  for (const stylesheet of [name, 'bootstrap-custom-styles']) {
+  equal(originalHashes(), hashes, 'Building the extensions leaves the framework unchanged')
+  for (const framework of frameworks) {
+    testBreakpointCoverage(framework, 'css')
+    testBreakpointCoverage(framework, 'min.css')
+  }
+  for (const stylesheet of [name, overlay, styles]) {
     for (const suffix of ['css', 'min.css']) {
       const css = fs.readFileSync(path.join(directory, `${stylesheet}.${suffix}`), 'utf8')
       equal(css.includes(`Bootstrap Custom v${version} for Bootstrap v4.6.2`), true, 'Extension and framework versions')
@@ -423,9 +476,13 @@ async function main() {
     const browser = await engines[engine].launch({ channel })
     try {
       console.log(`Testing ${channel || engine} ${browser.version()}`)
-      for (const suffix of ['css', 'min.css']) {
-        await test(browser, `${name}.${suffix}`)
-        await testCustomStyles(browser, `bootstrap-custom-styles.${suffix}`)
+      for (const framework of frameworks) {
+        console.log(`Using Bootstrap CSS from ${path.relative(root, framework)}`)
+        for (const suffix of ['css', 'min.css']) {
+          await test(browser, framework, `${name}.${suffix}`)
+          await test(browser, framework, `${overlay}.${suffix}`)
+          await testCustomStyles(browser, framework, `${styles}.${suffix}`)
+        }
       }
     } finally {
       await browser.close()

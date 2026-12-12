@@ -1,0 +1,140 @@
+'use strict'
+
+const assert = require('node:assert/strict')
+const { createHash } = require('node:crypto')
+const fs = require('node:fs')
+const path = require('node:path')
+const { chromium, firefox, webkit } = require('playwright')
+const upstream = require('./upstream')
+
+const root = path.resolve(__dirname, '../..')
+const origin = 'https://overlay.test'
+const example = '/examples/overlay.html'
+const html = fs.readFileSync(path.join(root, example), 'utf8')
+const cdn = 'https://cdn.jsdelivr.net/npm/'
+const live = process.argv.includes('--live')
+const extensions = ['overlay', 'styles'].map(name => `/dist/css/bootstrap-custom-${name}.min.css`)
+
+function asset(pkg, file, source) {
+  const url = `${cdn}${pkg}/dist/${file}`
+  const body = fs.readFileSync(source)
+  const digest = createHash('sha384').update(body).digest('base64')
+  const attributes = `integrity="sha384-${digest}" crossorigin="anonymous"`
+  const tag = file.endsWith('.css') ?
+    `<link rel="stylesheet" href="${url}" ${attributes}>` :
+    `<script src="${url}" ${attributes}></script>`
+  return { url, tag, body }
+}
+
+const jquery = asset('jquery@3.5.1', 'jquery.slim.min.js', require.resolve('jquery/dist/jquery.slim.min.js'))
+const popper = asset('popper.js@1.16.1', 'umd/popper.min.js', require.resolve('popper.js/dist/umd/popper.min.js'))
+
+function bootstrap({ version, dist }, bundle) {
+  const file = bundle ? 'js/bootstrap.bundle.min.js' : 'js/bootstrap.min.js'
+  return ['css/bootstrap.min.css', file].map(name => asset(`bootstrap@${version}`, name, path.join(dist, name)))
+}
+
+// Verify the shipped markup before substituting other official releases.
+const [baseCss, baseJs] = bootstrap(upstream.at(-1), true)
+for (const { tag } of [baseCss, jquery, baseJs]) {
+  assert.ok(html.includes(tag), `Missing or incorrect jsDelivr tag: ${tag}`)
+}
+
+async function test(browser, release, bundle) {
+  const [css, js] = bootstrap(release, bundle)
+  const scripts = bundle ? [js] : [popper, js]
+  const assets = [css, jquery, ...scripts]
+  const markup = html.replace(baseCss.tag, css.tag).replace(baseJs.tag, scripts.map(item => item.tag).join('\n'))
+  const page = await browser.newPage({ viewport: { width: 1399, height: 1000 }, reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('requestfailed', request => errors.push(`${request.url()}: ${request.failure().errorText}`))
+  page.on('console', message => {
+    if (message.type() === 'error') {
+      errors.push(message.text())
+    }
+  })
+  try {
+    await page.route(origin + '/**', route => {
+      const { pathname } = new URL(route.request().url())
+      if (pathname === example) {
+        return route.fulfill({ contentType: 'text/html', body: markup })
+      }
+      if (extensions.includes(pathname)) {
+        return route.fulfill({ path: path.join(root, pathname) })
+      }
+      return route.abort()
+    })
+    if (!live) {
+      await page.route(cdn + '**', route => {
+        const file = assets.find(item => item.url === route.request().url())
+        return file ? route.fulfill({
+          body: file.body,
+          contentType: file === css ? 'text/css' : 'text/javascript',
+          headers: { 'Access-Control-Allow-Origin': '*' }
+        }) : route.abort()
+      })
+    }
+    await page.goto(origin + example)
+    assert.deepEqual(errors, [])
+    assert.deepEqual(await page.evaluate(() => Array.from(document.styleSheets, sheet => sheet.href)),
+      [css.url, ...extensions.map(file => origin + file)])
+    assert.deepEqual(await page.evaluate(() => Array.from(document.scripts, script => script.src)),
+      assets.slice(1).map(item => item.url))
+    assert.equal(await page.evaluate(() => window.jQuery.fn.modal.Constructor.VERSION), release.version)
+    const toggle = page.locator('.navbar-toggler')
+    const navigation = page.locator('#navigation')
+    assert.equal(await navigation.isVisible(), false)
+    await toggle.click()
+    await page.locator('#navigation.show').waitFor()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+    await toggle.click()
+    await page.locator('#navigation.collapse:not(.show)').waitFor({ state: 'attached' })
+    assert.equal(await navigation.isVisible(), false)
+    await page.setViewportSize({ width: 1600, height: 1000 })
+    assert.equal(await toggle.isVisible(), false)
+    assert.equal(await navigation.isVisible(), true)
+    const width = selector => page.locator(selector).evaluate(node => node.offsetWidth)
+    assert.equal(await width('#original'), 1140)
+    assert.equal(await width('#extended'), 1540)
+    assert.equal(await width('#extended .col:first-child'), (await width('#extended .row')) / 4)
+    assert.deepEqual(await page.locator('#extended .border').evaluate(node => {
+      const style = getComputedStyle(node)
+      return [style.borderTopWidth, style.borderTopLeftRadius]
+    }), ['2px', '8px'])
+    await page.locator('#sections').click()
+    assert.equal(await page.locator('.dropdown-menu.show').evaluate(node => getComputedStyle(node).right), '0px')
+    await page.locator('#sections').click()
+    await page.locator('[data-toggle="modal"]').click()
+    assert.equal(await width('#details.show .modal-dialog'), 1540)
+    await page.locator('[data-dismiss="modal"]').click()
+    await page.locator('#details').waitFor({ state: 'hidden' })
+    assert.deepEqual(errors, [])
+    console.log(`Passed Bootstrap ${release.version} with ${bundle ? 'bundle' : 'separate Popper'}`)
+  } finally {
+    await page.close()
+  }
+}
+
+async function main() {
+  const engines = { chromium, firefox, webkit }
+  for (const engine of (process.env.PLAYWRIGHT_BROWSERS || 'chromium').trim().split(/\s+/)) {
+    assert.ok(Object.hasOwn(engines, engine), `Unknown Playwright engine: ${engine}`)
+    const channel = engine === 'chromium' ? process.env.PLAYWRIGHT_CHANNEL : undefined
+    const browser = await engines[engine].launch({ channel })
+    try {
+      console.log(`Testing ${channel || engine} using ${live ? 'live jsDelivr' : 'locked npm files'}`)
+      for (const release of upstream) {
+        await test(browser, release, true)
+        await test(browser, release, false)
+      }
+    } finally {
+      await browser.close()
+    }
+  }
+}
+
+main().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})

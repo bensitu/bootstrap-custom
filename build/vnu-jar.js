@@ -34,6 +34,7 @@ vnu.check([
   '--filterpattern',
   ignores,
   '_site/',
+  'examples/overlay.html',
   'js/tests/'
 ]).then(output => {
   if (output) {

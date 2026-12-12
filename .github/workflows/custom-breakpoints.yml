@@ -42,7 +42,12 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS: ${{ matrix.browsers }}
         run: npm test
-      - name: Verify committed CSS and source maps are current
-        run: git diff --exit-code -- ../../dist/css/bootstrap-custom-breakpoints* ../../dist/css/bootstrap-custom-styles*
+      - name: Verify the locked Bootstrap 4.6.x distributions
+        if: matrix.node == 24
+        env:
+          PLAYWRIGHT_BROWSERS: ${{ matrix.browsers }}
+        run: npm run test:upstream
+      - name: Verify generated files and original Bootstrap sources
+        run: git diff --exit-code -- ../../dist ../../scss ../../js/src ../../js/dist ../../js/index.js
       - name: Check local asset integrity and release metadata
         run: node ../generate-sri.js --check
