@@ -9,7 +9,7 @@
 <p align="center">
   Three extra breakpoints, responsive utilities and optional component styles for Bootstrap 4.6.x.
   <br>
-  <a href="https://bensitu.github.io/bootstrap-custom/"><strong>Compare layouts in the demo »</strong></a>
+  <a href="https://bensitu.github.io/bootstrap-custom/"><strong>Compare layouts, utilities and components »</strong></a>
   <br>
   <br>
   <a href="https://github.com/bensitu/bootstrap-custom/releases/latest">Latest release</a>
@@ -77,8 +77,8 @@ Both ZIPs include these files starting with **v1.3.0**. You can load either styl
 
 | Stylesheet | Examples |
 | --- | --- |
-| [bootstrap-custom-utilities.min.css](dist/css/bootstrap-custom-utilities.min.css) | Use `row g-3` for gutters, `hstack gap-2` for a toolbar or `ratio ratio-16x9` for media. |
-| [bootstrap-custom-components.min.css](dist/css/bootstrap-custom-components.min.css) | Use `modal-fullscreen-md-down` for small screens, `form-floating` for labels or `table-sticky-header` for scrolling tables. |
+| [bootstrap-custom-utilities.min.css](dist/css/bootstrap-custom-utilities.min.css) | Use `row g-3` for [grid gutters](https://bensitu.github.io/bootstrap-custom/#gutters), `hstack gap-2` for [horizontal stacks](https://bensitu.github.io/bootstrap-custom/#stacks) or `ratio ratio-16x9` for media. |
+| [bootstrap-custom-components.min.css](dist/css/bootstrap-custom-components.min.css) | Use `modal-fullscreen-md-down` for small screens, `form-floating` for [floating labels](https://bensitu.github.io/bootstrap-custom/#labels) or `table-sticky-header` for [scrolling tables](https://bensitu.github.io/bootstrap-custom/#table). |
 
 See the [class reference and examples](docs/extensions.md) or open the [working HTML example](examples/overlay.html).
 
