@@ -24,7 +24,7 @@
 
 ## Quick start
 
-Use the compiled files from this repository. Installing `bootstrap@4.6.2` alone supplies only the framework. The extension works with the original CSS and JavaScript, including Bootstrap 4's `data-toggle` and `data-target`. Bootstrap 4 is [end of life](https://getbootstrap.com/docs/4.6/end-of-life/). See the [v1.2.0 code audit](docs/audits/v1.2.0.md) for compatibility and maintenance notes.
+Use the compiled files from this repository. Installing `bootstrap@4.6.2` alone supplies only the framework. The extension works with the original CSS and JavaScript, including Bootstrap 4's `data-toggle` and `data-target`. Bootstrap 4 is [end of life](https://getbootstrap.com/docs/4.6/end-of-life/).
 
 | Breakpoint | Minimum viewport width | Container maximum width |
 | --- | --- | --- |

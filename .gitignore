@@ -1,5 +1,6 @@
 # Ignore docs files
 /_site/
+/docs/audits/
 # Hugo files
 /resources/
 /.hugo_build.lock

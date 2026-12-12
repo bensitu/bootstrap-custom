@@ -35,7 +35,7 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.2.
 
 ### Security
 
-- Updated the HTML validator and scoped dependency overrides for archive detection, file watching and lint caches. The [code audit](docs/audits/v1.2.0.md) records the remaining development-tool advisory.
+- Updated the HTML validator and scoped dependency overrides for archive detection, file watching and lint caches.
 
 ## [1.1.0]
 
