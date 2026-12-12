@@ -42,6 +42,8 @@
     "test-custom": "npm --prefix build/custom-breakpoints test",
     "test-custom-upstream": "npm --prefix build/custom-breakpoints run test:upstream",
     "test-custom-cdn": "npm --prefix build/custom-breakpoints run test:cdn",
+    "build:pages": "node build/custom-breakpoints/pages.js",
+    "test:pages": "npm run build:pages && node build/custom-breakpoints/test-pages.js",
     "start": "npm-run-all --parallel watch docs-serve",
     "bundlewatch": "bundlewatch --config .bundlewatch.config.json",
     "css": "npm-run-all css-compile css-prefix-main css-minify",

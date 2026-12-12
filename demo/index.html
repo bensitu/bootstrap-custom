@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Compare Bootstrap 4.6.2 and Bootstrap Custom grids, containers and utilities at the XXL, XXXL and XXXXL breakpoints.">
+    <title>Responsive preview · Bootstrap Custom</title>
+    <link rel="stylesheet" href="demo.css">
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <div class="brand">
+          <b aria-hidden="true">B</b>
+          Bootstrap Custom
+          <small>v1.2.0</small>
+        </div>
+        <button class="guide" id="help" aria-haspopup="dialog">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15" />
+          </svg>
+          Guide
+        </button>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="bar">
+        <div>
+          <h1>Responsive preview</h1>
+          <p>Drag the slider or pick a breakpoint to compare Bootstrap with the overlay.</p>
+        </div>
+        <div class="switch" role="group" aria-label="Stylesheet">
+          <button data-mode="base" aria-pressed="false">Bootstrap 4.6.2</button>
+          <button data-mode="custom" aria-pressed="true">With overlay</button>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to use the controls or open the <a href="../examples/overlay.html">HTML example</a>.</noscript>
+      <section class="panel" aria-label="Responsive layout demo">
+        <div class="controls">
+          <div class="control">
+            <div class="width">
+              <button id="less" aria-label="Decrease viewport width by one pixel">−</button>
+              <label>
+                <input
+                  id="px"
+                  class="px"
+                  type="number"
+                  min="320"
+                  max="2560"
+                  step="1"
+                  value="1600"
+                  aria-label="Viewport width in pixels">
+                px
+              </label>
+              <button id="more" aria-label="Increase viewport width by one pixel">+</button>
+            </div>
+            <input id="slider" class="slider" type="range" aria-label="Viewport width" min="320" max="2560" step="1" value="1600">
+          </div>
+          <div class="presets" id="presets" role="group" aria-label="Viewport presets"></div>
+        </div>
+        <div class="tools">
+          <div class="tabset" role="group" aria-label="Examples">
+            <button data-demo="grid" aria-pressed="true">Grid</button>
+            <button data-demo="width" aria-pressed="false">Width</button>
+            <button data-demo="list" aria-pressed="false">List group</button>
+          </div>
+          <div class="summary">
+            <span>
+              Container
+              <strong id="containerWidth">—</strong>
+            </span>
+            <span id="measure" class="measure" role="status">Loading…</span>
+            <button id="zoom" class="zoom" aria-pressed="false" title="Toggle between fit and actual size">100%</button>
+          </div>
+        </div>
+        <div class="stage" role="region" id="stage" tabindex="0" aria-label="Preview area">
+          <div id="preview" class="preview"><iframe title="Bootstrap preview" id="frame" width="1600" height="400"></iframe></div>
+        </div>
+        <div class="snip">
+          <div class="sniphead">
+            HTML
+            <button class="copy" id="copy" disabled>
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="8" y="8" width="12" height="13" rx="2" />
+                <path d="M15 5V3H4v13h2" />
+              </svg>
+              <span id="copyLabel" role="status">Copy HTML</span>
+            </button>
+          </div>
+          <code id="markup" class="markup"></code>
+        </div>
+      </section>
+      <div class="note">
+        <b id="tier"></b>
+        <p id="explain"></p>
+      </div>
+    </main>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <form method="dialog">
+        <h2 id="guideTitle">Preview guide</h2>
+        <button>Close</button>
+      </form>
+      <p>Start at 1600px and press the minus button once. At 1599px the grid drops from four columns to three.</p>
+      <p>Switch to Bootstrap 4.6.2 to compare the same HTML. Zoom changes the preview scale. All widths are in CSS pixels.</p>
+      <p>
+        This demo loads Bootstrap from jsDelivr. If your site already uses Bootstrap, add the overlay after your
+        existing stylesheet. The last file adds optional border and radius utilities.
+      </p>
+      <code>bootstrap.min.css<br>bootstrap-custom-overlay.min.css<br>bootstrap-custom-styles.min.css</code>
+      <p>
+        Use <code>.container</code> for the original widths. Add <code>.container-xxl</code> to let it grow on larger
+        screens. The copied HTML includes both classes and omits the artwork.
+      </p>
+      <a href="../examples/overlay.html">See the navbar, dropdown and modal example</a>
+    </dialog>
+    <template id="assets">
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
+        integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N"
+        crossorigin="anonymous">
+      <link data-extension rel="stylesheet" href="../dist/css/bootstrap-custom-overlay.min.css">
+      <link data-extension rel="stylesheet" href="../dist/css/bootstrap-custom-styles.min.css">
+    </template>
+    <template id="surface">
+      <style>
+        html,
+        body {
+          margin: 0;
+          overflow: hidden;
+          background: #fff;
+        }
+        #surface {
+          padding: 28px 0;
+        }
+        .tile {
+          position: relative;
+          overflow: hidden;
+          color: var(--text);
+          background: var(--bg);
+          height: 112px;
+          display: flex;
+          align-items: center;
+          padding-left: 24px;
+          font:
+            600 34px/1 'Segoe UI',
+            sans-serif;
+          letter-spacing: -1px;
+        }
+        .tile svg {
+          position: absolute;
+          right: 0;
+          width: 65%;
+          height: 100%;
+          color: var(--art);
+        }
+        #tiles {
+          row-gap: 20px;
+        }
+        .tile span {
+          position: relative;
+        }
+        .track {
+          border-radius: 10px;
+          background: #f1f0fa;
+          overflow: hidden;
+        }
+        .track > div {
+          background: linear-gradient(100deg, #5034bb, #8562ef);
+          color: white;
+          padding: 18px;
+          text-align: center;
+          font:
+            600 22px/1.6 Consolas,
+            monospace;
+        }
+        .barTitle {
+          font:
+            600 22px/1.6 'Segoe UI',
+            sans-serif;
+          color: #41415a;
+          margin: 12px 0;
+        }
+        .list-group-item {
+          padding: 23px;
+          display: flex;
+          align-items: center;
+          gap: 18px;
+          font-size: 24px;
+          color: #33334a;
+        }
+        .list-group-item b {
+          font:
+            600 18px/1 'Segoe UI',
+            sans-serif;
+          display: block;
+        }
+        .list-group-item small {
+          font-size: 17px;
+          color: #6c6a82;
+        }
+        .swatch {
+          display: grid;
+          place-items: center;
+          width: 56px;
+          height: 56px;
+          border-radius: 12px;
+          color: var(--text);
+          background: var(--bg);
+          font:
+            600 24px 'Segoe UI',
+            sans-serif;
+        }
+        .lilac {
+          --bg: #e4d9ff;
+          --art: #8055e3;
+          --text: #432481;
+        }
+        .mint {
+          --bg: #c4f0e4;
+          --art: #26aa91;
+          --text: #115949;
+        }
+        .blue {
+          --bg: #cfdefe;
+          --art: #5582e5;
+          --text: #214588;
+        }
+        .peach {
+          --bg: #ffdfce;
+          --art: #f48256;
+          --text: #8a3922;
+        }
+        @media (max-width: 767.98px) {
+          .tile {
+            height: 76px;
+            font-size: 26px;
+          }
+          #surface {
+            padding: 15px 0;
+          }
+          #tiles {
+            row-gap: 12px;
+          }
+          .tile svg {
+            width: 55%;
+          }
+        }
+      </style>
+      <div id="surface"><div id="example"></div></div>
+    </template>
+    <script src="demo.js"></script>
+  </body>
+</html>

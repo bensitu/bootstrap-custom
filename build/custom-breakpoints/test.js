@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const crypto = require('node:crypto')
 const { execFileSync } = require('node:child_process')
-const { chromium, firefox, webkit } = require('playwright')
+const forEachBrowser = require('./browsers')
 const sass = require('sass')
 const postcss = require('postcss')
 const { componentFixture, readComponents, checkComponents } = require('./components')
@@ -468,27 +468,17 @@ async function main() {
       }
     }
   }
-  const engines = { chromium, firefox, webkit }
-  const browsers = (process.env.PLAYWRIGHT_BROWSERS || 'chromium').trim().split(/\s+/)
-  for (const engine of browsers) {
-    assert.ok(Object.hasOwn(engines, engine), `Unknown Playwright engine: ${engine}`)
-    const channel = engine === 'chromium' ? process.env.PLAYWRIGHT_CHANNEL : undefined
-    const browser = await engines[engine].launch({ channel })
-    try {
-      console.log(`Testing ${channel || engine} ${browser.version()}`)
-      for (const framework of frameworks) {
-        console.log(`Using Bootstrap CSS from ${path.relative(root, framework)}`)
-        for (const suffix of ['css', 'min.css']) {
-          await test(browser, framework, `${name}.${suffix}`)
-          await test(browser, framework, `${overlay}.${suffix}`)
-          await testCustomStyles(browser, framework, `${styles}.${suffix}`)
-        }
+  const count = await forEachBrowser(async browser => {
+    for (const framework of frameworks) {
+      console.log(`Using Bootstrap CSS from ${path.relative(root, framework)}`)
+      for (const suffix of ['css', 'min.css']) {
+        await test(browser, framework, `${name}.${suffix}`)
+        await test(browser, framework, `${overlay}.${suffix}`)
+        await testCustomStyles(browser, framework, `${styles}.${suffix}`)
       }
-    } finally {
-      await browser.close()
     }
-  }
-  console.log(`Passed ${checks} checks across ${browsers.length} browser(s), ${widths.length} viewport widths, original styles and print.`)
+  })
+  console.log(`Passed ${checks} checks across ${count} browser(s), ${widths.length} viewport widths, original styles and print.`)
 }
 
 main().catch(error => {

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
-const { chromium, firefox, webkit } = require('playwright')
+const forEachBrowser = require('./browsers')
 const upstream = require('./upstream')
 
 const root = path.resolve(__dirname, '../..')
@@ -116,25 +116,13 @@ async function test(browser, release, bundle) {
   }
 }
 
-async function main() {
-  const engines = { chromium, firefox, webkit }
-  for (const engine of (process.env.PLAYWRIGHT_BROWSERS || 'chromium').trim().split(/\s+/)) {
-    assert.ok(Object.hasOwn(engines, engine), `Unknown Playwright engine: ${engine}`)
-    const channel = engine === 'chromium' ? process.env.PLAYWRIGHT_CHANNEL : undefined
-    const browser = await engines[engine].launch({ channel })
-    try {
-      console.log(`Testing ${channel || engine} using ${live ? 'live jsDelivr' : 'locked npm files'}`)
-      for (const release of upstream) {
-        await test(browser, release, true)
-        await test(browser, release, false)
-      }
-    } finally {
-      await browser.close()
-    }
+forEachBrowser(async browser => {
+  console.log(`Using ${live ? 'live jsDelivr' : 'locked npm files'}`)
+  for (const release of upstream) {
+    await test(browser, release, true)
+    await test(browser, release, false)
   }
-}
-
-main().catch(error => {
+}).catch(error => {
   console.error(error)
   process.exitCode = 1
 })
