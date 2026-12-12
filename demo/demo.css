@@ -1,11 +1,11 @@
 /* stylelint-disable property-disallowed-list -- The standalone demo uses native CSS without Sass mixins. */
 :root {
   color-scheme: light;
-  --ink: #202032;
-  --muted: #69697e;
-  --line: #e1e2ec;
-  --brand: #6740d5;
-  --soft: #f0ecff;
+  --ink: #172731;
+  --muted: #52636d;
+  --line: #dce3e6;
+  --brand: #14665d;
+  --soft: #edf5f3;
   --mono: "Cascadia Mono", "SFMono-Regular", consolas, monospace;
 }
 * {
@@ -15,7 +15,7 @@ body {
   margin: 0;
   font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--ink);
-  background: #f7f8fc;
+  background: #f7f8f9;
 }
 button,
 input {
@@ -27,15 +27,15 @@ button {
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 button:hover {
-  color: #5031ae;
-  background: #f0eff7;
+  color: #0e534c;
+  background: #eff4f4;
 }
 button:focus-visible,
 input:focus-visible {
-  outline: 3px solid #8865f3;
+  outline: 3px solid #24776f;
   outline-offset: 3px;
 }
 button:disabled {
@@ -82,7 +82,7 @@ header .shell {
 }
 .brand {
   font-size: 19px;
-  font-weight: 690;
+  font-weight: 650;
   letter-spacing: -.55px;
 }
 .brand b {
@@ -92,14 +92,13 @@ header .shell {
   height: 32px;
   font: 600 23px/1 "Segoe UI", sans-serif;
   color: #fff;
-  background: linear-gradient(145deg, #8656f5, #5920cb);
-  border-radius: 9px;
-  box-shadow: 0 2px 4px #5a25ba30;
+  background: var(--ink);
+  border-radius: 6px;
 }
 .brand small {
   padding: 4px 7px;
   font: 12px var(--mono);
-  color: #626277;
+  color: var(--muted);
   letter-spacing: 0;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -107,7 +106,7 @@ header .shell {
 .guide {
   padding: 7px 9px;
   font-size: 14px;
-  color: #5c586f;
+  color: #334753;
 }
 main {
   padding: 32px 0 42px;
@@ -119,6 +118,7 @@ main {
 h1 {
   margin: 0 0 6px;
   font-size: clamp(26px, 3vw, 36px);
+  font-weight: 600;
   line-height: 1.3;
   letter-spacing: -.9px;
 }
@@ -130,27 +130,27 @@ p {
   flex-shrink: 0;
   gap: 3px;
   padding: 4px;
-  background: #eaeaf3;
-  border: 1px solid #e5e5ee;
-  border-radius: 11px;
+  background: #e9edef;
+  border: 1px solid #e3e8eb;
+  border-radius: 8px;
 }
 .switch button {
   padding: 8px 16px;
   font-size: 14px;
-  color: #646177;
+  color: #52636d;
   letter-spacing: -.1px;
 }
 .switch [aria-pressed="true"] {
-  color: var(--brand);
+  color: var(--ink);
   background: #fff;
-  box-shadow: 0 1px 5px #23204b21;
+  box-shadow: 0 1px 5px #17273117;
 }
 .panel {
   overflow: hidden;
   background: #fff;
-  border: 1px solid #dedeea;
-  border-radius: 18px;
-  box-shadow: 0 4px 18px #23234406, 0 1px 3px #23234404;
+  border: 1px solid #d7dfe3;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px #17273107, 0 1px 3px #17273104;
 }
 .controls {
   padding: 20px 26px 18px;
@@ -163,15 +163,15 @@ p {
   align-items: center;
   overflow: hidden;
   background: #fff;
-  border: 1px solid #d8d8e6;
-  border-radius: 9px;
-  box-shadow: 0 1px 2px #211f4810;
+  border: 1px solid #d4dce0;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px #122d3b08;
 }
 .width button {
   width: 35px;
   height: 40px;
   font: 20px/1 var(--mono);
-  color: #6d6980;
+  color: var(--muted);
   border-radius: 0;
 }
 .width label {
@@ -207,23 +207,23 @@ p {
   appearance: none;
 }
 .slider::-webkit-slider-runnable-track {
-  height: 6px;
-  background: linear-gradient(to right, var(--brand) var(--pct), #ecebf4 var(--pct));
+  height: 4px;
+  background: linear-gradient(to right, var(--brand) var(--pct), #e1e7ea var(--pct));
   border-radius: 5px;
 }
 .slider::-moz-range-track {
-  height: 6px;
-  background: linear-gradient(to right, var(--brand) var(--pct), #ecebf4 var(--pct));
+  height: 4px;
+  background: linear-gradient(to right, var(--brand) var(--pct), #e1e7ea var(--pct));
   border-radius: 5px;
 }
 .slider::-webkit-slider-thumb {
   width: 20px;
   height: 20px;
-  margin-top: -7px;
+  margin-top: -8px;
   background: #fff;
   border: 5px solid var(--brand);
   border-radius: 50%;
-  box-shadow: 0 2px 5px #4b3a8340;
+  box-shadow: 0 2px 5px #122b3230;
   appearance: none;
 }
 .slider::-moz-range-thumb {
@@ -247,7 +247,7 @@ p {
   padding: 9px 4px;
   font-family: var(--mono);
   font-size: 14px;
-  color: #48465e;
+  color: #344955;
   border: 1px solid var(--line);
 }
 .presets small {
@@ -256,13 +256,13 @@ p {
   color: var(--muted);
 }
 .presets .extra {
-  color: #6035cf;
-  background: #faf9ff;
-  border-color: #ddd4fa;
+  color: var(--brand);
+  background: #f4f9f8;
+  border-color: #c3d9d5;
 }
 .presets button:hover {
   background: var(--soft);
-  border-color: #987bea;
+  border-color: #55958d;
 }
 .presets [aria-pressed="true"] {
   color: #fff;
@@ -270,7 +270,7 @@ p {
   border-color: var(--brand);
 }
 .presets [aria-pressed="true"] small {
-  color: #f4f0ff;
+  color: #effaf8;
 }
 .tools {
   flex-wrap: wrap;
@@ -287,7 +287,7 @@ p {
   padding: 0 1px;
   font-size: 14px;
   line-height: 50px;
-  color: #67647c;
+  color: #4a5b66;
   white-space: nowrap;
   background: none;
   border-radius: 0;
@@ -309,11 +309,6 @@ p {
   font-size: 13px;
   color: var(--muted);
 }
-.summary strong {
-  margin-left: 4px;
-  font: 600 14px var(--mono);
-  color: #37334c;
-}
 .measure {
   font-weight: 600;
   color: var(--brand);
@@ -322,26 +317,105 @@ p {
   min-width: 68px;
   padding: 5px 8px;
   font: 12px var(--mono);
-  color: #57566e;
+  color: #455965;
   border: 1px solid var(--line);
 }
 .stage {
-  min-height: 230px;
-  max-height: 480px;
-  padding: 22px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 18px 24px 24px;
+  overflow: hidden;
+  background: #f5f7f8;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Retain layout measurements in both frames when inspecting one side. */
+.pane[inert] {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+figcaption,
+.pane-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+figcaption {
+  justify-content: space-between;
+  padding: 0 2px 11px;
+}
+.pane-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.badge {
+  padding: 2px 7px;
+  font: 600 12px/1.45 var(--mono);
+  color: #425562;
+  background: #e3e9ed;
+  border-radius: 5px;
+}
+.pane:last-child .badge {
+  color: #155951;
+  background: #dceeea;
+}
+.stats {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #4e616c;
+}
+.window {
+  max-height: 460px;
   overflow: auto;
-  background-color: #f8f8fc;
-  background-image: radial-gradient(#dedfeb .85px, transparent .9px);
-  background-size: 12px 12px;
+  background: #fff;
+  border-radius: 6px;
+  outline: 1px solid #d4dee2;
+  box-shadow: 0 2px 4px #17283306;
+}
+.window:focus-visible {
+  outline: 3px solid var(--brand);
+}
+.difference {
+  display: none;
+}
+@media (min-width: 761px) {
+  .stage[data-view="compare"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .difference:not([hidden]) {
+    display: flex;
+    flex: 1;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #325e5c;
+    border-bottom: 1px dashed #bccfce;
+  }
+  .difference::before {
+    align-self: stretch;
+    width: 8px;
+    margin-block: 6px;
+    content: "";
+    border: 1px solid #86aaa7;
+    border-right: 0;
+  }
 }
 .preview {
   position: relative;
   margin: auto;
   overflow: hidden;
   background: #fff;
-  border-radius: 9px;
-  outline: 1px solid #dedde9;
-  box-shadow: 0 1px 4px #211f4010, 0 5px 18px #27234408;
 }
 iframe {
   position: absolute;
@@ -354,25 +428,25 @@ iframe {
 }
 .snip {
   padding: 14px 26px 20px;
-  color: #ece9ff;
-  background: #212132;
+  color: #edf3f5;
+  background: #172630;
 }
 .sniphead {
   margin-bottom: 8px;
-  font: 600 12px var(--mono);
-  color: #c3bed8;
+  font: 500 12px var(--mono);
+  color: #bacad3;
   letter-spacing: .5px;
 }
 .copy {
   gap: 6px;
   padding: 6px 10px;
   font: 500 13px "Segoe UI", sans-serif;
-  color: #f3f2ff;
-  background: #353548;
+  color: #e6edf1;
+  background: #2b3d48;
 }
 .copy:hover {
   color: #fff;
-  background: #49495e;
+  background: #405661;
 }
 code {
   font: 14px/1.7 var(--mono);
@@ -381,11 +455,11 @@ code {
 }
 .markup {
   display: block;
-  color: #d0c6fe;
+  color: #cadbe3;
 }
 .markup em {
   font-style: normal;
-  color: #92edcf;
+  color: #9edacc;
 }
 .note {
   display: flex;
@@ -393,11 +467,11 @@ code {
   align-items: baseline;
   padding: 16px 2px 0;
   font-size: 13px;
-  color: #6f6b83;
+  color: var(--muted);
 }
 .note b {
   font: 600 13px var(--mono);
-  color: #6540cb;
+  color: var(--brand);
   white-space: nowrap;
 }
 dialog {
@@ -405,11 +479,11 @@ dialog {
   padding: 24px;
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: 0 18px 70px #211b4833;
+  border-radius: 12px;
+  box-shadow: 0 18px 70px #11252f26;
 }
 dialog::backdrop {
-  background: #17142e66;
+  background: #13273066;
 }
 dialog h2 {
   margin: 0;
@@ -423,15 +497,22 @@ dialog p {
   margin: 16px 0;
 }
 dialog code {
-  color: #6035c2;
+  color: var(--brand);
 }
 dialog button {
   padding: 6px 13px;
   font-size: 14px;
-  color: #5031ae;
+  color: #0e534c;
   background: var(--soft);
 }
-@media (max-width: 840px) {
+@media (min-width: 761px) and (max-width: 1040px) {
+  .stage[data-view="compare"] figcaption {
+    flex-direction: column;
+    gap: 3px;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 920px) {
   .presets button {
     flex-direction: column;
     gap: 0;
@@ -465,7 +546,7 @@ dialog button {
     padding-top: 22px;
   }
 }
-@media (max-width: 660px) {
+@media (max-width: 760px) {
   header .shell {
     height: 57px;
   }
@@ -538,16 +619,33 @@ dialog button {
     padding-inline: 5px;
   }
   .stage {
-    min-height: 0;
-    padding: 10px;
+    gap: 16px;
+    padding: 14px;
+  }
+  .window {
+    max-height: 300px;
   }
   .note {
     font-size: 12px;
   }
   .panel {
-    border-radius: 13px;
+    border-radius: 9px;
   }
   code {
+    font-size: 12px;
+  }
+}
+@media (max-width: 480px) {
+  figcaption {
+    flex-direction: column;
+    gap: 3px;
+    align-items: flex-start;
+    padding-bottom: 7px;
+  }
+  .pane-title {
+    font-size: 14px;
+  }
+  .stats {
     font-size: 12px;
   }
 }
@@ -568,11 +666,8 @@ dialog button {
   .tools {
     padding: 0 10px;
   }
-  .summary,
-  .summary strong {
-    font-size: 12px;
-  }
   .summary {
     gap: 5px;
+    font-size: 12px;
   }
 }

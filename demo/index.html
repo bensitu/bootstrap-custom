@@ -6,7 +6,7 @@
     <meta
       name="description"
       content="Compare Bootstrap 4.6.2 and Bootstrap Custom grids, containers and utilities at the XXL, XXXL and XXXXL breakpoints.">
-    <title>Responsive preview · Bootstrap Custom</title>
+    <title>Responsive layout comparison · Bootstrap Custom</title>
     <link rel="stylesheet" href="demo.css">
   </head>
   <body>
@@ -36,12 +36,13 @@
     <main class="shell">
       <div class="bar">
         <div>
-          <h1>Responsive preview</h1>
-          <p>Drag the slider or pick a breakpoint to compare Bootstrap with the overlay.</p>
+          <h1>Layouts beyond XL</h1>
+          <p>The overlay adds three breakpoints above 1200px. Both previews use the same HTML.</p>
         </div>
-        <div class="switch" role="group" aria-label="Stylesheet">
-          <button data-mode="base" aria-pressed="false">Bootstrap 4.6.2</button>
-          <button data-mode="custom" aria-pressed="true">With overlay</button>
+        <div class="switch" role="group" aria-label="Preview mode">
+          <button data-mode="compare" aria-pressed="true">Compare</button>
+          <button data-mode="base" aria-pressed="false">Original</button>
+          <button data-mode="custom" aria-pressed="false">Overlay</button>
         </div>
       </div>
       <noscript>Enable JavaScript to use the controls or open the <a href="../examples/overlay.html">HTML example</a>.</noscript>
@@ -75,20 +76,34 @@
             <button data-demo="list" aria-pressed="false">List group</button>
           </div>
           <div class="summary">
-            <span>
-              Container
-              <strong id="containerWidth">—</strong>
-            </span>
-            <span id="measure" class="measure" role="status">Loading…</span>
+            <span id="measure" class="measure" role="status" aria-atomic="true">Loading stylesheets…</span>
             <button id="zoom" class="zoom" aria-pressed="false" title="Toggle between fit and actual size">100%</button>
           </div>
         </div>
-        <div class="stage" role="region" id="stage" tabindex="0" aria-label="Preview area">
-          <div id="preview" class="preview"><iframe title="Bootstrap preview" id="frame" width="1600" height="400"></iframe></div>
+        <div class="stage" id="stage" data-view="compare">
+          <figure id="base" class="pane">
+            <figcaption>
+              <div class="pane-title">Bootstrap 4.6.2 <span class="badge"></span></div>
+              <span class="stats"></span>
+            </figcaption>
+            <div class="window" role="region" tabindex="0" aria-label="Original Bootstrap layout">
+              <div class="preview"><iframe title="Bootstrap 4.6.2" width="1600" height="400"></iframe></div>
+            </div>
+          </figure>
+          <figure id="custom" class="pane">
+            <figcaption>
+              <div class="pane-title">With overlay <span class="badge"></span></div>
+              <span class="stats"></span>
+            </figcaption>
+            <div class="window" role="region" tabindex="0" aria-label="Layout with Bootstrap Custom">
+              <div class="preview"><iframe title="Bootstrap Custom" width="1600" height="400"></iframe></div>
+            </div>
+            <div id="difference" class="difference" hidden></div>
+          </figure>
         </div>
         <div class="snip">
           <div class="sniphead">
-            HTML
+            Shared HTML
             <button class="copy" id="copy" disabled>
               <svg
                 width="15"
@@ -118,8 +133,15 @@
         <h2 id="guideTitle">Preview guide</h2>
         <button>Close</button>
       </form>
-      <p>Start at 1600px and press the minus button once. At 1599px the grid drops from four columns to three.</p>
-      <p>Switch to Bootstrap 4.6.2 to compare the same HTML. Zoom changes the preview scale. All widths are in CSS pixels.</p>
+      <p>Both previews use the same HTML and viewport width. Only the second one loads the extension.</p>
+      <p>
+        Start at 1600px and press the minus button once. At 1599px the overlay grid drops from four columns to three.
+        The original grid stays at two columns.
+      </p>
+      <p>
+        Choose Original or Overlay to inspect one layout. Zoom changes the preview scale. Measurements use CSS pixels
+        and reflect the content and spacing in these examples.
+      </p>
       <p>
         This demo loads Bootstrap from jsDelivr. If your site already uses Bootstrap, add the overlay after your
         existing stylesheet. The last file adds optional border and radius utilities.
@@ -127,7 +149,7 @@
       <code>bootstrap.min.css<br>bootstrap-custom-overlay.min.css<br>bootstrap-custom-styles.min.css</code>
       <p>
         Use <code>.container</code> for the original widths. Add <code>.container-xxl</code> to let it grow on larger
-        screens. The copied HTML includes both classes and omits the artwork.
+        screens. The copied HTML includes both classes and omits the example styling.
       </p>
       <a href="../examples/overlay.html">See the navbar, dropdown and modal example</a>
     </dialog>
@@ -152,102 +174,49 @@
           padding: 28px 0;
         }
         .tile {
-          position: relative;
-          overflow: hidden;
-          color: var(--text);
-          background: var(--bg);
+          display: grid;
+          place-items: center;
           height: 112px;
-          display: flex;
-          align-items: center;
-          padding-left: 24px;
-          font:
-            600 34px/1 'Segoe UI',
-            sans-serif;
-          letter-spacing: -1px;
-        }
-        .tile svg {
-          position: absolute;
-          right: 0;
-          width: 65%;
-          height: 100%;
-          color: var(--art);
+          font: 500 clamp(28px, 2.65vw, 60px)/1 "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+          color: #304a57;
+          background: #e1e9ed;
+          border: 2px solid #ccd9df;
+          border-radius: 8px;
         }
         #tiles {
           row-gap: 20px;
         }
-        .tile span {
-          position: relative;
-        }
         .track {
-          border-radius: 10px;
-          background: #f1f0fa;
           overflow: hidden;
+          background: #e6ecee;
+          border-radius: 6px;
         }
         .track > div {
-          background: linear-gradient(100deg, #5034bb, #8562ef);
-          color: white;
           padding: 18px;
+          font: 500 30px/1.4 Consolas, monospace;
           text-align: center;
-          font:
-            600 22px/1.6 Consolas,
-            monospace;
+          color: #fff;
+          background: #30505f;
         }
         .barTitle {
-          font:
-            600 22px/1.6 'Segoe UI',
-            sans-serif;
-          color: #41415a;
-          margin: 12px 0;
+          margin: 16px 0 12px;
+          font-size: 28px;
+          font-weight: 500;
+          color: #304a57;
         }
         .list-group-item {
-          padding: 23px;
           display: flex;
+          gap: 24px;
           align-items: center;
-          gap: 18px;
-          font-size: 24px;
-          color: #33334a;
+          padding: 26px 32px;
+          font-size: 30px;
+          font-weight: 500;
+          color: #1c303d;
+          border-color: #cbd6dc;
         }
-        .list-group-item b {
-          font:
-            600 18px/1 'Segoe UI',
-            sans-serif;
-          display: block;
-        }
-        .list-group-item small {
-          font-size: 17px;
-          color: #6c6a82;
-        }
-        .swatch {
-          display: grid;
-          place-items: center;
-          width: 56px;
-          height: 56px;
-          border-radius: 12px;
-          color: var(--text);
-          background: var(--bg);
-          font:
-            600 24px 'Segoe UI',
-            sans-serif;
-        }
-        .lilac {
-          --bg: #e4d9ff;
-          --art: #8055e3;
-          --text: #432481;
-        }
-        .mint {
-          --bg: #c4f0e4;
-          --art: #26aa91;
-          --text: #115949;
-        }
-        .blue {
-          --bg: #cfdefe;
-          --art: #5582e5;
-          --text: #214588;
-        }
-        .peach {
-          --bg: #ffdfce;
-          --art: #f48256;
-          --text: #8a3922;
+        .step {
+          font: 500 26px/1 Consolas, monospace;
+          color: #546c78;
         }
         @media (max-width: 767.98px) {
           .tile {
@@ -259,9 +228,6 @@
           }
           #tiles {
             row-gap: 12px;
-          }
-          .tile svg {
-            width: 55%;
           }
         }
       </style>

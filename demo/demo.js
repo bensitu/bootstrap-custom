@@ -11,47 +11,15 @@ const presets = [
   ['XXXL', 1600],
   ['XXXXL', 2000]
 ]
-const colors = ['lilac', 'blue', 'mint', 'peach']
-const motifs = [
-  '<g fill="none" stroke="currentColor" stroke-width="14"><circle cx="155" cy="105" r="105"/><circle cx="155" cy="105" r="79"/><circle cx="155" cy="105" r="53"/><circle cx="155" cy="105" r="27"/></g>',
-  '<path fill="currentColor" d="M0 112L68 0h33L33 112zm51 0L119 0h33L84 112zm51 0L170 0h33l-68 112zm51 0L221 0v112z"/>',
-  '<path fill="currentColor" d="M15 112a56 56 0 0 1 56-56A56 56 0 0 1 15 112M71 56A56 56 0 0 1 127 0a56 56 0 0 1-56 56m0 0a56 56 0 0 1 56 56 56 56 0 0 1-56-56M127 0a56 56 0 0 1 56 56 56 56 0 0 1-56-56M127 112a56 56 0 0 1 56-56 56 56 0 0 1-56 56"/>',
-  Array.from(
-    { length: 18 },
-    (_, i) => '<path fill="currentColor" transform="rotate(' + i * 20 + ' 124 58)" d="M120 71l-8 88h24l-8-88z"/>'
-  ).join(''),
-  Array.from(
-    { length: 6 },
-    (_, i) =>
-      '<path d="M0 ' +
-      (62 + i * 17) +
-      ' Q40 ' +
-      (-43 + i * 17) +
-      ' 86 ' +
-      (35 + i * 17) +
-      'T200 ' +
-      (5 + i * 17) +
-      '" fill="none" stroke="currentColor" stroke-width="9"/>'
-  ).join(''),
-  '<path fill="currentColor" d="M0 112L75 0l75 112H0M90 0h90v112z"/>'
-]
+const itemCount = 12
 const demos = {
   grid: {
     classes: 'row row-cols-1 row-cols-md-2 row-cols-xxl-3 row-cols-xxxl-4 row-cols-xxxxl-6',
     title: 'Grid',
     note: 'The grid shows 3 columns at XXL, 4 at XXXL and 6 at XXXXL.',
-    items: Array.from({ length: 12 }, (_, i) => {
-      const number = String(i + 1).padStart(2, '0')
-      const color = colors[[0, 1, 2, 3, 2, 3, 0, 1, 1, 0, 3, 2][i]]
-      return (
-        '<div class="col"><div class="tile rounded-3 ' +
-        color +
-        '"><svg aria-hidden="true" viewBox="0 0 180 112" preserveAspectRatio="xMaxYMid meet">' +
-        motifs[i % 6] +
-        '</svg><span>' +
-        number +
-        '</span></div></div>'
-      )
+    items: Array.from({ length: itemCount }, (_, index) => {
+      const number = String(index + 1).padStart(2, '0')
+      return `<div class="col"><div class="tile">${number}</div></div>`
     }).join('')
   },
   width: {
@@ -66,16 +34,29 @@ const demos = {
     labels: ['Plan', 'Design', 'Test', 'Launch']
   }
 }
-let custom = true
+let ready = false
 let mode = 'grid'
 let pixels = 1600
 let fit = true
-let doc
 const containerClasses = 'container container-xxl'
 let scheduled
 let copyTimer
 let snippet = ''
-const frame = $('frame')
+const panes = ['base', 'custom'].map(id => {
+  const element = $(id)
+  return {
+    element,
+    frame: element.querySelector('iframe'),
+    viewport: element.querySelector('.window'),
+    preview: element.querySelector('.preview')
+  }
+})
+
+function resetScroll() {
+  for (const pane of panes) {
+    pane.viewport.scrollTo(0, 0)
+  }
+}
 
 function press(key, value) {
   document
@@ -88,7 +69,7 @@ function markup() {
   const block = mode === 'list' ? 'ul' : 'div'
   let content = '    Sample content'
   if (mode === 'grid') {
-    content = Array.from({ length: 12 }, (_, i) => `    <div class="col">${i + 1}</div>`).join('\n')
+    content = Array.from({ length: itemCount }, (_, i) => `    <div class="col">${i + 1}</div>`).join('\n')
   } else if (mode === 'list') {
     content = demo.labels.map(label => `    <li class="list-group-item">${label}</li>`).join('\n')
   }
@@ -110,12 +91,11 @@ ${content}
 
 function render() {
   press('demo', mode)
-  if (!doc) {
+  if (!ready) {
     return
   }
 
   const demo = demos[mode]
-  const root = doc.getElementById('example')
   const selected = demo.classes
   let html = ''
   if (mode === 'grid') {
@@ -132,79 +112,115 @@ function render() {
   if (mode === 'list') {
     const items = demo.labels.map((label, i) => `
       <li class="list-group-item flex-fill">
-        <span class="swatch ${colors[i]}">0${i + 1}</span>
-        <div><b>${label}</b><small>Step ${i + 1}</small></div>
+        <span class="step">0${i + 1}</span>
+        <span>${label}</span>
       </li>`)
     html = `<ul class="${selected}">${items.join('')}</ul>`
   }
 
-  root.className = containerClasses
-  root.innerHTML = html
-  frame.title = 'Bootstrap ' + demo.title
-  $('stage').scrollTo(0, 0)
+  for (const { frame, element } of panes) {
+    const root = frame.contentDocument.getElementById('example')
+    root.className = containerClasses
+    root.innerHTML = html
+    frame.title = (element.id === 'base' ? 'Bootstrap 4.6.2' : 'Bootstrap Custom') + ' ' + demo.title
+  }
+
+  resetScroll()
   markup()
   update()
 }
 
+function readLayout({ frame, element }) {
+  const doc = frame.contentDocument
+  const root = doc.getElementById('example')
+  const style = frame.contentWindow.getComputedStyle(doc.documentElement)
+  const active = presets.filter(([name]) => {
+    const min = style.getPropertyValue('--breakpoint-' + name.toLowerCase())
+    return parseFloat(min) <= pixels
+  }).pop()
+  const layout = {
+    tier: active[0],
+    width: root.offsetWidth,
+    height: root.firstElementChild.offsetHeight,
+    total: doc.getElementById('surface').offsetHeight
+  }
+
+  if (mode === 'grid') {
+    const cells = [...doc.getElementById('tiles').children]
+    const columns = cells.filter(cell => cell.offsetTop === cells[0].offsetTop).length
+    layout.rows = new Set(cells.map(cell => cell.offsetTop)).size
+    layout.items = cells.length
+    layout.label = `${columns} ${columns === 1 ? 'column' : 'columns'} · ${layout.rows} rows`
+  } else if (mode === 'width') {
+    const bar = doc.getElementById('bar')
+    const track = bar.parentNode.getBoundingClientRect().width
+    const { width } = bar.getBoundingClientRect()
+    const percent = Math.round(100 * width / track)
+    bar.textContent = percent + '%'
+    layout.free = Math.round(track - width)
+    layout.label = `${percent}% · ${Math.round(width)}px bar`
+  } else {
+    layout.horizontal = frame.contentWindow.getComputedStyle(root.firstElementChild).flexDirection === 'row'
+    layout.items = root.firstElementChild.childElementCount
+    layout.label = `${layout.horizontal ? 'Horizontal' : 'Vertical'} · ${layout.height}px tall`
+  }
+
+  element.querySelector('.badge').textContent = layout.tier
+  element.querySelector('.stats').textContent = `${layout.width}px container · ${layout.label}`
+  return layout
+}
+
+function compare(original, overlay) {
+  const wider = overlay.width - original.width
+  let result = wider ? `${wider}px wider container` : 'Same layout at this width'
+  if (mode === 'grid' && overlay.rows < original.rows) {
+    result = `${original.rows - overlay.rows} fewer rows for ${overlay.items} items`
+  } else if (mode === 'width' && overlay.free > original.free) {
+    result = `${overlay.free}px available beside the bar`
+  } else if (mode === 'list' && overlay.horizontal !== original.horizontal) {
+    result = `${overlay.items} list items in one row`
+  }
+
+  const { view } = $('stage').dataset
+  const current = view === 'base' ? original : overlay
+  press('preset', overlay.tier)
+  $('measure').textContent = view === 'compare' ? result : `${pixels}px viewport`
+  $('tier').textContent = current.tier + ' · ' + pixels + 'px'
+  $('explain').textContent = view === 'base' ?
+    'Bootstrap 4.6.2 uses XL from 1200px up. Its container has a maximum width of 1140px.' :
+    demos[mode].note
+}
+
 function measure() {
-  if (!doc) {
+  if (!ready) {
     return
   }
 
-  const root = doc.getElementById('example')
-  const frameWidth = frame.contentWindow.innerWidth
-  if (frameWidth !== pixels) {
+  // Wait for both browsing contexts to apply the requested viewport width.
+  if (panes.some(pane => pane.frame.contentWindow.innerWidth !== pixels)) {
     schedule()
     return
   }
 
-  const css = frame.contentWindow.getComputedStyle(doc.documentElement)
-  const active = presets
-    .filter(([name]) => {
-      const min = css.getPropertyValue('--breakpoint-' + name.toLowerCase()).trim()
-      return min !== '' && parseFloat(min) <= frameWidth
-    })
-    .pop()
-  if (!active) {
-    $('measure').textContent = 'CSS unavailable'
-    return
-  }
+  const [original, overlay] = panes.map(readLayout)
+  compare(original, overlay)
+  const visible = panes.find(pane => !pane.element.inert)
+  const scale = fit ? Math.min(1, visible.viewport.clientWidth / pixels) : 1
+  const heights = [original.total, overlay.total]
+  panes.forEach(({ frame, preview }, i) => {
+    frame.height = heights[i]
+    frame.style.transform = `scale(${scale})`
+    preview.style.width = pixels * scale + 'px'
+    preview.style.height = Math.ceil(heights[i] * scale) + 'px'
+  })
 
-  const tier = active[0]
-  press('preset', tier)
-  $('tier').textContent = tier + ' · ' + frameWidth + 'px'
-  $('containerWidth').textContent = root.offsetWidth + 'px'
-  let text
-  if (mode === 'grid') {
-    const cells = [...doc.getElementById('tiles').children]
-    const count = cells.filter(cell => cell.offsetTop === cells[0].offsetTop).length
-    text = count === 1 ? '1 column' : count + ' columns'
-  } else if (mode === 'width') {
-    const el = doc.getElementById('bar')
-    const pct = Math.round((el.getBoundingClientRect().width / el.parentNode.getBoundingClientRect().width) * 100)
-    el.textContent = pct + '%'
-    text = pct + '% wide'
-  } else {
-    text = frame.contentWindow.getComputedStyle(root.firstElementChild).flexDirection === 'row' ? 'Horizontal' : 'Vertical'
-  }
-
-  $('measure').textContent = text
-  $('explain').textContent = custom ?
-    demos[mode].note :
-    'Bootstrap 4.6.2 stops at XL and caps containers at 1140px. Select “With overlay” to try the larger breakpoints.'
-  const stage = $('stage')
-  const space = stage.clientWidth - parseFloat(getComputedStyle(stage).paddingLeft) * 2
-  const scale = fit ? Math.min(1, Math.max(1, space) / frameWidth) : 1
-  const height = doc.getElementById('surface').offsetHeight
-  frame.height = height
-  frame.style.transform = 'scale(' + scale + ')'
-  $('preview').style.width = frameWidth * scale + 'px'
-  $('preview').style.height = Math.ceil(height * scale) + 'px'
-  $('zoom').textContent = fit ? Math.round(scale * 100) + '% ↗' : 'Fit'
-  $('zoom').setAttribute(
-    'aria-label',
-    fit ? 'Preview at ' + Math.round(scale * 100) + '%. Show actual size' : 'Fit to width'
-  )
+  const delta = original.height - overlay.height
+  const difference = $('difference')
+  difference.hidden = $('stage').dataset.view !== 'compare' || !fit || delta * scale < 36
+  difference.textContent = `${delta}px less vertical space`
+  const zoom = Math.round(scale * 100)
+  $('zoom').textContent = fit ? zoom + '% ↗' : 'Fit'
+  $('zoom').setAttribute('aria-label', fit ? `Preview at ${zoom}%. Show actual size` : 'Fit to width')
   $('zoom').setAttribute('aria-pressed', String(!fit))
 }
 
@@ -214,7 +230,10 @@ function schedule() {
 }
 
 function update() {
-  frame.width = pixels
+  for (const { frame } of panes) {
+    frame.width = pixels
+  }
+
   $('slider').value = pixels
   $('px').value = pixels
   $('slider').style.setProperty('--pct', ((pixels - 320) / 2240) * 100 + '%')
@@ -252,25 +271,21 @@ $('px').addEventListener('keydown', e => {
 })
 $('zoom').addEventListener('click', () => {
   fit = !fit
-  $('stage').scrollTo(0, 0)
+  resetScroll()
   schedule()
 })
 $('help').addEventListener('click', () => $('guide').showModal())
-function applyOverlay() {
-  for (const link of doc.querySelectorAll('[data-extension]')) {
-    link.sheet.disabled = !custom
-  }
-}
 
 for (const button of document.querySelectorAll('[data-mode]')) {
   button.addEventListener('click', () => {
-    custom = button.dataset.mode === 'custom'
-    press('mode', button.dataset.mode)
-    if (doc) {
-      applyOverlay()
+    const view = button.dataset.mode
+    press('mode', view)
+    $('stage').dataset.view = view
+    for (const { element } of panes) {
+      element.inert = view !== 'compare' && element.id !== view
     }
 
-    $('stage').scrollTo(0, 0)
+    resetScroll()
     schedule()
   })
 }
@@ -312,29 +327,52 @@ $('copy').addEventListener('click', async () => {
     $('copyLabel').textContent = 'Copy HTML'
   }, 2200)
 })
+
+// The original frame receives only the official Bootstrap stylesheet.
+function loadFrame({ element, frame }) {
+  const assets = $('assets').cloneNode(true)
+  if (element.id === 'base') {
+    assets.content.querySelectorAll('[data-extension]').forEach(link => link.remove())
+  }
+
+  return new Promise((resolve, reject) => {
+    frame.addEventListener('load', () => {
+      const doc = frame.contentDocument
+      if (!doc || !doc.getElementById('example')) {
+        return
+      }
+
+      // WebKit can fire load before applying the styles. Check the actual
+      // breakpoints from the parent, even when the frame is off screen.
+      const styles = [...doc.querySelectorAll('link[rel=stylesheet]')]
+      const deadline = performance.now() + 3000
+      const checkStyles = () => {
+        const css = frame.contentWindow.getComputedStyle(doc.documentElement)
+        const hasBase = css.getPropertyValue('--breakpoint-xl')
+        const hasOverlay = css.getPropertyValue('--breakpoint-xxl')
+        if (hasBase && (element.id === 'base' || hasOverlay) && styles.every(link => link.sheet)) {
+          resolve()
+        } else if (performance.now() < deadline) {
+          requestAnimationFrame(checkStyles)
+        } else {
+          reject(new Error('Missing preview styles'))
+        }
+      }
+
+      requestAnimationFrame(checkStyles)
+    })
+    frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Preview</title>
+      ${assets.innerHTML}</head><body>${$('surface').innerHTML}</body></html>`
+  })
+}
+
 new ResizeObserver(schedule).observe($('stage'))
-frame.addEventListener('load', () => {
-  const preview = frame.contentDocument
-  if (!preview || !preview.getElementById('example')) {
-    return
-  }
-
-  if ([...preview.querySelectorAll('link[rel=stylesheet]')].some(link => !link.sheet)) {
-    $('measure').textContent = 'CSS unavailable'
-    $('explain').textContent = 'Check your connection to jsDelivr and the paths to the overlay stylesheets, then reload this page.'
-    $('copy').disabled = true
-    return
-  }
-
-  doc = preview
-  $('copy').disabled = false
-  applyOverlay()
-  render()
-})
 update()
-frame.srcdoc =
-  '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Preview</title>' +
-  $('assets').innerHTML +
-  '</head><body>' +
-  $('surface').innerHTML +
-  '</body></html>'
+Promise.all(panes.map(loadFrame)).then(() => {
+  ready = true
+  $('copy').disabled = false
+  render()
+}, () => {
+  $('measure').textContent = 'CSS unavailable'
+  $('explain').textContent = 'Check your connection to jsDelivr and the paths to the overlay stylesheets, then reload this page.'
+})
