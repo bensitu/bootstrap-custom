@@ -42,7 +42,8 @@ function checkMaps() {
 }
 
 function checkDocs() {
-  assert.ok(read('CHANGELOG.md').split(/\r?\n/).includes(`## v${version}`))
+  const headings = read('CHANGELOG.md').split(/\r?\n/).filter(line => line.startsWith('## '))
+  assert.deepEqual(headings.slice(0, 2), ['## [Unreleased]', `## [${version}]`], 'Latest changelog entry')
   assert.equal(require('../../node_modules/bootstrap/package.json').version, bootstrap)
   const config = read('config.yml')
   const upstream = {

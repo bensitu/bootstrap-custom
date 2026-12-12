@@ -1,34 +1,70 @@
-# Bootstrap Custom changelog
+# Changelog
 
-## v1.2.0
+All notable changes to Bootstrap Custom are documented here.
 
-This release includes the stability fixes, [code audit](docs/audits/v1.2.0.md) and responsive additions since `1.1.0`. The framework remains Bootstrap 4.6.2.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### Upgrade
+Bootstrap Custom is versioned independently of Bootstrap 4.6.2.
 
-Replace the two extension stylesheets and their maps. Keep `bootstrap.css` or `bootstrap.min.css` first, followed by the breakpoint extension and the optional border and radius styles. Existing breakpoints and container limits are unchanged. No JavaScript migration is needed.
+## [Unreleased]
 
-The bundled framework CSS, JavaScript, plugins and source maps were rebuilt from the Bootstrap 4.6.2 sources. If you self-host these files, update your integrity attributes from [dist/integrity.json](dist/integrity.json) and refresh cached assets. Keep the original CDN hashes when using upstream CDN files.
-
-Review application CSS that already defines classes such as `.w-md-50`, `.fs-3` or `.modal-xxl`. These names now have built-in behavior. Sass users should pass `$custom-border-radii` for extension radii. Use matching ordered keys for custom breakpoints and container widths. See the [class reference and examples](README.md#responsive-utilities).
-
-### Fixed
-
-- Preserve content-sized columns such as `col-md-auto col-xxl-6` until the new tier is active.
-- Keep zero gutters on responsive row aliases, restore truncation with `text-wrap` and align new containers in existing navbars.
-- Isolate Sass placeholders and radius defaults in combined builds. Reject invalid breakpoint configurations and prevent stale Sass source maps.
-- Preserve explicit theme colors on responsive borders and remove stale clipping when a later text utility replaces truncation.
-- Skip missing radius aliases, reject unitless sizes and protect built-in class names in custom breakpoint maps.
-- Correct local asset integrity attributes, source map paths, heading levels and ARIA associations in the documentation and test pages.
+## [1.2.0]
 
 ### Added
 
-- Responsive width, height, minimum and maximum dimensions, viewport sizing, positioning, borders, visibility, font sizes, font weights and text wrapping through `xxxxl`.
-- Extended navbar expansion, responsive table wrappers, left and right dropdown alignment, horizontal list groups and modal sizes for `xxl`, `xxxl` and `xxxxl`.
-- CSS variables for the three added breakpoints and automated coverage for all Bootstrap 4 `xl` class equivalents.
+- Extended responsive sizing, viewport units, positioning, borders, visibility, font weight and text wrapping to `sm` through `xl`. These utilities now cover all seven responsive tiers through `xxxxl`.
+- Added font sizes `.fs-1` through `.fs-6` and their responsive variants, zero widths and heights, and minimum and maximum sizing utilities.
+- Added navbar expansion, responsive tables, dropdown alignment, horizontal list groups and modal sizes for `xxl`, `xxxl` and `xxxxl`.
+- Exposed `--breakpoint-xxl`, `--breakpoint-xxxl` and `--breakpoint-xxxxl` on `:root` for screen layouts.
+- Added `npm run dist:release` and `npm run verify:release` for full builds and local verification. Browser tests now cover Chromium, Firefox and WebKit.
 
-### Maintenance
+### Changed
 
-- Run Playwright against Chromium, Firefox and WebKit. Check print behavior, clean builds, embedded Sass sources and version banners.
-- Replace the legacy Node Sass build with Dart Sass and isolate extension output from root CSS commands. Update development dependencies in both lockfiles.
-- Add `npm run dist:release` and `npm run verify:release` for full builds and local release checks. Generate SHA-384 hashes for 14 assets.
+- Rebuilt the bundled Bootstrap 4.6.2 CSS, JavaScript, plugins and source maps. Self-hosted deployments should refresh cached assets and use the new [SHA-384 hashes](dist/integrity.json). Official CDN files retain their own hashes.
+- Switched the framework build from Node Sass to Dart Sass and separated framework and extension CSS output.
+- Isolated extension Sass settings from Bootstrap defaults. Use `$custom-border-radii` for numeric radii and matching ordered keys for custom breakpoint and container maps. See the [Sass integration guide](README.md#sass-integration).
+
+### Fixed
+
+- Kept mixed columns such as `col-md-auto col-xxl-6` at their content width until the larger breakpoint becomes active.
+- Preserved zero gutters on responsive rows and corrected flex layout and padding for large containers in existing navbars.
+- Preserved explicit theme colors on responsive borders and cleared clipping when a later text utility replaces truncation.
+- Prevented Sass placeholder conflicts, invalid breakpoint rules and empty radius aliases in customized builds.
+- Corrected source map paths and stale embedded sources, local asset integrity attributes, heading levels and ARIA associations.
+
+### Security
+
+- Updated the HTML validator and scoped dependency overrides for archive detection, file watching and lint caches. The [code audit](docs/audits/v1.2.0.md) records the remaining development-tool advisory.
+
+## [1.1.0]
+
+### Added
+
+- Added `row-cols` utilities for one to six columns, `order` utilities from 0 to 12 plus `first` and `last`, and Flexbox fill, grow and shrink utilities at all three large breakpoints.
+- Made `$custom-grid-breakpoints`, `$custom-container-max-widths` and `$border-widths` configurable in Sass.
+- Added an isolated Dart Sass build, `npm run css-custom`, `npm run test-custom` and CI checks for browser behavior and generated files.
+
+### Changed
+
+- Limited the breakpoint stylesheet to screen media and stopped regenerating Bootstrap's original container rules below `xxl`. Bootstrap's print utilities now retain control when printing.
+
+### Fixed
+
+- Restored equal-width behavior for classes such as `.col-xxl` while keeping `.col-xxl-auto` content-sized. Large-screen columns now stack below their breakpoint unless another column class applies.
+- Corrected the compiled radii of `.rounded-1`, `.rounded-2` and `.rounded-3` from 0.2rem, 0.25rem and 0.3rem to 0.25rem, 0.375rem and 0.5rem respectively.
+
+## [1.0.0]
+
+### Added
+
+- Introduced Bootstrap Custom for Bootstrap 4.6.2 with `xxl` at 1400px, `xxxl` at 1600px and `xxxxl` at 2000px. The corresponding container limits are 1320px, 1540px and 1800px.
+- Added responsive containers, row aliases, 12-column grid classes, automatic columns and offsets for the three large breakpoints.
+- Added large-screen display, flex, float, spacing, sizing, positioning, border, visibility and text utilities.
+- Shipped optional border widths `.border-1` through `.border-5`, numeric radii `.rounded-1` through `.rounded-5` and the `.rounded-xl` and `.rounded-xxl` aliases.
+- Provided separate breakpoint and style Sass entry points, expanded and minified CSS, and source maps.
+
+[Unreleased]: https://github.com/bensitu/bootstrap-custom/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/bensitu/bootstrap-custom/compare/1.1.0...v1.2.0
+[1.1.0]: https://github.com/bensitu/bootstrap-custom/compare/1.0.0...1.1.0
+[1.0.0]: https://github.com/bensitu/bootstrap-custom/tree/1.0.0
