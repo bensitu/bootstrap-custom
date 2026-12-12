@@ -7,7 +7,7 @@
 <h3 align="center">Bootstrap Custom v1.2.0</h3>
 
 <p align="center">
-  Responsive CSS extensions for Bootstrap 4.6.2
+  Responsive CSS extensions for Bootstrap 4.6.2 · Release date 2026-12-14
   <br>
   <a href="https://getbootstrap.com/docs/4.6/"><strong>Explore Bootstrap docs »</strong></a>
   <br>
@@ -107,7 +107,7 @@ For a combined Dart Sass build, load the framework first so the extension wins t
 @use "scss/bootstrap-custom-styles";
 ```
 
-If overriding `$custom-grid-breakpoints` and `$custom-container-max-widths`, provide both maps with identical ordered keys, increasing widths and no overlap with Bootstrap's tiers. Each container must fit within its breakpoint. Pass shared grid overrides such as `$grid-columns` and `$grid-gutter-width` to both modules when using a customized Bootstrap build.
+If overriding `$custom-grid-breakpoints` and `$custom-container-max-widths`, provide both maps with identical ordered keys and increasing lengths with units. Each container must fit within its breakpoint. Avoid Bootstrap's existing tier names and the reserved suffixes `fluid`, `auto`, `print`, `first`, `last` and `cols`. Pass shared overrides such as `$grid-columns`, `$grid-gutter-width` and `$theme-colors` to both modules when using a customized Bootstrap build. The radius aliases `.rounded-xl` and `.rounded-xxl` are generated only if your radius map includes keys 4 and 5 respectively.
 
 ### Build and verify only the extensions
 
@@ -125,7 +125,26 @@ For local testing with an installed Chrome or Edge, set `PLAYWRIGHT_CHANNEL` to 
 
 `npm run css-custom` writes only the breakpoint and custom style sheets, their minified variants and source maps. It does not rebuild or overwrite any original Bootstrap CSS or JavaScript. The tests cover the expanded and minified variants, breakpoint boundaries, original styles, grid behavior, display precedence, borders, radii and printing, and verify that the 12 original CSS/map files remain byte-for-byte unchanged during the build.
 
-The `Custom CSS` GitHub Actions workflow also checks that committed generated artifacts match a clean build. Regenerate and commit all extension artifacts whenever the extension source or build dependencies change.
+The `Custom CSS` GitHub Actions workflow also checks generated files and integrity hashes. Run `npm run release-sri` after changing a built asset. Commit the generated files and [integrity manifest](dist/integrity.json) together.
+
+### Verify the full release
+
+Use Node.js 22.17+ or 24, npm 11 and Chrome or Chromium for the framework tests. The documentation validator needs Java. Its npm installer can provision a local runtime. The legacy jQuery 1.9.1 test cases load the library from jsDelivr.
+
+```sh
+npm ci
+npm ci --prefix build/custom-breakpoints
+npm exec --prefix build/custom-breakpoints -- playwright install chromium
+npm run dist:release
+npm test
+npm --prefix build/custom-breakpoints run lint
+npm run test-custom
+npm run test-custom-upstream
+npm run verify:release
+npm pack --dry-run
+```
+
+`dist:release` rebuilds the framework, both extensions and the local SHA-384 manifest. `npm test` also builds the documentation and validates its HTML. `test-custom-upstream` repeats the extension tests with the official npm Bootstrap 4.6.2 CSS. `verify:release` checks the maps, documentation assets, CDN hashes, minified browser behavior and compressed size limits. Use the manifest hashes for these exact local files. Official CDN files have independent hashes in `config.yml`. The root package keeps the upstream name and version for the framework build. Distribute this fork using its Git tag and release assets.
 
 ## What's included
 
@@ -136,6 +155,7 @@ Within the download you'll find the following directories and files, logically g
 ```text
 bootstrap/
 └── dist/
+    ├── integrity.json
     ├── css/
     │   ├── bootstrap-custom-breakpoints.css
     │   ├── bootstrap-custom-breakpoints.css.map
