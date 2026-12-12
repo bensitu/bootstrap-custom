@@ -1,2 +1,6 @@
 // Isolate the screen-only grid from Bootstrap's global Sass placeholders.
+@forward "./custom/bootstrap" show $grid-breakpoints, $container-max-widths, $grid-columns,
+  $grid-row-columns, $grid-gutter-width, $displays, $spacers, $sizes, $border-width,
+  $border-color, $font-weight-light, $font-weight-lighter, $font-weight-normal,
+  $font-weight-bold, $font-weight-bolder;
 @forward "./custom/breakpoints";

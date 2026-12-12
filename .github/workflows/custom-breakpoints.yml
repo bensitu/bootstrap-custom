@@ -15,7 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24]
+        include:
+          - node: 22
+            browsers: chromium
+          - node: 24
+            browsers: chromium firefox webkit
     defaults:
       run:
         working-directory: build/custom-breakpoints
@@ -32,9 +36,11 @@ jobs:
         run: npm ci
       - name: Lint extension source and build scripts
         run: npm run lint
-      - name: Install test browser
-        run: npx playwright install --with-deps chromium
+      - name: Install test browsers
+        run: npx playwright install --with-deps ${{ matrix.browsers }}
       - name: Build and run breakpoint regression tests
+        env:
+          PLAYWRIGHT_BROWSERS: ${{ matrix.browsers }}
         run: npm test
       - name: Verify committed CSS and source maps are current
         run: git diff --exit-code -- ../../dist/css/bootstrap-custom-breakpoints* ../../dist/css/bootstrap-custom-styles*

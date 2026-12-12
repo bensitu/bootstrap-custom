@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const crypto = require('node:crypto')
 const { execFileSync } = require('node:child_process')
-const { chromium } = require('playwright')
+const { chromium, firefox, webkit } = require('playwright')
 const sass = require('sass')
 
 const root = path.resolve(__dirname, '../..')
@@ -33,20 +33,34 @@ function originalHashes() {
 }
 
 function testSassImports() {
-  const compile = sources => sass.compileString(sources.map(source => `@import "${source}";`).join('\n'), {
+  const compile = source => sass.compileString(source, {
     charset: false,
     loadPaths: [path.join(root, 'scss')],
     logger: sass.Logger.silent
   }).css
   const styles = 'bootstrap-custom-styles'
-  const bootstrap = compile(['bootstrap'])
-  const radii = compile([styles])
+  const bootstrap = compile('@use "bootstrap";')
+  const radii = compile(`@use "${styles}";`)
   for (const order of [['bootstrap', name, styles], [styles, name, 'bootstrap']]) {
-    const css = compile(order)
+    const css = compile(order.map(source => `@import "${source}";`).join('\n'))
     equal(css.includes(bootstrap), true, `Bootstrap Sass is unchanged with ${order.join(', ')}`)
     equal(css.includes(radii), true, 'Radius defaults are independent of Bootstrap variables')
     equal(css.includes('.col-xxxxl-12'), true, 'Combined Sass includes the extended grid')
   }
+  const modules = compile(`@use "bootstrap"; @use "${name}"; @use "${styles}";`)
+  equal(modules.includes(bootstrap) && modules.includes(radii), true, 'Dart Sass module integration')
+  const custom = compile(`@use "${name}" with (
+    $grid-columns: 6, $custom-grid-breakpoints: (wide: 1500px), $custom-container-max-widths: (wide: 1450px)
+  );`)
+  equal(custom.includes('.col-wide-6') && !custom.includes('.col-wide-7'), true, 'Configurable grid column count')
+  equal(custom.includes('min-width: 1500px') && custom.includes('max-width: 1450px'), true, 'Custom tier and container')
+  assert.throws(() => compile(`@use "${name}" with ($custom-grid-breakpoints: (wide: 1500px));`), /same ordered keys/)
+  assert.throws(() => compile(`@use "${name}" with (
+    $custom-grid-breakpoints: (xl: 1600px), $custom-container-max-widths: (xl: 1500px)
+  );`), /ascending order/)
+  assert.throws(() => compile(`@use "${name}" with (
+    $custom-grid-breakpoints: (wide: 1600px), $custom-container-max-widths: (wide: 1650px)
+  );`), /without exceeding/)
 }
 
 function regressionFixture(bp) {
@@ -232,18 +246,31 @@ async function main() {
       assert.ok(map.sources.every(source => !path.isAbsolute(source) && !source.includes('\\') && !source.startsWith('file:')),
         'Source maps must be portable')
       checks++
+      const scss = map.sources.filter(source => source.endsWith('.scss'))
+      assert.ok(scss.length > 0, `${map.file} maps to Sass`)
+      for (const source of scss) {
+        const expected = fs.readFileSync(path.join(directory, source), 'utf8').replace(/\r\n/g, '\n')
+        equal(map.sourcesContent[map.sources.indexOf(source)], expected, `${map.file} includes current ${source}`)
+      }
     }
   }
-  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
-  try {
-    for (const suffix of ['css', 'min.css']) {
-      await test(browser, `${name}.${suffix}`)
-      await testCustomStyles(browser, `bootstrap-custom-styles.${suffix}`)
+  const engines = { chromium, firefox, webkit }
+  const browsers = (process.env.PLAYWRIGHT_BROWSERS || 'chromium').trim().split(/\s+/)
+  for (const engine of browsers) {
+    assert.ok(Object.hasOwn(engines, engine), `Unknown Playwright engine: ${engine}`)
+    const channel = engine === 'chromium' ? process.env.PLAYWRIGHT_CHANNEL : undefined
+    const browser = await engines[engine].launch({ channel })
+    try {
+      console.log(`Testing ${channel || engine} ${browser.version()}`)
+      for (const suffix of ['css', 'min.css']) {
+        await test(browser, `${name}.${suffix}`)
+        await testCustomStyles(browser, `bootstrap-custom-styles.${suffix}`)
+      }
+    } finally {
+      await browser.close()
     }
-  } finally {
-    await browser.close()
   }
-  console.log(`Passed ${checks} checks for breakpoint/custom styles, 16 viewport widths, original styles and print.`)
+  console.log(`Passed ${checks} checks across ${browsers.length} browser(s), ${widths.length} viewport widths, original styles and print.`)
 }
 
 main().catch(error => {

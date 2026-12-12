@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "eslint": "8.57.1",
-    "playwright": "1.62.1",
+    "playwright": "1.66.0",
     "stylelint": "14.9.1",
     "stylelint-config-twbs-bootstrap": "4.0.0"
   }

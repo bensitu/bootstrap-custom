@@ -40,7 +40,8 @@ async function buildStylesheet(name) {
     map: {
       prev: normalizeMap(compiled.sourceMap, `${name}.css`),
       inline: false,
-      annotation: `${name}.css.map`,
+      // A URL here would make CleanCSS load the previous build's map from disk.
+      annotation: false,
       sourcesContent: true
     }
   })
@@ -57,7 +58,7 @@ async function buildStylesheet(name) {
   }
 
   // Write only this extension's artifacts; never rebuild Bootstrap itself.
-  fs.writeFileSync(output, `${prefixed.css}\n`)
+  fs.writeFileSync(output, `${prefixed.css}\n/*# sourceMappingURL=${name}.css.map */\n`)
   fs.writeFileSync(`${output}.map`, JSON.stringify(map))
   fs.writeFileSync(path.join(outputDirectory, `${name}.min.css`),
     `${minified.styles}\n/*# sourceMappingURL=${name}.min.css.map */\n`)

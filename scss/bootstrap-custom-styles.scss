@@ -4,6 +4,8 @@
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
  */
 
+@use "sass:map";
+
 // Keep the extension independent of Bootstrap's component radius variables.
 $custom-border-radii: (
   1: .25rem,
@@ -35,10 +37,10 @@ $border-widths: (
 }
 
 .rounded-xl {
-  border-radius: map-get($custom-border-radii, 4) !important;
+  border-radius: map.get($custom-border-radii, 4) !important;
 }
 
 .rounded-xxl {
-  border-radius: map-get($custom-border-radii, 5) !important;
+  border-radius: map.get($custom-border-radii, 5) !important;
 }
 // stylelint-enable property-disallowed-list, declaration-no-important

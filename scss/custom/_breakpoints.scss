@@ -5,6 +5,8 @@
  */
 
 // Use Bootstrap's variables and mixins without emitting its components.
+@use "sass:list";
+@use "sass:map";
 @use "./bootstrap" as *;
 
 // Keep the official breakpoint variables and source files unchanged.
@@ -21,14 +23,34 @@ $custom-container-max-widths: (
   xxxxl: 1800px
 ) !default;
 
-$custom-all-breakpoints: map-merge($grid-breakpoints, $custom-grid-breakpoints);
-@include custom-assert-ascending($custom-all-breakpoints, "$custom-all-breakpoints");
-@include custom-assert-ascending(map-merge($container-max-widths, $custom-container-max-widths), "$container-max-widths");
+// A missing key would turn media-breakpoint-up into an unqualified rule.
+@mixin validate-breakpoints() {
+  @if list.length($custom-grid-breakpoints) == 0 or map.keys($custom-grid-breakpoints) != map.keys($custom-container-max-widths) {
+    @error "Custom breakpoints and containers must have the same ordered keys.";
+  }
+
+  $previous-width: list.nth(map.values($grid-breakpoints), -1);
+  $previous-container: list.nth(map.values($container-max-widths), -1);
+  @each $name, $width in $custom-grid-breakpoints {
+    $container: map.get($custom-container-max-widths, $name);
+    @if map.has-key($grid-breakpoints, $name) or $width <= $previous-width {
+      @error "Custom breakpoint #{$name} must follow the existing breakpoints in ascending order.";
+    }
+    @if $container <= $previous-container or $container > $width {
+      @error "Container #{$name} must increase in size without exceeding its breakpoint.";
+    }
+    $previous-width: $width;
+    $previous-container: $container;
+  }
+}
+
+@include validate-breakpoints();
+$custom-all-breakpoints: map.merge($grid-breakpoints, $custom-grid-breakpoints);
 
 // Keep Bootstrap's print utilities effective regardless of the print viewport.
 @media screen {
   // Only new containers need base declarations.
-  @each $breakpoint in map-keys($custom-grid-breakpoints) {
+  @each $breakpoint in map.keys($custom-grid-breakpoints) {
     .container-#{$breakpoint} {
       @include make-container();
     }
@@ -42,12 +64,12 @@ $custom-all-breakpoints: map-merge($grid-breakpoints, $custom-grid-breakpoints);
   }
 
   // Match Bootstrap's collapsed and expanded states for the new containers.
-  @each $breakpoint in map-keys($grid-breakpoints) {
+  @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint);
     $infix: breakpoint-infix($next);
 
     .navbar-expand#{$infix} {
-      @each $size in map-keys($custom-container-max-widths) {
+      @each $size in map.keys($custom-container-max-widths) {
         > .container-#{$size} {
           @include media-breakpoint-down($breakpoint) {
             padding-right: 0;
@@ -91,17 +113,17 @@ $custom-all-breakpoints: map-merge($grid-breakpoints, $custom-grid-breakpoints);
   // Bootstrap's automatic columns must keep their intrinsic width below the
   // new breakpoints. Limit the correction to elements with both column classes.
   $columns: ();
-  @each $breakpoint in map-keys($custom-grid-breakpoints) {
-    $columns: append($columns, ".col-#{$breakpoint}", comma);
-    $columns: append($columns, ".col-#{$breakpoint}-auto", comma);
+  @each $breakpoint in map.keys($custom-grid-breakpoints) {
+    $columns: list.append($columns, ".col-#{$breakpoint}", comma);
+    $columns: list.append($columns, ".col-#{$breakpoint}-auto", comma);
     @if $grid-columns > 0 {
       @for $i from 1 through $grid-columns {
-        $columns: append($columns, ".col-#{$breakpoint}-#{$i}", comma);
+        $columns: list.append($columns, ".col-#{$breakpoint}-#{$i}", comma);
       }
     }
   }
   #{$columns} {
-    @each $original in map-keys($grid-breakpoints) {
+    @each $original in map.keys($grid-breakpoints) {
       @include media-breakpoint-up($original) {
         &.col#{breakpoint-infix($original)}-auto {
           width: auto;
@@ -111,7 +133,7 @@ $custom-all-breakpoints: map-merge($grid-breakpoints, $custom-grid-breakpoints);
   }
 
   // Retain the existing extension's responsive row aliases.
-  @each $breakpoint in map-keys($custom-grid-breakpoints) {
+  @each $breakpoint in map.keys($custom-grid-breakpoints) {
     $infix: breakpoint-infix($breakpoint, $custom-all-breakpoints);
 
     @include media-breakpoint-up($breakpoint, $custom-all-breakpoints) {
@@ -128,7 +150,7 @@ $custom-all-breakpoints: map-merge($grid-breakpoints, $custom-grid-breakpoints);
 
   // Generate some basic utility classes for new breakpoints
   // stylelint-disable declaration-no-important
-  @each $breakpoint in map-keys($custom-grid-breakpoints) {
+  @each $breakpoint in map.keys($custom-grid-breakpoints) {
     $infix: breakpoint-infix($breakpoint, $custom-all-breakpoints);
 
     @include media-breakpoint-up($breakpoint, $custom-all-breakpoints) {

@@ -3,7 +3,3 @@
 @import "../functions";
 @import "../variables";
 @import "../mixins";
-
-@mixin custom-assert-ascending($values, $name) {
-  @include _assert-ascending($values, $name);
-}

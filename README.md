@@ -70,7 +70,7 @@ For a combined Dart Sass build, load the framework first so the extension wins t
 
 ### Build and verify only the extensions
 
-The extension has its own locked build dependencies and uses Dart Sass. Node.js 20 or later is required; CI verifies Node.js 22 and 24. The legacy upstream build commands are separate from this workflow.
+The extension has its own locked build dependencies and uses Dart Sass. Use Node.js 22 or 24 for this workflow. The root project's framework and documentation tools require Node.js 22.17 or newer. Running the root `css` or `dist` scripts rebuilds upstream assets and can change their bytes. Those commands are unnecessary for extension development.
 
 ```sh
 npm ci --prefix build/custom-breakpoints
@@ -80,7 +80,7 @@ npm exec --prefix build/custom-breakpoints -- playwright install chromium
 npm run test-custom
 ```
 
-For local testing with an installed Chrome or Edge, set `PLAYWRIGHT_CHANNEL` to `chrome` or `msedge` instead of downloading Chromium. CI installs Chromium and its Linux dependencies automatically.
+For local testing with an installed Chrome or Edge, set `PLAYWRIGHT_CHANNEL` to `chrome` or `msedge` instead of downloading Chromium. To run all three engines, install `chromium firefox webkit` with the Playwright command above and set `PLAYWRIGHT_BROWSERS` to `chromium firefox webkit`. CI runs Chromium on Node.js 22 and all three engines on Node.js 24.
 
 `npm run css-custom` writes only the breakpoint and custom style sheets, their minified variants and source maps. It does not rebuild or overwrite any original Bootstrap CSS or JavaScript. The tests cover the expanded and minified variants, breakpoint boundaries, original styles, grid behavior, display precedence, borders, radii and printing, and verify that the 12 original CSS/map files remain byte-for-byte unchanged during the build.
 
