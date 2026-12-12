@@ -4,17 +4,17 @@
   </a>
 </p>
 
-<h3 align="center">Bootstrap</h3>
+<h3 align="center">Bootstrap Custom v1.2.0</h3>
 
 <p align="center">
-  Sleek, intuitive, and powerful front-end framework for faster and easier web development.
+  Responsive CSS extensions for Bootstrap 4.6.2
   <br>
   <a href="https://getbootstrap.com/docs/4.6/"><strong>Explore Bootstrap docs »</strong></a>
   <br>
   <br>
-  <a href="https://github.com/twbs/bootstrap/issues/new?template=bug_report.md">Report bug</a>
+  <a href="https://github.com/bensitu/bootstrap-custom/issues">Report an extension issue</a>
   ·
-  <a href="https://github.com/twbs/bootstrap/issues/new?template=feature_request.md">Request feature</a>
+  <a href="CHANGELOG.md">Release notes</a>
   ·
   <a href="https://themes.getbootstrap.com/">Themes</a>
   ·
@@ -22,9 +22,9 @@
 </p>
 
 
-## Custom updates
+## Quick start
 
-This extension targets Bootstrap 4.6.2, the final official Bootstrap 4 release. The original Bootstrap CSS, component Sass sources and JavaScript remain unchanged. Large-screen rules are delivered in a separate stylesheet.
+Use the compiled files from this repository. Installing `bootstrap@4.6.2` alone supplies only the framework. The extension works with the original CSS and JavaScript, including Bootstrap 4's `data-toggle` and `data-target`. Bootstrap 4 is [end of life](https://getbootstrap.com/docs/4.6/end-of-life/). See the [v1.2.0 code audit](docs/audits/v1.2.0.md) for compatibility and maintenance notes.
 
 | Breakpoint | Minimum viewport width | Container maximum width |
 | --- | --- | --- |
@@ -56,9 +56,48 @@ Use the standard Bootstrap 4 naming conventions with the new breakpoint suffixes
 </div>
 ```
 
-The extension supplies responsive containers, numeric/equal/automatic columns, offsets, ordering, row column counts, display, flex, spacing, text alignment and additional utility classes. At the new breakpoints, `.container` and existing responsive containers expand to the maximum widths above; `.container-fluid` stays fluid. Below 1400px, existing Bootstrap classes retain their original behavior. New column classes stack at full width below their breakpoint unless another Bootstrap column class applies. The extension applies to screen media only, preserving Bootstrap's print behavior.
+At the new breakpoints, `.container` and existing responsive containers expand to the maximum widths above. `.container-fluid` stays fluid. New column classes stack at full width below their breakpoint unless another Bootstrap column class applies. The breakpoint stylesheet only affects screens. Print styles remain under Bootstrap's control.
 
 The separate `dist/css/bootstrap-custom-styles.css` file contains the project's optional `.border-1` through `.border-5` (1px through 5px) and `.rounded-1` through `.rounded-5` (0.25rem, 0.375rem, 0.5rem, 1rem and 2rem) utilities, plus `.rounded-xl` and `.rounded-xxl`. It is not required for the breakpoint extension.
+
+### Responsive utilities
+
+Use `sm` (576px), `md` (768px), `lg` (992px), `xl` (1200px), `xxl`, `xxxl` or `xxxxl` in place of `{bp}`. Omit the infix at the base tier. Breakpoints apply from the stated width upwards. When multiple classes set the same property, the largest active tier wins.
+
+| Family | Examples | Values |
+| --- | --- | --- |
+| Width and height | `w-{bp}-50`, `h-{bp}-auto` | `0`, `25`, `50`, `75`, `100`, `auto` |
+| Minimum dimensions | `min-w-{bp}-0`, `min-h-{bp}-100` | `0`, `100` |
+| Maximum dimensions | `mw-{bp}-100`, `mh-{bp}-100` | `100` |
+| Viewport sizing | `vw-{bp}-100`, `vh-{bp}-100`, `min-vw-{bp}-100`, `min-vh-{bp}-100` | `100` |
+| Position | `position-{bp}-relative` | `static`, `relative`, `absolute`, `fixed`, `sticky` |
+| Visibility | `visible-{bp}`, `invisible-{bp}` | Preserves layout space |
+| Borders | `border-{bp}`, `border-top-{bp}-0` | All sides or `top`, `right`, `bottom`, `left`. Append `-0` to remove |
+| Font size | `fs-6`, `fs-{bp}-3` | `1` through `6` follow the Bootstrap 4 heading sizes |
+| Font weight | `font-weight-{bp}-bold` | `light`, `lighter`, `normal`, `bold`, `bolder` |
+| Text | `text-{bp}-truncate` | `wrap`, `nowrap`, `truncate`. Truncation needs a constrained block or inline block |
+
+The three large tiers also extend Bootstrap's display, flex, float, text alignment, spacing (including negative margins), column order and offset classes. The grid retains 12 columns, 30px gutters, `row-cols-{bp}-1` through `row-cols-{bp}-6`, and the extension's `row-{bp}` aliases.
+
+```html
+<div class="w-100 w-md-75 w-xl-50 w-xxl-25 border-bottom border-bottom-lg-0">
+  <h2 class="fs-5 fs-md-3 fs-xxl-2">Reports</h2>
+</div>
+```
+
+### Responsive components
+
+| Example | Behavior |
+| --- | --- |
+| `navbar navbar-expand-xxl` | Expand at 1400px. Use the standard toggler and collapse markup. Both old and new containers work. |
+| `table-responsive-xxxl` | Scroll horizontally below 1600px. Apply this class to a wrapper around the table. |
+| `dropdown-menu dropdown-menu-xxl-right` | Align right from 1400px. Use `data-display="static"` on the toggle for [responsive alignment](https://getbootstrap.com/docs/4.6/components/dropdowns/#responsive-alignment). Both `left` and `right` are supported. |
+| `list-group list-group-horizontal-xxxxl` | Switch from a column to a row at 2000px. |
+| `modal-dialog modal-xxxl` | Follow the standard dialog limits, then grow to 1320px at 1400px and 1540px at 1600px. |
+
+All five families support `xxl`, `xxxl` and `xxxxl`. Each modal stops growing at its own container maximum. The screen stylesheet also exposes `--breakpoint-xxl`, `--breakpoint-xxxl` and `--breakpoint-xxxxl` on `:root` for runtime inspection.
+
+### Sass integration
 
 For a combined Dart Sass build, load the framework first so the extension wins the cascade. The screen grid uses a separate Sass module to avoid sharing placeholders with Bootstrap. Override `$custom-border-radii` in the styles entry point to customize the numeric radii independently of Bootstrap's component defaults.
 
@@ -67,6 +106,8 @@ For a combined Dart Sass build, load the framework first so the extension wins t
 @use "scss/bootstrap-custom-breakpoints";
 @use "scss/bootstrap-custom-styles";
 ```
+
+If overriding `$custom-grid-breakpoints` and `$custom-container-max-widths`, provide both maps with identical ordered keys, increasing widths and no overlap with Bootstrap's tiers. Each container must fit within its breakpoint. Pass shared grid overrides such as `$grid-columns` and `$grid-gutter-width` to both modules when using a customized Bootstrap build.
 
 ### Build and verify only the extensions
 
@@ -85,52 +126,6 @@ For local testing with an installed Chrome or Edge, set `PLAYWRIGHT_CHANNEL` to 
 `npm run css-custom` writes only the breakpoint and custom style sheets, their minified variants and source maps. It does not rebuild or overwrite any original Bootstrap CSS or JavaScript. The tests cover the expanded and minified variants, breakpoint boundaries, original styles, grid behavior, display precedence, borders, radii and printing, and verify that the 12 original CSS/map files remain byte-for-byte unchanged during the build.
 
 The `Custom CSS` GitHub Actions workflow also checks that committed generated artifacts match a clean build. Regenerate and commit all extension artifacts whenever the extension source or build dependencies change.
-
-## Table of contents
-
-- [Quick start](#quick-start)
-- [Status](#status)
-- [What's included](#whats-included)
-- [Bugs and feature requests](#bugs-and-feature-requests)
-- [Documentation](#documentation)
-- [Contributing](#contributing)
-- [Community](#community)
-- [Versioning](#versioning)
-- [Creators](#creators)
-- [Thanks](#thanks)
-- [Copyright and license](#copyright-and-license)
-
-
-## Quick start
-
-Several quick start options are available:
-
-- [Download the latest release.](https://github.com/twbs/bootstrap/archive/v4.6.2.zip)
-- Clone the repo: `git clone https://github.com/twbs/bootstrap.git`
-- Install with [npm](https://www.npmjs.com/): `npm install bootstrap`
-- Install with [yarn](https://yarnpkg.com/): `yarn add bootstrap@4.6.2`
-- Install with [Composer](https://getcomposer.org/): `composer require twbs/bootstrap:4.6.2`
-- Install with [NuGet](https://www.nuget.org/): CSS: `Install-Package bootstrap` Sass: `Install-Package bootstrap.sass`
-
-Read the [Getting started page](https://getbootstrap.com/docs/4.6/getting-started/introduction/) for information on the framework contents, templates and examples, and more.
-
-
-## Status
-
-[![Slack](https://bootstrap-slack.herokuapp.com/badge.svg)](https://bootstrap-slack.herokuapp.com/)
-[![Build Status](https://img.shields.io/github/workflow/status/twbs/bootstrap/JS%20Tests/v4-dev?label=JS%20Tests&logo=github)](https://github.com/twbs/bootstrap/actions?query=workflow%3AJS+Tests+branch%3Av4-dev)
-[![npm version](https://img.shields.io/npm/v/bootstrap)](https://www.npmjs.com/package/bootstrap)
-[![Gem version](https://img.shields.io/gem/v/bootstrap)](https://rubygems.org/gems/bootstrap)
-[![Meteor Atmosphere](https://img.shields.io/badge/meteor-twbs%3Abootstrap-blue)](https://atmospherejs.com/twbs/bootstrap)
-[![Packagist Prerelease](https://img.shields.io/packagist/vpre/twbs/bootstrap)](https://packagist.org/packages/twbs/bootstrap)
-[![NuGet](https://img.shields.io/nuget/vpre/bootstrap)](https://www.nuget.org/packages/bootstrap/absoluteLatest)
-[![Coverage Status](https://img.shields.io/coveralls/github/twbs/bootstrap/v4-dev)](https://coveralls.io/github/twbs/bootstrap?branch=v4-dev)
-[![CSS gzip size](https://img.badgesize.io/twbs/bootstrap/v4-dev/dist/css/bootstrap.min.css?compression=gzip&label=CSS%20gzip%20size)](https://github.com/twbs/bootstrap/blob/v4-dev/dist/css/bootstrap.min.css)
-[![JS gzip size](https://img.badgesize.io/twbs/bootstrap/v4-dev/dist/js/bootstrap.min.js?compression=gzip&label=JS%20gzip%20size)](https://github.com/twbs/bootstrap/blob/v4-dev/dist/js/bootstrap.min.js)
-[![BrowserStack Status](https://www.browserstack.com/automate/badge.svg?badge_key=SkxZcStBeExEdVJqQ2hWYnlWckpkNmNEY213SFp6WHFETWk2bGFuY3pCbz0tLXhqbHJsVlZhQnRBdEpod3NLSDMzaHc9PQ==--3d0b75245708616eb93113221beece33e680b229)](https://www.browserstack.com/automate/public-build/SkxZcStBeExEdVJqQ2hWYnlWckpkNmNEY213SFp6WHFETWk2bGFuY3pCbz0tLXhqbHJsVlZhQnRBdEpod3NLSDMzaHc9PQ==--3d0b75245708616eb93113221beece33e680b229)
-[![Backers on Open Collective](https://img.shields.io/opencollective/backers/bootstrap)](#backers)
-[![Sponsors on Open Collective](https://img.shields.io/opencollective/sponsors/bootstrap)](#sponsors)
-
 
 ## What's included
 
@@ -179,12 +174,12 @@ We provide compiled CSS and JS (`bootstrap.*`), as well as compiled and minified
 
 ## Bugs and feature requests
 
-Have a bug or a feature request? Please first read the [issue guidelines](https://github.com/twbs/bootstrap/blob/v4-dev/.github/CONTRIBUTING.md#using-the-issue-tracker) and search for existing and closed issues. If your problem or idea is not addressed yet, [please open a new issue](https://github.com/twbs/bootstrap/issues/new).
+Report extension issues in [bensitu/bootstrap-custom](https://github.com/bensitu/bootstrap-custom/issues). Include the loaded CSS order, browser, viewport width and a minimal example.
 
 
 ## Documentation
 
-Bootstrap's documentation, included in this repo in the root directory, is built with [Hugo](https://gohugo.io/) and publicly hosted on GitHub Pages at <https://getbootstrap.com/>. The docs may also be run locally.
+The bundled Hugo site documents the upstream Bootstrap 4.6 framework. This README and [the changelog](CHANGELOG.md) document the extension.
 
 Documentation search is powered by [Algolia's DocSearch](https://community.algolia.com/docsearch/). Working on our search? Be sure to set `debug: true` in `site/assets/js/search.js`.
 
@@ -227,10 +222,7 @@ Get updates on Bootstrap's development and chat with the project maintainers and
 
 ## Versioning
 
-For transparency into our release cycle and in striving to maintain backward compatibility, Bootstrap is maintained under [the Semantic Versioning guidelines](https://semver.org/). Sometimes we screw up, but we adhere to those rules whenever possible.
-
-See [the Releases section of our GitHub project](https://github.com/twbs/bootstrap/releases) for changelogs for each release version of Bootstrap. Release announcement posts on [the official Bootstrap blog](https://blog.getbootstrap.com/) contain summaries of the most noteworthy changes made in each release.
-
+Bootstrap Custom uses its own version in [the extension manifest](build/custom-breakpoints/package.json), Git tags and CSS banners. The root package version remains 4.6.2 for the original Bootstrap toolchain. See [release notes](CHANGELOG.md) for changes in this fork.
 
 ## Creators
 

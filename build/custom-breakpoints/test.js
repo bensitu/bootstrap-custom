@@ -9,6 +9,7 @@ const { chromium, firefox, webkit } = require('playwright')
 const sass = require('sass')
 const postcss = require('postcss')
 const { componentFixture, readComponents, checkComponents } = require('./components')
+const { version } = require('./package.json')
 
 const root = path.resolve(__dirname, '../..')
 const directory = path.join(root, 'dist/css')
@@ -365,6 +366,8 @@ async function main() {
   testBreakpointCoverage('min.css')
   for (const stylesheet of [name, 'bootstrap-custom-styles']) {
     for (const suffix of ['css', 'min.css']) {
+      const css = fs.readFileSync(path.join(directory, `${stylesheet}.${suffix}`), 'utf8')
+      equal(css.includes(`Bootstrap Custom v${version} for Bootstrap v4.6.2`), true, 'Extension and framework versions')
       const map = JSON.parse(fs.readFileSync(path.join(directory, `${stylesheet}.${suffix}.map`), 'utf8'))
       equal(map.file, `${stylesheet}.${suffix}`, 'Source map filename')
       assert.ok(map.sources.every(source => !path.isAbsolute(source) && !source.includes('\\') && !source.startsWith('file:')),
