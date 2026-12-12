@@ -7,12 +7,12 @@
 <h3 align="center">Bootstrap Custom</h3>
 
 <p align="center">
-  Three extra breakpoints and responsive utilities for Bootstrap 4.6.x.
+  Three extra breakpoints, responsive utilities and optional component styles for Bootstrap 4.6.x.
   <br>
   <a href="https://bensitu.github.io/bootstrap-custom/"><strong>Compare layouts in the demo »</strong></a>
   <br>
   <br>
-  <a href="https://github.com/bensitu/bootstrap-custom/releases/tag/v1.2.0">Download v1.2.0</a>
+  <a href="https://github.com/bensitu/bootstrap-custom/releases/latest">Latest release</a>
   ·
   <a href="CHANGELOG.md">Changelog</a>
   ·
@@ -35,8 +35,10 @@
 
 ## Quick start
 
-- [Download the overlay (ZIP)](https://github.com/bensitu/bootstrap-custom/releases/download/v1.2.0/bootstrap-custom-v1.2.0-overlay.zip) to extend an existing Bootstrap 4.6.x site. You choose which containers can grow beyond 1140px.
-- [Download the full distribution (ZIP)](https://github.com/bensitu/bootstrap-custom/releases/download/v1.2.0/bootstrap-custom-v1.2.0-dist.zip) for both responsive stylesheets, Bootstrap 4.6.2 and the Sass sources.
+Choose a ZIP under **Assets** in the [latest release](https://github.com/bensitu/bootstrap-custom/releases/latest).
+
+- **Overlay** (`*-overlay.zip`) contains the extension stylesheets and an example for existing Bootstrap 4.6.x sites. You choose which containers can grow beyond 1140px.
+- **Full distribution** (`*-dist.zip`) also includes the automatic container expansion option, a local build of Bootstrap 4.6.2 and the Sass sources.
 
 To use the overlay, copy `dist/css/bootstrap-custom-overlay.min.css` to your site and load it **after** Bootstrap. If you already use Bootstrap from npm, a local file or a CDN, keep your existing CSS and JavaScript and add only the second link.
 
@@ -71,7 +73,7 @@ Choose **one** responsive stylesheet. Both provide the same grid, utilities and 
 
 ### Optional stylesheets
 
-Starting with **v1.3.0**, you can add either stylesheet below to Bootstrap 4.6.x on its own or after the overlay. Both use the original Bootstrap 4 plugins and require no extra JavaScript. The v1.2.0 downloads above predate these files.
+Both ZIPs include these files starting with **v1.3.0**. You can load either stylesheet directly after Bootstrap 4.6.x or after the overlay. Both work with the original Bootstrap 4 plugins and require no extra JavaScript.
 
 | Stylesheet | Examples |
 | --- | --- |
@@ -139,12 +141,14 @@ The extension adds no JavaScript. For interactive components, keep Bootstrap 4's
 
 ## Sass integration
 
-If your project uses Dart Sass, use the `scss` folder from the full distribution and load Bootstrap first. The third module adds the optional border and radius utilities.
+For Dart Sass, use the `scss` folder from the full distribution. If your project already loads Bootstrap, keep that import and add only the extension modules you need.
 
 ```scss
 @use "scss/bootstrap";
 @use "scss/bootstrap-custom-overlay";
 @use "scss/bootstrap-custom-styles";
+@use "scss/bootstrap-custom-utilities";
+@use "scss/bootstrap-custom-components";
 ```
 
 - To change breakpoints, give `$custom-grid-breakpoints` and `$custom-container-max-widths` the same ordered keys. Use increasing lengths with units. Each container must fit within its breakpoint.
@@ -153,6 +157,8 @@ If your project uses Dart Sass, use the `scss` folder from the full distribution
 
 
 ## Compatibility and support
+
+When using jsDelivr, keep the original URLs and `integrity` attributes for your Bootstrap version. The Bootstrap hashes in `dist/integrity.json` apply to the local build in the full distribution.
 
 Bootstrap Custom supports Bootstrap 4.6.0, 4.6.1 and 4.6.2. Bootstrap 4 has reached [end of life](https://getbootstrap.com/docs/4.6/end-of-life/). See the [Bootstrap 4.6 documentation](https://getbootstrap.com/docs/4.6/) for the original components and utilities.
 
