@@ -3,7 +3,7 @@
 'use strict'
 
 const path = require('path')
-const ip = require('ip')
+const { networkInterfaces } = require('os')
 const { browsers, browsersKeys } = require('./browsers')
 
 const USE_OLD_JQUERY = Boolean(process.env.USE_OLD_JQUERY)
@@ -80,7 +80,9 @@ if (BUNDLE) {
     JQUERY_FILE,
     'dist/js/bootstrap.js']
 } else if (BROWSERSTACK) {
-  conf.hostname = ip.address()
+  const network = Object.values(networkInterfaces()).flat()
+    .find(address => !address.internal && address.family === 'IPv4')
+  conf.hostname = network ? network.address : '127.0.0.1'
   conf.browserStack = {
     username: process.env.BROWSER_STACK_USERNAME,
     accessKey: process.env.BROWSER_STACK_ACCESS_KEY,

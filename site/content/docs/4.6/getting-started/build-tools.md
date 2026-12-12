@@ -36,7 +36,7 @@ Run `npm run` to see all the npm scripts.
 
 ## Sass
 
-Bootstrap v4 uses [Node Sass](https://github.com/sass/node-sass) for compiling our Sass source files into CSS files (included in our build process). In order to end up with the same generated CSS when compiling Sass using your own asset pipeline, you'll need to use a Sass compiler that supports at least the features that Node Sass does. This is important to note because as of October 26, 2020, LibSass and packages built on top of it—including Node Sass—are [deprecated](https://sass-lang.com/blog/libsass-is-deprecated).
+This fork uses [Dart Sass](https://sass-lang.com/dart-sass/) for both the legacy framework build and the separate Bootstrap Custom stylesheets. Rebuilding the framework with a different compiler can change its output. Use the checked-in Bootstrap 4.6.2 files for the original distribution and `npm run css-custom` to regenerate just the extensions.
 
 If you require newer Sass features or compatibility with newer CSS standards, [Dart Sass](https://sass-lang.com/dart-sass) is now the primary implementation of Sass and supports a JavaScript API that's fully compatible with Node Sass (with a few exceptions listed on Dart Sass's [GitHub page](https://github.com/sass/dart-sass)).
 
