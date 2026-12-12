@@ -10,6 +10,8 @@
     "css/bootstrap-reboot.min.css": "sha384-uxiEXHpjqsIXieQXf7xEJOLjda+wGVbdABsKTHCE6qoZ7jFIDIcW3vp1syJ3R4+g",
     "css/bootstrap-custom-breakpoints.css": "sha384-+gK6Tl/Qwbp1Hb3lFFIvts4lGGn+P/iHeXgXAuaJmu37UcnDp4OWo6GZEwaaEAr5",
     "css/bootstrap-custom-breakpoints.min.css": "sha384-/2R0SFCjvLcfJIhrQ5pXQj0PeLZeXWApKi38YTn/hZ6MOaLW+Mby4lglnWPhkWx8",
+    "css/bootstrap-custom-overlay.css": "sha384-Xa+nKLVjRh0nmTnWAR1Ez8cthll2UL0Of6tTlQqjCDOJyQUBTuOZ4albXjEgfqiN",
+    "css/bootstrap-custom-overlay.min.css": "sha384-1pZvsACkJwWvm5cToo66qp4jkD1ToGS0889mjV/fOYX2NhfLCCvkthXkLpUsVW3M",
     "css/bootstrap-custom-styles.css": "sha384-SzOFCJbc6hXgR6TcmRKv5MDsXRozVq3lPReVowy9QuAH9U4SO/ih3vE5+R7M8rgY",
     "css/bootstrap-custom-styles.min.css": "sha384-5iZ13g7gMlqq8JRzwO7G8kHk2v7KdsT5VTKnjA82IKzWGIHighk8rJ4nkKnkUfoY",
     "js/bootstrap.js": "sha384-50inccn4N7gkZScq6V8kKuWueIykcQ52xCA7UtyZJ5f9KSEExTmjGR541F2fUytc",

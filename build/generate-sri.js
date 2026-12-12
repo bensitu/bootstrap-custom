@@ -11,7 +11,7 @@ const { version: bootstrap } = require('../package.json')
 const dist = path.resolve(__dirname, '../dist')
 const manifest = path.join(dist, 'integrity.json')
 const assets = {
-  css: ['bootstrap', 'bootstrap-grid', 'bootstrap-reboot', 'bootstrap-custom-breakpoints', 'bootstrap-custom-styles'],
+  css: ['bootstrap', 'bootstrap-grid', 'bootstrap-reboot', 'bootstrap-custom-breakpoints', 'bootstrap-custom-overlay', 'bootstrap-custom-styles'],
   js: ['bootstrap', 'bootstrap.bundle']
 }
 

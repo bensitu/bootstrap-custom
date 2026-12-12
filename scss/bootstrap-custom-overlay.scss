@@ -1,0 +1,4 @@
+// Preserve every existing Bootstrap container until a new container class is used.
+@forward "./bootstrap-custom-breakpoints" with (
+  $expand-bootstrap-containers: false
+);

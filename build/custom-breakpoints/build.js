@@ -42,6 +42,7 @@ async function buildStylesheet(name) {
 
 async function build() {
   await buildStylesheet('bootstrap-custom-breakpoints')
+  await buildStylesheet('bootstrap-custom-overlay')
   await buildStylesheet('bootstrap-custom-styles')
 }
 
