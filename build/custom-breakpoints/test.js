@@ -65,9 +65,19 @@ function testBreakpointCoverage(framework, suffix) {
     const sheet = postcss.parse(fs.readFileSync(path.join(base, filename), 'utf8'))
     const names = new Set()
     if (original) {
-      sheet.walkAtRules(rule => assert.equal(rule.name, 'media', `Unexpected at-rule in ${filename}`))
+      sheet.walkAtRules(rule => {
+        if (filename.startsWith('bootstrap-custom-components') && /^(?:-webkit-)?keyframes$/.test(rule.name)) {
+          assert.match(rule.params, /^bc-placeholder-(glow|wave)$/)
+          return
+        }
+        assert.equal(rule.name, 'media', `Unexpected at-rule in ${filename}`)
+      })
     }
     sheet.walkRules(rule => {
+      if (original && /keyframes$/.test(rule.parent.name)) {
+        assert.match(rule.selector, /^\d+%$/)
+        return
+      }
       if (original && !filename.startsWith(styles)) {
         assert.ok(rule.parent.name === 'media' && /^screen(?: and |$)/.test(rule.parent.params),
           `${rule.selector} must only apply to screens`)

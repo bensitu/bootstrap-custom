@@ -11,6 +11,8 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 ### Added
 
 - Added an optional utilities stylesheet and a configurable Sass utility generator. New classes cover responsive gaps, grid gutters, stacks, alignment, logical spacing, positioning, ratios, media sizing, overflow, opacity, cursors, typography, stacking order and shadows.
+- Added an independent component stylesheet with responsive fullscreen dialogs, floating labels, loading placeholders and skeletons, accordion controls, extra button sizes, sticky table cells, table utilities, numbered lists and toast containers.
+- Added focus rings, visually hidden labels and focusable skip links. Loading animations respect reduced motion preferences.
 
 ## [1.2.0] - 2026-12-13
 

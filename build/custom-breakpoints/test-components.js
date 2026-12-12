@@ -1,0 +1,119 @@
+'use strict'
+
+const componentFixture = `
+  <div class="modal d-block" id="full" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen">
+      <div class="modal-content"><div class="modal-header">Heading</div>
+        <div class="modal-body"><div style="height: 1100px">Long body</div></div>
+        <div class="modal-footer">Actions</div>
+      </div>
+    </div>
+  </div>
+  <div id="controls">
+    <a class="visually-hidden-focusable focus-ring" href="#table">Skip</a>
+    <span class="visually-hidden">Loading</span>
+    <div class="form-floating"><input id="name" class="form-control" placeholder=" "><label for="name">Name</label></div>
+    <div class="form-floating"><select id="plan" class="custom-select"><option>A</option></select><label for="plan">Plan</label></div>
+    <button class="btn btn-xs" type="button">Small</button>
+    <div class="btn-group btn-group-xl"><button class="btn" type="button">Large</button></div>
+    <div class="placeholder-glow"><span class="placeholder col-6"></span></div>
+    <div class="placeholder-wave"><span class="skeleton skeleton-circle"></span></div>
+    <ol class="list-group list-group-numbered"><li class="list-group-item">Entry</li></ol>
+    <div class="toast-container"><div class="toast hide">Hidden</div></div>
+  </div>
+  <div id="scroll" style="width:350px;height:140px;overflow:auto">
+    <table id="table" style="width:800px" class="table table-dark table-striped table-xs caption-top table-fixed table-nowrap
+      table-sticky-header table-sticky-footer table-sticky-first-column table-sticky-last-column">
+      <caption>Data</caption>
+      <thead><tr><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead>
+      <tbody>${'<tr><th>Row</th><td>A</td><td>B</td><td>C</td><td>D</td></tr>'.repeat(15)}</tbody>
+      <tfoot><tr><td colspan="5">Summary</td></tr></tfoot>
+    </table>
+  </div>`
+
+async function checkFullscreen(page, tiers, equal) {
+  const dialog = page.locator('#full .modal-dialog')
+  const measure = () => dialog.evaluate(node => {
+    const body = node.querySelector('.modal-body')
+    return [node.offsetWidth, node.offsetHeight, node.querySelector('.modal-content').offsetHeight,
+      body.scrollHeight > body.clientHeight, getComputedStyle(body).overflowY]
+  })
+  const viewport = async width => {
+    await page.setViewportSize({ width, height: 640 })
+    await page.waitForFunction(w => window.innerWidth === w, width)
+  }
+  await viewport(1200)
+  equal(await measure(), [1200, 640, 640, true, 'auto'], 'Unconditional fullscreen with scrolling body')
+  for (const [name, min] of Object.entries(tiers)) {
+    if (min === 0) {
+      continue
+    }
+    await dialog.evaluate((el, bp) => {
+      el.className = 'modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-' + bp + '-down'
+    }, name)
+    await viewport(min - 1)
+    equal(await measure(), [min - 1, 640, 640, true, 'auto'], 'Fullscreen below ' + name)
+    await viewport(min)
+    equal((await measure())[0], min >= 992 ? 800 : 500, 'Original modal size at ' + name)
+  }
+  await page.locator('#full').evaluate(el => el.remove())
+}
+
+async function checkControls(page, equal) {
+  const style = (selector, property) => page.locator(selector).evaluate((el, key) => getComputedStyle(el)[key], property)
+  const label = 'label[for="name"]'
+  equal(await style(label, 'fontSize'), '16px', 'Empty floating input')
+  await page.locator('#name').focus()
+  equal(await style(label, 'fontSize'), '13px', 'Focused floating input')
+  await page.locator('#name').fill('Example')
+  await page.locator('#name').blur()
+  equal(await style(label, 'fontSize'), '13px', 'Populated floating input')
+  equal(await style('label[for="plan"]', 'fontSize'), '13px', 'Select label stays raised')
+  equal(await style('.btn-xs', 'fontSize'), '12px', 'Small button')
+  equal(await style('.btn-group-xl .btn', 'fontSize'), '24px', 'Large button group')
+  equal(await style('.toast-container', 'pointerEvents'), 'none', 'Toast container does not block its surroundings')
+  equal(await style('.toast', 'display'), 'none', 'Bootstrap still hides dismissed toasts')
+  equal(await style('.visually-hidden', 'width'), '1px', 'Hidden description')
+  equal(await style('.focus-ring', 'width'), '1px', 'Skip link hidden at rest')
+  await page.locator('.focus-ring').focus()
+  equal(await style('.focus-ring', 'position'), 'static', 'Focused skip link is visible')
+  equal(await style('.focus-ring', 'outlineWidth'), '3px', 'Focus ring preserved')
+  equal(await style('.skeleton-circle', 'height'), '48px', 'Circle skeleton')
+  equal(await page.locator('.list-group-item').evaluate(el =>
+    getComputedStyle(el, '::before').content.includes('bc-item')), true, 'Numbered list')
+  for (const motion of ['reduce', 'no-preference']) {
+    await page.emulateMedia({ reducedMotion: motion })
+    for (const [selector, animation] of [['.placeholder', 'glow'], ['.placeholder-wave', 'wave']]) {
+      equal(await style(selector, 'animationName'), motion === 'reduce' ? 'none' : 'bc-placeholder-' + animation,
+        'Motion preference for ' + animation)
+    }
+  }
+}
+
+async function checkStickyTable(page, equal) {
+  const result = await page.locator('#scroll').evaluate(scroller => {
+    scroller.scrollTo(200, 180)
+    const rect = node => node.getBoundingClientRect()
+    const box = rect(scroller)
+    const head = scroller.querySelector('thead th')
+    const first = scroller.querySelector('tbody th')
+    const last = scroller.querySelector('tbody td:last-child')
+    const foot = scroller.querySelector('tfoot td')
+    return [
+      Math.abs(rect(head).top - box.top) < 2, Math.abs(rect(first).left - box.left) < 2,
+      Math.abs(rect(last).right - box.left - scroller.clientWidth) < 2,
+      Math.abs(rect(foot).bottom - box.top - scroller.clientHeight) < 2,
+      getComputedStyle(head).zIndex, getComputedStyle(first).backgroundColor !== getComputedStyle(head).backgroundColor,
+      getComputedStyle(first).whiteSpace, getComputedStyle(first).paddingLeft, getComputedStyle(scroller.querySelector('caption')).captionSide
+    ]
+  })
+  equal(result, [true, true, true, true, '3', true, 'nowrap', '6px', 'top'], 'Scrolled dark striped table')
+}
+
+async function testComponents(page, tiers, equal) {
+  await checkFullscreen(page, tiers, equal)
+  await checkControls(page, equal)
+  await checkStickyTable(page, equal)
+}
+
+module.exports = { componentFixture, testComponents }

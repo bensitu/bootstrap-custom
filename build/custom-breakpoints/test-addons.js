@@ -2,8 +2,9 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
+const { componentFixture, testComponents } = require('./test-components')
 
-const addons = ['bootstrap-custom-utilities']
+const addons = ['bootstrap-custom-utilities', 'bootstrap-custom-components']
 
 const utilityFixture = `
   <div style="width:300px">
@@ -72,12 +73,13 @@ async function testAddons(browser, framework, directory, suffix, tiers, equal) {
   const page = await browser.newPage({ reducedMotion: 'reduce' })
   try {
     const css = fs.readFileSync(path.join(framework, 'bootstrap.' + suffix), 'utf8')
-    const markup = `<!doctype html><style>${css}</style>${utilityFixture}`
+    const markup = `<!doctype html><style>${css}</style>${utilityFixture}${componentFixture}`
     await page.setContent(markup)
     for (const name of addons) {
       await page.addStyleTag({ path: path.join(directory, name + '.' + suffix) })
     }
     await testUtilityClasses(page, equal)
+    await testComponents(page, tiers, equal)
     await page.emulateMedia({ media: 'print' })
     equal(await page.locator('#grid').evaluate(el => getComputedStyle(el).columnGap), 'normal', 'Print ignores gaps')
   } finally {

@@ -1,6 +1,10 @@
 {
   "files": [
     {
+      "path": "./dist/css/bootstrap-custom-components.min.css",
+      "maxSize": "4 kB"
+    },
+    {
       "path": "./dist/css/bootstrap-custom-utilities.min.css",
       "maxSize": "9 kB"
     },

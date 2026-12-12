@@ -1,0 +1,83 @@
+@use "./bootstrap" as *;
+
+@mixin base() {
+  .placeholder,
+  .skeleton {
+    display: inline-block;
+    min-height: 1em;
+    vertical-align: middle;
+    background-color: currentcolor;
+    opacity: .35;
+  }
+
+  .placeholder {
+    cursor: wait;
+
+    &.btn::before {
+      display: inline-block;
+      content: "";
+    }
+  }
+
+  .placeholder-xs { min-height: .6em; }
+  .placeholder-sm { min-height: .8em; }
+  .placeholder-lg { min-height: 1.2em; }
+
+  .skeleton {
+    @include border-radius($border-radius);
+  }
+
+  .skeleton-text,
+  .skeleton-image,
+  .skeleton-card {
+    display: block;
+    width: 100%;
+  }
+
+  .skeleton-text {
+    min-height: .875em;
+    margin-bottom: .5em;
+  }
+
+  .skeleton-circle {
+    width: 3rem;
+    height: 3rem;
+    @include border-radius(50%);
+  }
+
+  .skeleton-button {
+    width: 6rem;
+    height: $input-height;
+  }
+
+  .skeleton-image { min-height: 8rem; }
+  .skeleton-card { min-height: 12rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .placeholder-glow .placeholder,
+    .placeholder-glow .skeleton {
+      animation: bc-placeholder-glow 1.8s ease-in-out infinite;
+    }
+
+    .placeholder-wave {
+      mask-image: linear-gradient(110deg, $black 35%, rgba($black, .3) 50%, $black 65%);
+      mask-size: 250% 100%;
+      animation: bc-placeholder-wave 2s linear infinite;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .placeholder,
+    .skeleton {
+      border: 1px solid currentcolor;
+    }
+  }
+}
+
+@keyframes bc-placeholder-glow {
+  50% { opacity: .15; }
+}
+
+@keyframes bc-placeholder-wave {
+  100% { mask-position: -160% 0; }
+}

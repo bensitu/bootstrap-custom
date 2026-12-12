@@ -16,6 +16,8 @@
     "css/bootstrap-custom-styles.min.css": "sha384-2DAECJChMoBvtX0c/Lg7Ui0jy6h0M2AI8o8Anzdy0IPVjECvFmElOl4nLF5SKBYv",
     "css/bootstrap-custom-utilities.css": "sha384-twWqdaYI4UffTvp7RhcNZiUybUfNCJzu695Hvhux3aKNUjekvFyHbOx0CHFnvibE",
     "css/bootstrap-custom-utilities.min.css": "sha384-2/EIIBZVEvQi62ocnQlpdc4i9kxXEBuDEITcJY2Adb2uaSoZlFSjb5/fKn/UcMJy",
+    "css/bootstrap-custom-components.css": "sha384-0sITgkSQ1is+vBWIK/JhFWBBQhjLv8K4eZI2/o47R8idZwYmHY0vq0xJPQDUcGet",
+    "css/bootstrap-custom-components.min.css": "sha384-57IDYJ/JOhCT6GsU3LL8ic3GYdKiPAlCU3vyTZtT/epS4tMG4oreOpferP0zKqwl",
     "js/bootstrap.js": "sha384-50inccn4N7gkZScq6V8kKuWueIykcQ52xCA7UtyZJ5f9KSEExTmjGR541F2fUytc",
     "js/bootstrap.min.js": "sha384-MqyUTxhoUlNgRmhAcO3yfvh84p3sYm7lyjravclhynMXkmcbw4aAGMRhcDZE+EOd",
     "js/bootstrap.bundle.js": "sha384-emjmnF/gTWCScC+YsiFPT1vZvBjdwmVYryZU1178ZNSKnkPrmNyVnUC/UCv93TZ6",

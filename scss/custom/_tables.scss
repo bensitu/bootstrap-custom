@@ -1,0 +1,105 @@
+@use "sass:color";
+@use "./bootstrap" as *;
+
+@mixin sticky-surface() {
+  position: sticky;
+  background-color: var(--bc-table-surface, #{$body-bg});
+}
+
+@mixin sticky() {
+  // Sticky cells need opaque backgrounds when other cells scroll behind them.
+  .table-sticky-header,
+  .table-sticky-footer,
+  .table-sticky-first-column,
+  .table-sticky-last-column {
+    --bc-table-surface: #{$body-bg};
+
+    &.table-striped > tbody > tr:nth-of-type(#{$table-striped-order}) {
+      --bc-table-surface: #{color.mix($black, $body-bg, 5%)};
+    }
+
+    &.table-hover > tbody > tr:hover {
+      --bc-table-surface: #{color.mix($black, $body-bg, 7.5%)};
+    }
+
+    &.table-dark {
+      --bc-table-surface: #{$table-dark-bg};
+
+      &.table-striped > tbody > tr:nth-of-type(#{$table-striped-order}) {
+        --bc-table-surface: #{color.mix($white, $table-dark-bg, 5%)};
+      }
+
+      &.table-hover > tbody > tr:hover {
+        --bc-table-surface: #{color.mix($white, $table-dark-bg, 7.5%)};
+      }
+    }
+
+    > .thead-light { --bc-table-surface: #{$table-head-bg}; }
+    > .thead-dark { --bc-table-surface: #{$table-dark-bg}; }
+  }
+
+  .table-sticky-header > thead > tr > * {
+    @include sticky-surface();
+    top: 0;
+    z-index: 2;
+  }
+
+  .table-sticky-footer > tfoot > tr > * {
+    @include sticky-surface();
+    bottom: 0;
+    z-index: 2;
+  }
+
+  @each $edge, $side in (first: start, last: end) {
+    .table-sticky-#{$edge}-column {
+      > * > tr > :#{$edge}-child {
+        @include sticky-surface();
+        inset-inline-#{$side}: 0;
+        z-index: 1;
+      }
+
+      &.table-sticky-header > thead > tr > :#{$edge}-child,
+      &.table-sticky-footer > tfoot > tr > :#{$edge}-child {
+        z-index: 3;
+      }
+    }
+  }
+}
+
+@mixin base() {
+  @include sticky();
+
+  .table-fixed { table-layout: fixed; }
+  .table-nowrap > * > tr > :is(th, td) { white-space: nowrap; }
+  .table-xs > * > tr > :is(th, td) { padding: .2rem .375rem; }
+  .table-lg > * > tr > :is(th, td) { padding: 1rem; }
+  .caption-top,
+  .caption-top > caption { caption-side: top; }
+  .table-group-divider > tr:first-child > * { border-top: 2px solid currentcolor; }
+
+  .table-bordered-horizontal > * > tr > :is(th, td) {
+    border-right-width: 0;
+    border-left-width: 0;
+  }
+
+  .table-bordered-vertical > * > tr > :is(th, td) {
+    border-color: $table-border-color;
+    border-style: solid;
+    border-width: 0 $table-border-width;
+  }
+
+  .table-striped-columns > tbody > tr > :nth-child(even) {
+    background-image: linear-gradient($table-accent-bg, $table-accent-bg);
+  }
+
+  .table-dark.table-striped-columns > tbody > tr > :nth-child(even) {
+    background-image: linear-gradient($table-dark-accent-bg, $table-dark-accent-bg);
+  }
+
+  // Limit selector generation to the configured grid width.
+  @for $i from 1 through $grid-columns {
+    .table-hover-column:has(> * > tr > :nth-child(#{$i}):is(:hover, :focus-within)) > tbody > tr > :nth-child(#{$i}) {
+      box-shadow: inset 0 0 0 100vmax rgba($primary, .12);
+    }
+  }
+}

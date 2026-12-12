@@ -1,0 +1,47 @@
+@use "sass:map";
+@use "./bootstrap" as *;
+
+@mixin fill-dialog() {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+
+  > .modal-content {
+    height: 100%;
+    max-height: none;
+    overflow: hidden;
+    border: 0;
+    @include border-radius(0);
+  }
+
+  .modal-header,
+  .modal-footer {
+    flex-shrink: 0;
+    @include border-radius(0);
+  }
+
+  .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@mixin fullscreen($tiers) {
+  .modal-dialog.modal-fullscreen {
+    @include fill-dialog();
+  }
+
+  // Bootstrap 4's down() includes the named tier. Stop below the next one.
+  @each $name in map.keys($tiers) {
+    $next: breakpoint-next($name, $tiers);
+    @if $next {
+      @include media-breakpoint-down($name, $tiers) {
+        .modal-dialog.modal-fullscreen-#{$next}-down {
+          @include fill-dialog();
+        }
+      }
+    }
+  }
+}

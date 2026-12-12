@@ -1,0 +1,150 @@
+@use "./bootstrap" as *;
+
+// A raised label is the fallback for browsers without :placeholder-shown.
+@mixin floating() {
+  .form-floating {
+    position: relative;
+
+    > .form-control,
+    > .custom-select {
+      height: 3.625rem;
+      padding-top: 1.5rem;
+      padding-bottom: .375rem;
+    }
+
+    > textarea {
+      min-height: 5rem;
+    }
+
+    > label {
+      position: absolute;
+      top: 0;
+      right: $input-padding-x;
+      left: $input-padding-x;
+      padding-top: .25rem;
+      margin: 0;
+      overflow: hidden;
+      font-size: .8125rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    > .form-control::placeholder { color: transparent; }
+
+    > .form-control:placeholder-shown:not(:focus) ~ label {
+      padding-top: 1rem;
+      font-size: $input-font-size;
+    }
+  }
+}
+
+@mixin accordion() {
+  .accordion-item {
+    background-color: $body-bg;
+    border: $border-width solid $border-color;
+
+    + .accordion-item { border-top: 0; }
+  }
+
+  .accordion-flush > .accordion-item {
+    border-right: 0;
+    border-left: 0;
+
+    &:first-child { border-top: 0; }
+    &:last-child { border-bottom: 0; }
+  }
+
+  .accordion-header { margin-bottom: 0; }
+
+  .accordion-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: .875rem 1rem;
+    font-size: $font-size-base;
+    color: inherit;
+    text-align: start;
+    background-color: transparent;
+    border: 0;
+
+    &::after {
+      display: block;
+      flex-shrink: 0;
+      width: .6rem;
+      height: .6rem;
+      margin-inline-start: 1rem;
+      content: "";
+      border-right: 2px solid currentcolor;
+      border-bottom: 2px solid currentcolor;
+      transform: rotate(45deg);
+    }
+
+    &[aria-expanded="true"] {
+      background-color: $gray-100;
+
+      &::after { transform: rotate(225deg); }
+    }
+  }
+
+  .accordion-body { padding: 1rem; }
+}
+
+@mixin base() {
+  @include floating();
+  @include accordion();
+
+  .btn-xs,
+  .btn-group-xs > .btn {
+    min-height: 24px;
+    @include button-size(.125rem, .375rem, .75rem, 1.5, $btn-border-radius-sm);
+  }
+
+  .btn-xl,
+  .btn-group-xl > .btn {
+    @include button-size(.75rem, 1.5rem, 1.5rem, 1.5, $btn-border-radius-lg);
+  }
+
+  .list-group-numbered {
+    list-style: none;
+    counter-reset: bc-item;
+
+    > .list-group-item::before {
+      margin-inline-end: .5rem;
+      content: counter(bc-item) ".";
+      counter-increment: bc-item;
+    }
+  }
+
+  .toast-container {
+    position: absolute;
+    z-index: $zindex-modal + 10;
+    width: $toast-max-width;
+    max-width: 100%;
+    pointer-events: none;
+
+    > .toast { pointer-events: auto; }
+  }
+
+  .visually-hidden {
+    @include sr-only();
+  }
+
+  .visually-hidden-focusable:not(:focus):not(:focus-within) {
+    @include sr-only();
+  }
+
+  .focus-ring:focus,
+  .accordion-button:focus {
+    outline: 3px solid $primary;
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .focus-ring:focus,
+    .accordion-button:focus {
+      outline-color: Highlight;
+    }
+  }
+}

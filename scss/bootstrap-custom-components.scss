@@ -1,0 +1,20 @@
+/*!
+ * Bootstrap Custom v1.3.0 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Optional CSS enhancements for Bootstrap 4 components
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
+ */
+
+@use "./custom/tiers";
+@use "./custom/dialogs";
+@use "./custom/controls";
+@use "./custom/tables";
+@use "./custom/loading";
+
+$custom-grid-breakpoints: tiers.$defaults !default;
+
+@media screen {
+  @include dialogs.fullscreen(tiers.extend($custom-grid-breakpoints));
+  @include controls.base();
+  @include tables.base();
+  @include loading.base();
+}
