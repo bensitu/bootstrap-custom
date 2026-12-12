@@ -151,7 +151,9 @@ Open [demo/index.html](demo/index.html) with internet access to compare the same
 
 `npm run build:pages` stages the static demo, example, extension CSS, maps and license in `.cache/pages/`. `npm run test:pages` builds the site and checks its controls and relative paths under a project URL.
 
-Select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. The [workflow](.github/workflows/custom-breakpoints.yml) tests pull requests and deploys the demo to the `github-pages` environment after successful checks on pushes to `main` or manual runs on `main`. The deployment job reports the site URL.
+Select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. [Deploy examples](.github/workflows/pages.yml) runs on pushes to `main` and can also be started manually on `main`. It verifies the committed CSS and asset hashes, tests the staged demo in Chrome and publishes only `.cache/pages/` to the `github-pages` environment.
+
+[Custom CSS](.github/workflows/custom-breakpoints.yml) runs the full compatibility tests independently. Pull requests and tags run the tests without deploying the demo.
 
 ### Verify the full release
 
