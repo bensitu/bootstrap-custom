@@ -12,7 +12,8 @@ const root = path.resolve(__dirname, '../..')
 const directory = path.join(root, 'dist/css')
 const breakpoints = { xxl: 1400, xxxl: 1600, xxxxl: 2000 }
 const originalBreakpoints = { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 }
-const widths = [375, 575, 576, 767, 768, 991, 992, 1199, 1200, 1399, 1400, 1599, 1600, 1999, 2000, 2560]
+const tiers = { ...originalBreakpoints, ...breakpoints }
+const widths = [320, 375, 390, 575, 576, 767, 768, 991, 992, 1199, 1200, 1399, 1400, 1599, 1600, 1920, 1999, 2000, 2560, 3440, 3840]
 const name = 'bootstrap-custom-breakpoints'
 let checks = 0
 
@@ -121,28 +122,113 @@ function fixture() {
   </div>`).join('')}`
 }
 
+function utilityFixture() {
+  return `<div style="width: 200px; height: 100px">
+    <div id="cascade" class="w-100 w-md-75 w-lg-50 w-xxl-25 w-xxxxl-0 border border-md-0 border-lg border-xxl-0 fs-6 fs-md-4 fs-xxl-2"></div>
+    ${Object.keys(tiers).slice(1).map(bp => `
+      <div data-tier="${bp}" class="w-100 w-${bp}-50 h-100 h-${bp}-25 border border-top-${bp}-0 border-left-${bp}-0
+        position-static position-${bp}-relative visible invisible-${bp} font-weight-normal font-weight-${bp}-bold
+        fs-6 fs-${bp}-3 text-nowrap text-${bp}-wrap"></div>
+      <div id="limits-${bp}" class="min-w-100 min-h-100 min-w-${bp}-0 min-h-${bp}-0 mw-${bp}-100 mh-${bp}-100
+        border-right-${bp} border-bottom-${bp} invisible visible-${bp}"></div>`).join('')}
+  </div>`
+}
+
+async function testUtilities(page, width, print = false) {
+  const result = await page.evaluate(names => {
+    const read = (element, keys) => {
+      const style = getComputedStyle(element)
+      return keys.map(key => style[key])
+    }
+    const root = getComputedStyle(document.documentElement)
+    return {
+      variables: names.map(bp => root.getPropertyValue(`--breakpoint-${bp}`).trim()),
+      cascade: read(document.querySelector('#cascade'), ['width', 'borderTopWidth', 'fontSize']),
+      tiers: Array.from(document.querySelectorAll('[data-tier]'), element => {
+        const bp = element.dataset.tier
+        return {
+          bp,
+          style: read(element, ['width', 'height', 'borderTopWidth', 'borderLeftWidth', 'position', 'visibility',
+            'fontWeight', 'fontSize', 'whiteSpace']),
+          limits: read(document.getElementById(`limits-${bp}`), ['minWidth', 'minHeight', 'maxWidth', 'maxHeight',
+            'borderRightWidth', 'borderBottomWidth', 'visibility'])
+        }
+      })
+    }
+  }, Object.keys(breakpoints))
+  equal(result.variables, Object.values(breakpoints).map(px => print ? '' : `${px}px`), 'Root breakpoint values')
+  if (print) {
+    equal(result.cascade, ['200px', '1px', '16px'], 'Responsive utilities do not apply in print')
+    return
+  }
+  equal(result.cascade, [
+    width >= 2000 ? '0px' : width >= 1400 ? '50px' : width >= 992 ? '100px' : width >= 768 ? '150px' : '200px',
+    width >= 1400 || (width >= 768 && width < 992) ? '0px' : '1px',
+    width >= 1400 ? '32px' : width >= 768 ? '24px' : '16px'
+  ], `Utility cascade at ${width}px`)
+  for (const { bp, style, limits } of result.tiers) {
+    const active = width >= tiers[bp]
+    equal(style, active ?
+      ['100px', '25px', '0px', '0px', 'relative', 'hidden', '700', '28px', 'normal'] :
+      ['200px', '100px', '1px', '1px', 'static', 'visible', '400', '16px', 'nowrap'],
+    `${bp} responsive utilities at ${width}px`)
+    equal(limits, active ?
+      ['0px', '0px', '100%', '100%', '1px', '1px', 'visible'] :
+      ['100%', '100%', 'none', 'none', '0px', '0px', 'hidden'],
+    `${bp} limits and borders at ${width}px`)
+  }
+}
+
 async function snapshot(page) {
   return page.locator('[data-baseline]').evaluateAll(elements => elements.map(element => {
     const style = getComputedStyle(element)
-    return Object.fromEntries(Array.from(style, property => [property, style.getPropertyValue(property)]))
+    // The three new inherited root variables are checked separately.
+    return Object.fromEntries(Array.from(style)
+      .filter(property => !/^--breakpoint-x{2,4}l$/.test(property))
+      .map(property => [property, style.getPropertyValue(property)]))
   }))
 }
 
-async function styles(page, selector) {
-  return page.locator(selector).evaluate(element => {
-    const style = getComputedStyle(element)
-    return {
-      width: element.getBoundingClientRect().width,
-      display: style.display,
-      grow: style.flexGrow,
-      basis: style.flexBasis,
-      order: style.order,
-      marginTop: style.marginTop,
-      marginLeft: style.marginLeft,
-      textAlign: style.textAlign,
-      maxWidth: style.maxWidth
+// Read each geometry once per viewport instead of a browser round trip per assertion.
+async function measureGrid(page) {
+  return page.evaluate(names => {
+    const styles = selector => {
+      const element = document.querySelector(selector)
+      const style = getComputedStyle(element)
+      return {
+        width: element.getBoundingClientRect().width,
+        display: style.display,
+        grow: style.flexGrow,
+        order: style.order,
+        marginTop: style.marginTop,
+        marginLeft: style.marginLeft,
+        textAlign: style.textAlign,
+        maxWidth: style.maxWidth
+      }
     }
-  })
+    const grid = {}
+    for (const bp of names) {
+      grid[bp] = {
+        row: styles('#number-' + bp),
+        number: styles('#number-' + bp + ' > :first-child'),
+        first: styles('#equal-' + bp + ' > :first-child'),
+        second: styles('#equal-' + bp + ' > :last-child'),
+        rowCols: styles('#row-cols-' + bp),
+        rowChild: styles('#row-cols-' + bp + ' > :first-child'),
+        offset: styles('#offset-' + bp),
+        utility: styles('#utility-' + bp),
+        auto: styles('#auto-' + bp + ' > :first-child'),
+        mixed: styles('#mixed-' + bp + ' > :first-child')
+      }
+    }
+    return {
+      grid,
+      container: styles('#container'),
+      crossDisplay: styles('#cross-display').display,
+      printHidden: styles('#print-hidden').display,
+      printVisible: styles('#print-visible').display
+    }
+  }, Object.keys(breakpoints))
 }
 
 async function test(browser, filename) {
@@ -152,52 +238,46 @@ async function test(browser, filename) {
     const page = await context.newPage()
     const original = fs.readFileSync(path.join(directory, 'bootstrap.css'), 'utf8')
     for (const target of [baseline, page]) {
-      await target.setContent(`<style>${original}</style>${fixture()}${Object.keys(breakpoints).map(regressionFixture).join('')}`)
+      await target.setContent(`<style>${original}</style>${fixture()}${utilityFixture()}${Object.keys(breakpoints).map(regressionFixture).join('')}`)
     }
     await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename), 'utf8') })
     for (const width of widths) {
       await baseline.setViewportSize({ width, height: 4000 })
       await page.setViewportSize({ width, height: 4000 })
       equal(await snapshot(page), await snapshot(baseline), `${filename}: original styles at ${width}px`)
-      const container = await styles(page, '#container')
+      await testUtilities(page, width)
+      const { grid, container, crossDisplay } = await measureGrid(page)
       const expectedMax = width >= 2000 ? 1800 : width >= 1600 ? 1540 : width >= 1400 ? 1320 : null
-      equal(container.maxWidth, expectedMax ? `${expectedMax}px` : (await styles(baseline, '#container')).maxWidth,
-        `${filename}: container at ${width}px`)
-      equal((await styles(page, '#cross-display')).display, width >= 1600 ? 'block' : 'none', 'Display cascade')
+      const maxWidth = expectedMax ? expectedMax + 'px' : await baseline.locator('#container').evaluate(el => getComputedStyle(el).maxWidth)
+      equal(container.maxWidth, maxWidth, `${filename}: container at ${width}px`)
+      equal(crossDisplay, width >= 1600 ? 'block' : 'none', 'Display cascade')
       for (const [bp, minimum] of Object.entries(breakpoints)) {
         const active = width >= minimum
         await testRegressions(page, bp, width, active)
-        const row = await styles(page, `#number-${bp}`)
-        const number = await styles(page, `#number-${bp} > :first-child`)
-        near(number.width, row.width * (active ? 0.5 : 1), `${bp}: numeric column at ${width}px`)
-        const columns = await page.locator(`#equal-${bp} > div`).evaluateAll(elements =>
-          elements.map(element => element.getBoundingClientRect().width))
-        near(columns[0], columns[1], `${bp}: equal columns at ${width}px`)
-        const equalColumn = await styles(page, `#equal-${bp} > :first-child`)
-        equal(equalColumn.grow, active ? '1' : '0', `${bp}: equal column growth`)
-        const rowCols = await styles(page, `#row-cols-${bp}`)
-        near((await styles(page, `#row-cols-${bp} > :first-child`)).width,
-          rowCols.width / (active ? 3 : 1), `${bp}: row columns`)
-        const offset = await styles(page, `#offset-${bp}`)
-        near(parseFloat(offset.marginLeft), active ? row.width * 0.25 : 0, `${bp}: offset`)
-        equal(offset.order, active ? '13' : '0', `${bp}: ordering`)
-        const utility = await styles(page, `#utility-${bp}`)
-        equal(utility.display, active ? 'flex' : 'none', `${bp}: display`)
-        equal(utility.grow, active ? '1' : '0', `${bp}: flex growth`)
-        equal(utility.marginTop, active ? '16px' : '0px', `${bp}: spacing`)
-        equal(utility.textAlign, active ? 'center' : 'left', `${bp}: text alignment`)
-        if (active) {
-          equal((await styles(page, `#auto-${bp} > :first-child`)).grow, '0', `${bp}: automatic column growth`)
-          const mixed = await styles(page, `#mixed-${bp}`)
-          near((await styles(page, `#mixed-${bp} > :first-child`)).width, mixed.width * 0.5, `${bp}: mixed columns`)
-        }
+        const { row, number, first, second, rowCols, rowChild, offset, utility, auto, mixed } = grid[bp]
+        const label = `${bp} at ${width}px`
+        near(number.width, row.width * (active ? 0.5 : 1), `Numeric column ${label}`)
+        near(first.width, second.width, `Equal columns ${label}`)
+        equal(first.grow, active ? '1' : '0', `Equal column growth ${label}`)
+        near(rowChild.width, rowCols.width / (active ? 3 : 1), `Row columns ${label}`)
+        near(parseFloat(offset.marginLeft), active ? row.width * 0.25 : 0, `Offset ${label}`)
+        equal(offset.order, active ? '13' : '0', `Ordering ${label}`)
+        equal(utility.display, active ? 'flex' : 'none', `Display ${label}`)
+        equal(utility.grow, active ? '1' : '0', `Flex growth ${label}`)
+        equal(utility.marginTop, active ? '16px' : '0px', `Spacing ${label}`)
+        equal(utility.textAlign, active ? 'center' : 'left', `Text alignment ${label}`)
+        equal(auto.grow, '0', `Automatic column growth ${label}`)
+        equal(auto.width < row.width, active, `Automatic column width ${label}`)
+        near(mixed.width, row.width / (active ? 2 : width >= 768 ? 3 : 1), `Mixed columns ${label}`)
       }
     }
     await page.emulateMedia({ media: 'print' })
     await baseline.emulateMedia({ media: 'print' })
+    await testUtilities(page, null, true)
     equal(await snapshot(page), await snapshot(baseline), `${filename}: original print styles`)
-    equal((await styles(page, '#print-hidden')).display, 'none', 'Print hidden utility')
-    equal((await styles(page, '#print-visible')).display, 'block', 'Print visible utility')
+    const { printHidden, printVisible } = await measureGrid(page)
+    equal(printHidden, 'none', 'Print hidden utility')
+    equal(printVisible, 'block', 'Print visible utility')
   } finally {
     await context.close()
   }

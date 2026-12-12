@@ -1,0 +1,112 @@
+@use "sass:map";
+@use "./bootstrap" as *;
+
+// Utilities follow Bootstrap 4's important declarations and breakpoint infixes.
+// stylelint-disable declaration-no-important
+@mixin values($prefix, $property, $options) {
+  @each $key, $value in $options {
+    .#{$prefix}-#{$key} {
+      #{$property}: $value !important;
+    }
+  }
+}
+
+@mixin spacing-sides($property, $abbrev, $suffix, $value) {
+  .#{$abbrev}#{$suffix} { #{$property}: $value !important; }
+  @each $side, $key, $axis in (top, t, y), (right, r, x), (bottom, b, y), (left, l, x) {
+    .#{$abbrev}#{$key}#{$suffix},
+    .#{$abbrev}#{$axis}#{$suffix} {
+      #{$property}-#{$side}: $value !important;
+    }
+  }
+}
+
+// Bootstrap already provides these families through xl.
+@mixin large-screen($infix) {
+  @each $value in $displays {
+    .d#{$infix}-#{$value} { display: $value !important; }
+  }
+  @each $value in row, column, row-reverse, column-reverse {
+    .flex#{$infix}-#{$value} { flex-direction: $value !important; }
+  }
+  @each $value in wrap, nowrap, wrap-reverse {
+    .flex#{$infix}-#{$value} { flex-wrap: $value !important; }
+  }
+  .flex#{$infix}-fill { flex: 1 1 auto !important; }
+  @each $value in 0, 1 {
+    .flex#{$infix}-grow-#{$value} { flex-grow: $value !important; }
+    .flex#{$infix}-shrink-#{$value} { flex-shrink: $value !important; }
+  }
+
+  $alignment: (start: flex-start, end: flex-end, center: center);
+  $distribution: map.merge($alignment, (between: space-between, around: space-around));
+  $items: map.merge($alignment, (baseline: baseline, stretch: stretch));
+  @include values("justify-content#{$infix}", justify-content, $distribution);
+  @include values("align-items#{$infix}", align-items, $items);
+  @include values("align-content#{$infix}", align-content, map.merge($distribution, (stretch: stretch)));
+  @include values("align-self#{$infix}", align-self, map.merge((auto: auto), $items));
+  @include values("text#{$infix}", text-align, (left: left, right: right, center: center));
+  @include values("float#{$infix}", float, (left: left, right: right, none: none));
+
+  @each $property, $abbrev in (margin: m, padding: p) {
+    @each $size, $length in $spacers {
+      @include spacing-sides($property, $abbrev, "#{$infix}-#{$size}", $length);
+    }
+  }
+  @each $size, $length in $spacers {
+    @if "#{$size}" != "0" {
+      @include spacing-sides(margin, m, "#{$infix}-n#{$size}", -$length);
+    }
+  }
+  @include spacing-sides(margin, m, "#{$infix}-auto", auto);
+}
+
+// Emit only the missing base classes at xs and all variants at larger tiers.
+@mixin responsive($infix) {
+  @include values("fs#{$infix}", font-size, (
+    1: $h1-font-size, 2: $h2-font-size, 3: $h3-font-size,
+    4: $h4-font-size, 5: $h5-font-size, 6: $h6-font-size
+  ));
+  @each $property, $abbrev in (width: w, height: h) {
+    @include values("min-#{$abbrev}#{$infix}", min-#{$property}, (0: 0, 100: 100%));
+    @if not map.has-key($sizes, 0) {
+      .#{$abbrev}#{$infix}-0 { #{$property}: 0 !important; }
+    }
+    @if $infix != "" {
+      @include values("#{$abbrev}#{$infix}", $property, $sizes);
+      .m#{$abbrev}#{$infix}-100 { max-#{$property}: 100% !important; }
+    }
+  }
+
+  @if $infix != "" {
+    .min-vw#{$infix}-100 { min-width: 100vw !important; }
+    .min-vh#{$infix}-100 { min-height: 100vh !important; }
+    .vw#{$infix}-100 { width: 100vw !important; }
+    .vh#{$infix}-100 { height: 100vh !important; }
+    @each $position in $positions {
+      .position#{$infix}-#{$position} { position: $position !important; }
+    }
+    .visible#{$infix} { visibility: visible !important; }
+    .invisible#{$infix} { visibility: hidden !important; }
+
+    .border#{$infix} { border: $border-width solid $border-color !important; }
+    .border#{$infix}-0 { border: 0 !important; }
+    @each $side in top, right, bottom, left {
+      .border-#{$side}#{$infix} { border-#{$side}: $border-width solid $border-color !important; }
+      .border-#{$side}#{$infix}-0 { border-#{$side}: 0 !important; }
+    }
+
+    @include values("font-weight#{$infix}", font-weight, (
+      light: $font-weight-light, lighter: $font-weight-lighter, normal: $font-weight-normal,
+      bold: $font-weight-bold, bolder: $font-weight-bolder
+    ));
+    .text#{$infix}-wrap { white-space: normal !important; }
+    .text#{$infix}-nowrap { white-space: nowrap !important; }
+    .text#{$infix}-truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap !important;
+    }
+  }
+}
+// stylelint-enable declaration-no-important

@@ -2,5 +2,6 @@
 @forward "./custom/bootstrap" show $grid-breakpoints, $container-max-widths, $grid-columns,
   $grid-row-columns, $grid-gutter-width, $displays, $spacers, $sizes, $border-width,
   $border-color, $font-weight-light, $font-weight-lighter, $font-weight-normal,
-  $font-weight-bold, $font-weight-bolder;
+  $font-weight-bold, $font-weight-bolder, $positions, $font-size-base,
+  $h1-font-size, $h2-font-size, $h3-font-size, $h4-font-size, $h5-font-size, $h6-font-size;
 @forward "./custom/breakpoints";
