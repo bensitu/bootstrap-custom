@@ -1,6 +1,7 @@
 {
   "name": "bootstrap-custom-breakpoints-build",
   "version": "1.2.0",
+  "releaseDate": "2026-12-14",
   "private": true,
   "description": "Build and verify the additive Bootstrap 4.6.2 breakpoint and custom style sheets.",
   "engines": {

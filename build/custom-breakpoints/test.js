@@ -9,10 +9,11 @@ const { chromium, firefox, webkit } = require('playwright')
 const sass = require('sass')
 const postcss = require('postcss')
 const { componentFixture, readComponents, checkComponents } = require('./components')
-const { version } = require('./package.json')
+const { version, releaseDate } = require('./package.json')
 
 const root = path.resolve(__dirname, '../..')
 const directory = path.join(root, 'dist/css')
+const framework = process.env.USE_UPSTREAM_CSS === 'true' ? path.join(root, 'node_modules/bootstrap/dist/css') : directory
 const breakpoints = { xxl: 1400, xxxl: 1600, xxxxl: 2000 }
 const originalBreakpoints = { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 }
 const tiers = { ...originalBreakpoints, ...breakpoints }
@@ -36,9 +37,15 @@ function originalHashes() {
     .map(file => [file, crypto.createHash('sha256').update(fs.readFileSync(path.join(directory, file))).digest('hex')]))
 }
 
+function frameworkCss(filename) {
+  const file = filename.endsWith('.min.css') ? 'bootstrap.min.css' : 'bootstrap.css'
+  return fs.readFileSync(path.join(framework, file), 'utf8')
+}
+
 function testBreakpointCoverage(suffix) {
   const classes = filename => {
-    const sheet = postcss.parse(fs.readFileSync(path.join(directory, filename), 'utf8'))
+    const base = filename.startsWith(name) ? directory : framework
+    const sheet = postcss.parse(fs.readFileSync(path.join(base, filename), 'utf8'))
     const names = new Set()
     sheet.walkRules(rule => {
       if (filename.startsWith(name)) {
@@ -82,6 +89,19 @@ function testSassImports() {
   );`)
   equal(custom.includes('.col-wide-6') && !custom.includes('.col-wide-7'), true, 'Configurable grid column count')
   equal(custom.includes('min-width: 1500px') && custom.includes('max-width: 1450px'), true, 'Custom tier and container')
+  const partial = compile(`@use "${styles}" with ($custom-border-radii: (1: 1px, 4: 24px));`)
+  equal(partial.includes('.rounded-xl {\n  border-radius: 24px !important;'), true, 'Configured radius alias')
+  equal(partial.includes('.rounded-xxl'), false, 'No empty alias for an omitted radius')
+  for (const [width, container] of [['1500', '1400px'], ['1500px', '1400']]) {
+    assert.throws(() => compile(`@use "${name}" with (
+      $custom-grid-breakpoints: (wide: ${width}), $custom-container-max-widths: (wide: ${container})
+    );`), /length units/)
+  }
+  for (const key of ['fluid', 'auto', 'print', 'first', 'last', 'cols']) {
+    assert.throws(() => compile(`@use "${name}" with (
+      $custom-grid-breakpoints: (${key}: 1500px), $custom-container-max-widths: (${key}: 1400px)
+    );`), /conflicts with a Bootstrap class/)
+  }
   assert.throws(() => compile(`@use "${name}" with ($custom-grid-breakpoints: (wide: 1500px));`), /same ordered keys/)
   assert.throws(() => compile(`@use "${name}" with (
     $custom-grid-breakpoints: (xl: 1600px), $custom-container-max-widths: (xl: 1500px)
@@ -152,6 +172,8 @@ function fixture() {
 function utilityFixture() {
   return `<div style="width: 200px; height: 100px">
     <div id="cascade" class="w-100 w-md-75 w-lg-50 w-xxl-25 w-xxxxl-0 border border-md-0 border-lg border-xxl-0 fs-6 fs-md-4 fs-xxl-2"></div>
+    <div id="colored" class="border-primary border-md border-lg-0 border-right-xxl"></div>
+    <div id="truncation" class="text-truncate text-md-wrap text-xl-truncate text-xxl-nowrap text-xxxxl-truncate">Text</div>
     ${Object.keys(tiers).slice(1).map(bp => `
       <div data-tier="${bp}" class="w-100 w-${bp}-50 h-100 h-${bp}-25 border border-top-${bp}-0 border-left-${bp}-0
         position-static position-${bp}-relative visible invisible-${bp} font-weight-normal font-weight-${bp}-bold
@@ -171,6 +193,8 @@ async function testUtilities(page, width, print = false) {
     return {
       variables: names.map(bp => root.getPropertyValue(`--breakpoint-${bp}`).trim()),
       cascade: read(document.querySelector('#cascade'), ['width', 'borderTopWidth', 'fontSize']),
+      border: read(document.querySelector('#colored'), ['borderTopWidth', 'borderRightWidth', 'borderRightColor']),
+      truncation: read(document.querySelector('#truncation'), ['whiteSpace', 'overflow', 'textOverflow']),
       tiers: Array.from(document.querySelectorAll('[data-tier]'), element => {
         const bp = element.dataset.tier
         return {
@@ -184,9 +208,17 @@ async function testUtilities(page, width, print = false) {
     }
   }, Object.keys(breakpoints))
   equal(result.variables, Object.values(breakpoints).map(px => print ? '' : `${px}px`), 'Root breakpoint values')
+  const truncate = print || width < 768 || (width >= 1200 && width < 1400) || width >= 2000
+  equal(result.truncation, truncate ? ['nowrap', 'hidden', 'ellipsis'] : [width < 1200 ? 'normal' : 'nowrap', 'visible', 'clip'],
+    `Switching truncation off and back on at ${width}px`)
   if (print) {
     equal(result.cascade, ['200px', '1px', '16px'], 'Responsive utilities do not apply in print')
     return
+  }
+  const full = width >= 768 && width < 992
+  equal(result.border.slice(0, 2), [full ? '1px' : '0px', full || width >= 1400 ? '1px' : '0px'], 'Responsive colored borders')
+  if (full || width >= 1400) {
+    equal(result.border[2], 'rgb(0, 123, 255)', 'Explicit theme color survives the responsive border shorthand')
   }
   equal(result.cascade, [
     width >= 2000 ? '0px' : width >= 1400 ? '50px' : width >= 992 ? '100px' : width >= 768 ? '150px' : '200px',
@@ -263,7 +295,7 @@ async function test(browser, filename) {
   try {
     const baseline = await context.newPage()
     const page = await context.newPage()
-    const original = fs.readFileSync(path.join(directory, filename.endsWith('.min.css') ? 'bootstrap.min.css' : 'bootstrap.css'), 'utf8')
+    const original = frameworkCss(filename)
     const html = `<style>${original}</style>${fixture()}${utilityFixture()}
       ${Object.keys(breakpoints).map(regressionFixture).join('')}
       ${Object.keys(breakpoints).map(componentFixture).join('')}`
@@ -331,7 +363,7 @@ async function testCustomStyles(browser, filename) {
   try {
     const baseline = await context.newPage()
     const page = await context.newPage()
-    const html = `<style>${fs.readFileSync(path.join(directory, 'bootstrap.css'), 'utf8')}</style>${fixture()}
+    const html = `<style>${frameworkCss(filename)}</style>${fixture()}
       ${[1, 2, 3, 4, 5].map(value => `<div id="border-${value}" class="border border-${value}">Border</div>
         <div id="radius-${value}" class="rounded-${value}">Radius</div>`).join('')}
       <div id="radius-xl" class="rounded-xl">Radius XL</div><div id="radius-xxl" class="rounded-xxl">Radius XXL</div>`
@@ -357,6 +389,7 @@ async function testCustomStyles(browser, filename) {
 }
 
 async function main() {
+  console.log(`Using Bootstrap CSS from ${path.relative(root, framework)}`)
   testSassImports()
   const hashes = originalHashes()
   equal(Object.keys(hashes).length, 12, 'All original CSS and map files are protected')
@@ -368,6 +401,7 @@ async function main() {
     for (const suffix of ['css', 'min.css']) {
       const css = fs.readFileSync(path.join(directory, `${stylesheet}.${suffix}`), 'utf8')
       equal(css.includes(`Bootstrap Custom v${version} for Bootstrap v4.6.2`), true, 'Extension and framework versions')
+      equal(css.includes(`Release date ${releaseDate}`), true, 'Release date in the CSS banner')
       const map = JSON.parse(fs.readFileSync(path.join(directory, `${stylesheet}.${suffix}.map`), 'utf8'))
       equal(map.file, `${stylesheet}.${suffix}`, 'Source map filename')
       assert.ok(map.sources.every(source => !path.isAbsolute(source) && !source.includes('\\') && !source.startsWith('file:')),

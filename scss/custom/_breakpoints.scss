@@ -1,5 +1,6 @@
 /*!
  * Bootstrap Custom v1.2.0 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Release date 2026-12-14
  * Responsive grid, components and utilities
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
  */
@@ -7,6 +8,8 @@
 // Use Bootstrap's variables and mixins without emitting its components.
 @use "sass:list";
 @use "sass:map";
+@use "sass:math";
+@use "sass:meta";
 @use "./bootstrap" as *;
 @use "./components";
 @use "./utilities";
@@ -35,6 +38,13 @@ $custom-container-max-widths: (
   $previous-container: list.nth(map.values($container-max-widths), -1);
   @each $name, $width in $custom-grid-breakpoints {
     $container: map.get($custom-container-max-widths, $name);
+    @if list.index((fluid, auto, print, first, last, cols), $name) {
+      @error "Custom breakpoint #{$name} conflicts with a Bootstrap class.";
+    }
+    @if meta.type-of($width) != "number" or meta.type-of($container) != "number" or
+      math.is-unitless($width) or math.is-unitless($container) {
+      @error "Breakpoint #{$name} and its container must have length units.";
+    }
     @if map.has-key($grid-breakpoints, $name) or $width <= $previous-width {
       @error "Custom breakpoint #{$name} must follow the existing breakpoints in ascending order.";
     }
@@ -132,13 +142,17 @@ $custom-all-breakpoints: map.merge($grid-breakpoints, $custom-grid-breakpoints);
   @include components.responsive($custom-all-breakpoints, $custom-container-max-widths);
 
   // Keep the smaller responsive rules before the larger ones in the cascade.
+  $truncations: (".text-truncate",);
   @each $breakpoint in map.keys($custom-all-breakpoints) {
     $infix: breakpoint-infix($breakpoint, $custom-all-breakpoints);
     @include media-breakpoint-up($breakpoint, $custom-all-breakpoints) {
       @if map.has-key($custom-grid-breakpoints, $breakpoint) {
         @include utilities.large-screen($infix);
       }
-      @include utilities.responsive($infix);
+      @include utilities.responsive($infix, $truncations);
+    }
+    @if $infix != "" {
+      $truncations: list.append($truncations, ".text#{$infix}-truncate", comma);
     }
   }
 }

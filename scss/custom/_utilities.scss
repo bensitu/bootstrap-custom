@@ -62,7 +62,7 @@
 }
 
 // Emit only the missing base classes at xs and all variants at larger tiers.
-@mixin responsive($infix) {
+@mixin responsive($infix, $truncations) {
   @include values("fs#{$infix}", font-size, (
     1: $h1-font-size, 2: $h2-font-size, 3: $h3-font-size,
     4: $h4-font-size, 5: $h5-font-size, 6: $h6-font-size
@@ -96,12 +96,35 @@
       .border-#{$side}#{$infix}-0 { border-#{$side}: 0 !important; }
     }
 
+    // The border shorthand would otherwise erase Bootstrap's explicit theme color.
+    .border#{$infix},
+    .border-top#{$infix},
+    .border-right#{$infix},
+    .border-bottom#{$infix},
+    .border-left#{$infix} {
+      @each $color, $value in map.merge($theme-colors, ("white": $white)) {
+        &.border-#{$color} { border-color: $value !important; }
+      }
+    }
+
     @include values("font-weight#{$infix}", font-weight, (
       light: $font-weight-light, lighter: $font-weight-lighter, normal: $font-weight-normal,
       bold: $font-weight-bold, bolder: $font-weight-bolder
     ));
     .text#{$infix}-wrap { white-space: normal !important; }
     .text#{$infix}-nowrap { white-space: nowrap !important; }
+    // Undo clipping only on elements with a previous truncation utility.
+    #{$truncations} {
+      &.text#{$infix}-wrap,
+      &.text#{$infix}-nowrap {
+        overflow: visible;
+        text-overflow: clip;
+      }
+      &.text#{$infix}-truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
     .text#{$infix}-truncate {
       overflow: hidden;
       text-overflow: ellipsis;

@@ -2,23 +2,14 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
-const { fileURLToPath } = require('node:url')
 const sass = require('sass')
 const postcss = require('postcss')
 const autoprefixer = require('autoprefixer')
 const CleanCSS = require('clean-css')
+const { normalizeMap, writeStylesheet } = require('../css-output')
 
 const root = path.resolve(__dirname, '../..')
 const outputDirectory = path.join(root, 'dist/css')
-
-function normalizeMap(map, filename) {
-  map.file = filename
-  map.sources = map.sources.map(sourcePath => sourcePath.startsWith('file:') ?
-    path.relative(outputDirectory, fileURLToPath(sourcePath)).split(path.sep).join('/') :
-    sourcePath.replace(/\\/g, '/'))
-  map.sourcesContent = map.sourcesContent.map(content => content === null ? null : content.replace(/\r\n/g, '\n'))
-  return map
-}
 
 async function buildStylesheet(name) {
   const source = path.join(root, 'scss', `${name}.scss`)
@@ -46,25 +37,7 @@ async function buildStylesheet(name) {
     }
   })
   const map = normalizeMap(prefixed.map.toJSON(), `${name}.css`)
-  const minified = new CleanCSS({
-    level: 1,
-    format: { breakWith: 'lf' },
-    rebaseTo: outputDirectory,
-    sourceMap: true,
-    sourceMapInlineSources: true
-  }).minify({ [output]: { styles: prefixed.css, sourceMap: JSON.stringify(map) } })
-  if (minified.errors.length > 0) {
-    throw new Error(minified.errors.join('\n'))
-  }
-
-  // Write only this extension's artifacts; never rebuild Bootstrap itself.
-  fs.writeFileSync(output, `${prefixed.css}\n/*# sourceMappingURL=${name}.css.map */\n`)
-  fs.writeFileSync(`${output}.map`, JSON.stringify(map))
-  fs.writeFileSync(path.join(outputDirectory, `${name}.min.css`),
-    `${minified.styles}\n/*# sourceMappingURL=${name}.min.css.map */\n`)
-  fs.writeFileSync(path.join(outputDirectory, `${name}.min.css.map`),
-    JSON.stringify(normalizeMap(JSON.parse(minified.sourceMap.toString()), `${name}.min.css`)))
-  console.log(`Built ${name}.css, ${name}.min.css and their source maps.`)
+  writeStylesheet(name, prefixed.css, map, CleanCSS)
 }
 
 async function build() {
