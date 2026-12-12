@@ -7,7 +7,7 @@
 <h3 align="center">Bootstrap Custom v1.2.0</h3>
 
 <p align="center">
-  Responsive CSS extensions for Bootstrap 4.6.2 · Release date 2026-12-14
+  Responsive CSS extensions for Bootstrap 4.6.2
   <br>
   <a href="https://getbootstrap.com/docs/4.6/"><strong>Explore Bootstrap docs »</strong></a>
   <br>

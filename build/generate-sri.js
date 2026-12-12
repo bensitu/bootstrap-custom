@@ -5,7 +5,7 @@
 const crypto = require('crypto')
 const fs = require('fs')
 const path = require('path')
-const { version, releaseDate } = require('./custom-breakpoints/package.json')
+const { version } = require('./custom-breakpoints/package.json')
 const { version: bootstrap } = require('../package.json')
 
 const dist = path.resolve(__dirname, '../dist')
@@ -27,7 +27,7 @@ for (const [type, names] of Object.entries(assets)) {
   }
 }
 
-const json = `${JSON.stringify({ version, releaseDate, bootstrap, files }, null, 2)}\n`
+const json = `${JSON.stringify({ version, bootstrap, files }, null, 2)}\n`
 if (process.argv.includes('--check')) {
   if (fs.readFileSync(manifest, 'utf8') !== json) {
     throw new Error('Local integrity hashes are stale. Run npm run release-sri after building the assets.')

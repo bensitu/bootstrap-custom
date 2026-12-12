@@ -5,7 +5,7 @@ const crypto = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 const { chromium } = require('playwright')
-const { files, version, releaseDate, bootstrap } = require('../../dist/integrity.json')
+const { files, version, bootstrap } = require('../../dist/integrity.json')
 
 const root = path.resolve(__dirname, '../..')
 const read = file => fs.readFileSync(path.join(root, file), 'utf8')
@@ -42,7 +42,7 @@ function checkMaps() {
 }
 
 function checkDocs() {
-  assert.ok(read('CHANGELOG.md').includes(`## v${version} — ${releaseDate}`))
+  assert.ok(read('CHANGELOG.md').split(/\r?\n/).includes(`## v${version}`))
   assert.equal(require('../../node_modules/bootstrap/package.json').version, bootstrap)
   const config = read('config.yml')
   const upstream = {

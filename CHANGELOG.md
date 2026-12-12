@@ -1,6 +1,6 @@
 # Bootstrap Custom changelog
 
-## v1.2.0 — 2026-12-14
+## v1.2.0
 
 This release includes the stability fixes, [code audit](docs/audits/v1.2.0.md) and responsive additions since `1.1.0`. The framework remains Bootstrap 4.6.2.
 
