@@ -24,6 +24,7 @@
 
 - [Quick start](#quick-start)
 - [What's included](#whats-included)
+  - [Optional stylesheets](#optional-stylesheets)
   - [Breakpoints and containers](#breakpoints-and-containers)
   - [Responsive utilities](#responsive-utilities)
   - [Responsive components](#responsive-components)
@@ -67,6 +68,17 @@ Choose **one** responsive stylesheet. Both provide the same grid, utilities and 
 | --- | --- |
 | [bootstrap-custom-overlay.min.css](dist/css/bootstrap-custom-overlay.min.css) | Existing containers keep their original widths. Add `.container-xxl` where you want a wider layout. |
 | [bootstrap-custom-breakpoints.min.css](dist/css/bootstrap-custom-breakpoints.min.css) | From 1400px, `.container` and `.container-sm` through `.container-xl` expand automatically, as in earlier versions. |
+
+### Optional stylesheets
+
+Starting with **v1.3.0**, you can add either stylesheet below to Bootstrap 4.6.x on its own or after the overlay. Both use the original Bootstrap 4 plugins and require no extra JavaScript. The v1.2.0 downloads above predate these files.
+
+| Stylesheet | Examples |
+| --- | --- |
+| [bootstrap-custom-utilities.min.css](dist/css/bootstrap-custom-utilities.min.css) | Use `row g-3` for gutters, `hstack gap-2` for a toolbar or `ratio ratio-16x9` for media. |
+| [bootstrap-custom-components.min.css](dist/css/bootstrap-custom-components.min.css) | Use `modal-fullscreen-md-down` for small screens, `form-floating` for labels or `table-sticky-header` for scrolling tables. |
+
+See the [class reference and examples](docs/extensions.md) or open the [working HTML example](examples/overlay.html).
 
 ### Breakpoints and containers
 

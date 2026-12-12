@@ -13,7 +13,7 @@ const example = '/examples/overlay.html'
 const html = fs.readFileSync(path.join(root, example), 'utf8')
 const cdn = 'https://cdn.jsdelivr.net/npm/'
 const live = process.argv.includes('--live')
-const extensions = ['overlay', 'styles'].map(name => `/dist/css/bootstrap-custom-${name}.min.css`)
+const extensions = ['overlay', 'styles', 'utilities', 'components'].map(name => `/dist/css/bootstrap-custom-${name}.min.css`)
 
 function asset(pkg, file, source) {
   const url = `${cdn}${pkg}/dist/${file}`
@@ -94,7 +94,7 @@ async function test(browser, release, bundle) {
     await page.setViewportSize({ width: 1600, height: 1000 })
     assert.equal(await toggle.isVisible(), false)
     assert.equal(await navigation.isVisible(), true)
-    const width = selector => page.locator(selector).evaluate(node => node.offsetWidth)
+    const width = selector => page.locator(selector).evaluate(node => node.getBoundingClientRect().width)
     assert.equal(await width('#original'), 1140)
     assert.equal(await width('#extended'), 1540)
     assert.equal(await width('#extended .col:first-child'), (await width('#extended .row')) / 4)
@@ -109,6 +109,20 @@ async function test(browser, release, bundle) {
     assert.equal(await width('#details.show .modal-dialog'), 1540)
     await page.locator('[data-dismiss="modal"]').click()
     await page.locator('#details').waitFor({ state: 'hidden' })
+    await page.locator('[data-target="#components"]').click()
+    await page.locator('#components.show').waitFor()
+    await page.locator('#utilities').waitFor({ state: 'hidden' })
+    assert.equal(await page.locator('[data-target="#utilities"]').getAttribute('aria-expanded'), 'false')
+    await page.setViewportSize({ width: 375, height: 700 })
+    assert.equal(await page.locator('#extended .col').first().evaluate(el => getComputedStyle(el).paddingLeft), '4px')
+    await page.locator('[data-toggle="modal"]').click()
+    assert.equal(await width('#details.show .modal-dialog'), 375)
+    assert.equal(await page.locator('#details .modal-content').evaluate(el => el.offsetHeight), 700)
+    await page.getByLabel('Project name').fill('A')
+    assert.equal(await page.locator('label[for="project"]').evaluate(el => getComputedStyle(el).fontSize), '13px')
+    await page.keyboard.press('Escape')
+    await page.locator('#details').waitFor({ state: 'hidden' })
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('data-toggle')), 'modal')
     assert.deepEqual(errors, [])
     console.log(`Passed Bootstrap ${release.version} with ${bundle ? 'bundle' : 'separate Popper'}`)
   } finally {

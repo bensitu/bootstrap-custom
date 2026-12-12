@@ -1,0 +1,142 @@
+# Optional stylesheets for Bootstrap 4.6.x
+
+Bootstrap Custom v1.3.0 adds two independent stylesheets. Load either one after Bootstrap. If you also use the [responsive overlay](../README.md#quick-start), load it before these files. Keep your Bootstrap 4 scripts and data attributes.
+
+```html
+<link rel="stylesheet" href="dist/css/bootstrap-custom-utilities.min.css">
+<link rel="stylesheet" href="dist/css/bootstrap-custom-components.min.css">
+```
+
+The [HTML example](../examples/overlay.html) uses both stylesheets with Bootstrap 4.6.2 from jsDelivr. The new styles apply to screens. They leave the original print rules in place.
+
+## Layout and utilities
+
+Use the base class at all widths. For a responsive class, insert `sm`, `md`, `lg`, `xl`, `xxl`, `xxxl` or `xxxxl` at `{bp}`. For example, `gap-2 gap-md-3` changes the spacing from 0.5rem to 1rem at 768px.
+
+### Rows and stacks
+
+Use `g-*` for grid rows. It adjusts the negative row margins and the spacing on direct children so two half-width columns still fit. Use `gx-*` or `gy-*` to change one axis. Bootstrap 4's `no-gutters` keeps horizontal gutters at zero.
+
+```html
+<div class="row g-2 g-lg-4">
+  <div class="col-6"><div class="border p-3">First half</div></div>
+  <div class="col-6"><div class="border p-3">Second half</div></div>
+</div>
+```
+
+For flex and CSS Grid layouts, use native `gap`. In browsers without flex gap support, stacks still align their children but need margins for spacing.
+
+```html
+<div class="hstack gap-2">
+  <button class="btn btn-primary" type="button">Save</button>
+  <div class="vr" aria-hidden="true"></div>
+  <button class="btn btn-light" type="button">Cancel</button>
+</div>
+```
+
+| Purpose | Classes |
+| --- | --- |
+| Spacing | `gap-{bp}-2`, `row-gap-{bp}-2`, `column-gap-{bp}-2`, `g-{bp}-2`, `gx-{bp}-2`, `gy-{bp}-2`. Each accepts 0 through 5. |
+| Layout | `d-{bp}-grid`, `d-{bp}-inline-grid`, `row-cols-{bp}-auto`, `justify-content-{bp}-evenly`, `hstack`, `vstack`, `vr` |
+| Logical sides | `ms-{bp}-2`, `me-{bp}-auto`, `ps-{bp}-2`, `pe-{bp}-2`, `text-{bp}-start`, `text-{bp}-end`, `border-start`, `border-end`, `border-start-0`, `border-end-0` |
+| Position | Pair `position-absolute` or `position-fixed` with `top-{bp}-0`, `bottom-{bp}-0`, `start-{bp}-0`, `end-{bp}-0`, `left-{bp}-0` or `right-{bp}-0`. Each accepts 0, 50 or 100. |
+| Alignment and layers | `translate-middle`, `translate-middle-x`, `translate-middle-y`, `sticky-{bp}-top`, `sticky-{bp}-bottom`, `z-n1`, `z-0` through `z-3` |
+| Overflow | `overflow-visible`, `overflow-scroll`, `overflow-x-{bp}-auto`, `overflow-y-{bp}-hidden`. Both axes accept auto, hidden, scroll and visible. |
+| Media | `object-fit-{bp}-cover` also accepts contain, fill, scale and none. `object-position-{bp}-center` also accepts top, bottom, left and right. |
+| Interaction | `pe-none`, `pe-auto`, `cursor-pointer`, `cursor-grab`, `cursor-grabbing`, `cursor-move`, `cursor-wait`, `cursor-help`, `cursor-text`, `cursor-not-allowed`, `cursor-default`, `cursor-auto` |
+| Typography | `fw-{bp}-medium` also accepts lighter, light, normal, semibold, bold and bolder. Use `fst-italic`, `fst-normal`, `font-monospace`, `lh-1`, `lh-sm`, `lh-base` and `lh-lg`. |
+| Text | `text-decoration-underline`, `text-decoration-line-through`, `text-clamp-2` through `text-clamp-4`, `white-space-pre-wrap`, `word-break-all`, `word-break-keep-all`, `overflow-wrap-anywhere` |
+| Opacity | `opacity-0`, `opacity-25`, `opacity-50`, `opacity-75`, `opacity-100`. Pair a Bootstrap text color such as `text-primary` with `text-opacity-25` through `text-opacity-100` for text alone. |
+| Shadows | `shadow-xs`, `shadow-md`, `shadow-xl`, `shadow-xxl`, `shadow-inner`, `shadow-hover` |
+
+Logical sides follow the element's writing direction. The original Bootstrap 4 left and right classes keep their physical meaning. Use native `disabled` on disabled buttons. Pointer events alone do not block keyboard activation.
+
+### Media ratios
+
+The immediate child fills the wrapper. Choose `1x1`, `4x3`, `16x9`, `21x9`, `3x2`, `2x3`, `3x4` or `9x16`. Set `--bs-aspect-ratio` to a percentage for a custom height relative to the width.
+
+```html
+<div class="ratio ratio-16x9">
+  <img class="object-fit-cover" src="coast.jpg" alt="Rocky coastline">
+</div>
+```
+
+## Components
+
+### Dialogs and floating labels
+
+Add `modal-fullscreen` to `modal-dialog` for all widths. The responsive variant `modal-fullscreen-{bp}-down` applies **below** the named breakpoint. A dialog with `modal-lg modal-fullscreen-md-down` returns to its usual size at 768px. Bootstrap 4 still handles opening, Escape and dismissal.
+
+Place the input before its associated label and supply a placeholder, even if it contains only a space. A `textarea.form-control` works the same way. A `select.custom-select` keeps its label raised.
+
+```html
+<div class="form-floating">
+  <input id="contact" class="form-control" type="email" placeholder=" " aria-describedby="contact-hint">
+  <label for="contact">Email address</label>
+</div>
+<small id="contact-hint">Use your work address.</small>
+```
+
+### Accordion and notifications
+
+Use a button with `accordion-button` inside an `accordion-header` heading. Wrap each heading and its collapse panel in `accordion-item`. Put `accordion-body` inside the collapsing element. Add `accordion-flush` to the outer accordion to remove its outside borders.
+
+Follow the [working example](../examples/overlay.html) for matching IDs, `aria-expanded`, `aria-controls`, `data-toggle="collapse"`, `data-target` and `data-parent`. Use Bootstrap 4's Collapse plugin. An existing card accordion keeps its appearance.
+
+Use `toast-container` inside a positioned parent to group Bootstrap 4 toasts. Position it with utilities such as `top-0 end-0`. Put the live region in the page before showing a notification. Bootstrap 4's Toast plugin still controls visibility.
+
+### Tables, lists and buttons
+
+Use a scrollable wrapper with a bounded height. Put sticky classes on the table. Use a single header row and a single footer row so their cells share an offset.
+
+```html
+<div class="table-responsive" style="max-height: 20rem" tabindex="0" role="region" aria-label="Inventory">
+  <table class="table table-striped table-sticky-header table-sticky-first-column">
+    <thead><tr><th scope="col">Item</th><th scope="col">Quantity</th></tr></thead>
+    <tbody><tr><th scope="row">Desk</th><td>12</td></tr></tbody>
+  </table>
+</div>
+```
+
+- Use `table-sticky-footer` and `table-sticky-last-column` for totals and actions. Sticky positioning follows the nearest scrolling ancestor.
+- Choose `table-xs` or `table-lg` for spacing. Use `table-fixed`, `table-nowrap`, `table-striped-columns`, `table-bordered-horizontal` and `table-bordered-vertical` on the table. Add `table-group-divider` to a row group or `caption-top` to the table or caption.
+- In browsers supporting `:has()`, `table-hover-column` highlights the focused or hovered column for the first 12 cell positions. Use a regular grid without spanning cells.
+- Use `list-group list-group-numbered` on an ordered list with `list-group-item` children.
+- Apply `btn-xs` or `btn-xl` alongside `btn`. Use `btn-group-xs` or `btn-group-xl` with `btn-group` to size a group.
+
+### Loading and keyboard focus
+
+```html
+<div role="status">
+  <span class="visually-hidden">Loading results</span>
+  <div class="placeholder-glow" aria-hidden="true">
+    <span class="skeleton skeleton-text"></span>
+    <span class="placeholder col-6"></span>
+  </div>
+</div>
+```
+
+Use `placeholder-xs`, `placeholder-sm` or `placeholder-lg` with `placeholder`. Pair `skeleton` with `skeleton-circle`, `skeleton-image`, `skeleton-card`, `skeleton-button` or `skeleton-text`. The optional `placeholder-glow` and `placeholder-wave` effects respect reduced motion preferences.
+
+Use `focus-ring` on a focusable element and `visually-hidden-focusable` on a skip link. Keep meaningful text accessible and hide decorative placeholders with `aria-hidden="true"`.
+
+## Sass utilities
+
+Pass a map to the utilities module to add, replace or disable a family. Use a unique class prefix to avoid overriding styles in your application. The module accepts a CSS property or list of properties, an optional class prefix, a list or map of values and an optional responsive flag.
+
+```scss
+@use "scss/bootstrap-custom-utilities" with (
+  $enable-custom-gutters: false,
+  $custom-utilities: (
+    "cursor": false,
+    "measure": (
+      property: max-width,
+      class: measure,
+      responsive: true,
+      values: (narrow: 40ch, wide: 70ch)
+    )
+  )
+);
+```
+
+This produces `measure-narrow` and variants such as `measure-md-wide`. If you change `$custom-grid-breakpoints`, pass the same map to the overlay, utilities and components. Only the overlay and legacy breakpoint module need the matching container widths.
