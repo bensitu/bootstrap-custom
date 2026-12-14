@@ -21,6 +21,8 @@ jobs:
             browsers: chromium
           - node: 24
             browsers: chromium firefox webkit
+          - node: 26
+            browsers: chromium firefox webkit
     defaults:
       run:
         working-directory: build/custom-breakpoints
@@ -48,7 +50,7 @@ jobs:
           PLAYWRIGHT_BROWSERS: ${{ matrix.browsers }}
         run: npm test
       - name: Verify the locked Bootstrap 4.6.x distributions
-        if: matrix.node == 24
+        if: matrix.node >= 24
         env:
           PLAYWRIGHT_BROWSERS: ${{ matrix.browsers }}
         run: npm run test:upstream
@@ -57,7 +59,7 @@ jobs:
       - name: Check local asset integrity and release metadata
         run: node ../generate-sri.js --check
       - name: Build and test the Pages demo under a project URL
-        if: matrix.node == 24
+        if: matrix.node >= 24
         working-directory: .
         env:
           PLAYWRIGHT_BROWSERS: ${{ matrix.browsers }}
