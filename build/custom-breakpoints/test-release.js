@@ -1,0 +1,181 @@
+'use strict'
+
+const assert = require('node:assert/strict')
+const { execFileSync } = require('node:child_process')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { test, after } = require('node:test')
+const draft = require('./draft-release')
+const { metadata, pack, releaseNotes, sha256, verifiedAssets } = require('./release-package')
+
+const { tag } = metadata()
+const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).trim()
+const context = { repo: { owner: 'example', repo: 'bootstrap-custom' }, ref: 'refs/heads/main', sha, serverUrl: 'https://github.com' }
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'bootstrap-custom-test-'))
+const directory = path.join(temp, 'release')
+after(() => fs.rmSync(temp, { recursive: true, force: true }))
+pack(directory, sha)
+const files = verifiedAssets(directory, tag)
+
+test('pack only distributable files from the exact commit', () => {
+  assert.throws(() => pack(directory, 'invalid'), /dispatched commit/)
+  const entries = name => {
+    const args = process.platform === 'win32' ? ['tar', '-tf'] : ['unzip', '-Z1']
+    return execFileSync(args[0], [args[1], path.join(directory, name)], { encoding: 'utf8' })
+      .trim().split(/\r?\n/).filter(entry => !entry.endsWith('/'))
+  }
+  const prefix = `bootstrap-custom-${tag}`
+  const overlay = entries(`${prefix}-overlay.zip`)
+  const overlayPrefix = `${prefix}-overlay/`
+  assert.equal(overlay.length, 18)
+  for (const entry of overlay) {
+    assert.ok(entry.startsWith(overlayPrefix))
+    assert.match(entry.slice(overlayPrefix.length), /^(LICENSE|examples\/overlay\.html|dist\/css\/bootstrap-custom-(overlay|styles|utilities|components)(\.min)?\.css(\.map)?)$/)
+  }
+  const full = entries(`${prefix}-dist.zip`)
+  for (const file of ['demo/index.html', 'docs/extensions.md', 'scss/bootstrap-custom-utilities.scss', 'dist/integrity.json']) {
+    assert.ok(full.includes(`${prefix}/${file}`))
+  }
+  assert.ok(full.every(file => file.startsWith(`${prefix}/`) && !/docs\/audits|\.cache|node_modules/.test(file)))
+  const copy = path.join(temp, 'tampered')
+  fs.cpSync(directory, copy, { recursive: true })
+  fs.appendFileSync(path.join(copy, files[0].name), 'bad')
+  assert.throws(() => verifiedAssets(copy, tag), /checksum mismatch/)
+})
+
+test('take only the latest matching stable changelog section', () => {
+  const notes = '## [1.3.0] - 2026-12-13\r\n\r\n### Added\r\n\r\n- Example\r\n'
+  assert.equal(releaseNotes('1.3.0', '## [Unreleased]\n' + notes + '## [1.2.0]\n- Previous'), '### Added\n\n- Example')
+  assert.throws(() => releaseNotes('1.2.0', notes + '## [1.2.0]\n- Old'), /Latest changelog/)
+  assert.throws(() => releaseNotes('1.3.0', notes + notes), /one changelog/)
+  assert.throws(() => releaseNotes('1.3.0', '## [1.3.0]\n### Added'), /Expected changelog/)
+  assert.throws(() => releaseNotes('01.3.0', notes), /stable extension version/)
+})
+
+// Simulate the GitHub REST endpoints. No token or network is used.
+function repository() {
+  const state = { main: sha, assets: [], writes: 0 }
+  let next = 0
+  const repos = {
+    listReleases: () => state.release ? [state.release] : [],
+    listReleaseAssets: () => state.assets,
+    getRelease: () => ({ data: state.release }),
+    createRelease: params => {
+      assert.equal(params.draft, true)
+      state.writes++
+      state.release = { id: 1, ...params }
+      return { data: state.release }
+    },
+    updateRelease: params => {
+      assert.equal(params.draft, undefined)
+      state.writes++
+      Object.assign(state.release, params)
+    },
+    uploadReleaseAsset: ({ name, data }) => {
+      assert.ok(!state.assets.some(asset => asset.name === name))
+      if (state.failUpload === name) {
+        throw new Error('Upload interrupted')
+      }
+      state.writes++
+      const asset = { id: ++next, name, state: 'uploaded', digest: `sha256:${sha256(data)}` }
+      state.assets.push(asset)
+      state.afterUpload?.(asset)
+      return { data: asset }
+    },
+    deleteReleaseAsset: params => {
+      state.writes++
+      state.assets = state.assets.filter(asset => asset.id !== params.asset_id)
+    },
+    updateReleaseAsset: params => {
+      state.writes++
+      state.assets.find(asset => asset.id === params.asset_id).name = params.name
+    }
+  }
+  const git = {
+    getRef: ({ ref }) => {
+      const object = ref === 'heads/main' ? { sha: state.main } : state.tag
+      if (!object) {
+        throw Object.assign(new Error('Tag unavailable'), { status: state.status || 404 })
+      }
+      return { data: { object } }
+    },
+    getTag: () => ({ data: { object: { type: 'commit', sha } } })
+  }
+  state.run = () => draft({ rest: { git, repos }, paginate: fn => structuredClone(fn()) }, context, directory)
+  return state
+}
+
+test('create a pinned draft, accept matching annotated tags and avoid duplicate writes', async () => {
+  const mock = repository()
+  mock.tag = { type: 'tag', sha: 'annotated' }
+  const release = await mock.run()
+  assert.equal(release.name, tag)
+  assert.equal(release.target_commitish, sha)
+  assert.ok(release.draft)
+  assert.deepEqual(mock.assets.map(asset => asset.name), files.map(file => file.name))
+  const { writes } = mock
+  release.body = release.body.replaceAll('\n', '\r\n')
+  await mock.run()
+  assert.equal(mock.writes, writes)
+  mock.assets.push({ name: 'manual.txt' })
+  await assert.rejects(mock.run(), /additional attachments/)
+  assert.equal(mock.writes, writes)
+})
+
+test('reject the wrong branch, stale run, tag conflicts, API failures and human edits', async () => {
+  await assert.rejects(draft(null, { ...context, ref: 'refs/heads/topic' }, directory), /main/)
+  const mock = repository()
+  mock.main = 'newer'
+  await assert.rejects(mock.run(), /main has moved/)
+  mock.main = sha
+  mock.tag = { type: 'commit', sha: 'other' }
+  await assert.rejects(mock.run(), /different commit/)
+  mock.tag = null
+  mock.status = 403
+  await assert.rejects(mock.run(), /Tag unavailable/)
+  mock.status = 404
+  mock.release = { tag_name: tag, draft: false }
+  await assert.rejects(mock.run(), /published/)
+  mock.release = { tag_name: tag, draft: true, name: tag, body: 'Manual notes' }
+  await assert.rejects(mock.run(), /manual or edited/)
+  assert.equal(mock.writes, 0)
+})
+
+test('preserve prior files on upload failure and resume the same draft', async () => {
+  const mock = repository()
+  await mock.run()
+  mock.release.target_commitish = 'older'
+  mock.assets.forEach(asset => { asset.digest = 'sha256:older' })
+  const original = structuredClone(mock.assets)
+  mock.failUpload = files[1].name + '.pending'
+  await assert.rejects(mock.run(), /interrupted/)
+  assert.deepEqual(mock.assets.slice(0, 3), original)
+  assert.ok(mock.release.draft)
+  mock.failUpload = null
+  await mock.run()
+  assert.equal(mock.release.target_commitish, sha)
+  assert.equal(mock.release.name, tag)
+  assert.equal(mock.assets.length, 3)
+  assert.ok(mock.assets.every(asset => !asset.name.endsWith('.pending')))
+  mock.release.body += '\nEdited after generation'
+  await assert.rejects(mock.run(), /manual or edited/)
+})
+
+test('stop before replacing attachments if main moves or an upload has the wrong digest', async () => {
+  const mock = repository()
+  await mock.run()
+  mock.assets[0].digest = 'sha256:older'
+  const original = structuredClone(mock.assets)
+  mock.afterUpload = asset => { asset.digest = 'sha256:corrupt' }
+  await assert.rejects(mock.run(), /integrity check/)
+  assert.deepEqual(mock.assets.slice(0, files.length), original)
+  mock.afterUpload = () => { mock.main = 'newer' }
+  await assert.rejects(mock.run(), /main has moved/)
+  assert.deepEqual(mock.assets.slice(0, files.length), original)
+  mock.main = sha
+  await mock.run()
+  assert.equal(mock.release.name, tag)
+  assert.equal(mock.assets.length, files.length)
+  assert.ok(mock.release.draft)
+})

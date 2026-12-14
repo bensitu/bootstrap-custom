@@ -4,6 +4,7 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -38,6 +39,8 @@ jobs:
         run: npm ci
       - name: Lint extension source and build scripts
         run: npm run lint
+      - name: Test packaging and draft release safeguards
+        run: node --test test-release.js
       - name: Install test browsers
         run: npx playwright install --with-deps ${{ matrix.browsers }}
       - name: Build and run breakpoint regression tests

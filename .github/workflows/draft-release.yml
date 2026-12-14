@@ -1,0 +1,116 @@
+name: Draft GitHub release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draft-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Check main and release metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the main branch
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Run this workflow from main."
+            exit 1
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare original framework files with the v1.2.0 baseline
+        run: |
+          git diff --exit-code 4825e933263649148a3a4a34241e4165cf72943a "$GITHUB_SHA" -- \
+            dist/css dist/js js/src js/dist js/index.js scss \
+            ':(exclude)dist/css/bootstrap-custom-*' ':(exclude)scss/bootstrap-custom-*' ':(exclude)scss/custom'
+      - name: Check extension version and changelog
+        run: node -e "require('./build/custom-breakpoints/release-package').metadata()"
+
+  ci:
+    name: Run compatibility checks
+    needs: validate
+    uses: ./.github/workflows/custom-breakpoints.yml
+
+  package:
+    name: Build and verify release assets
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            build/custom-breakpoints/package-lock.json
+      - name: Install locked build and verification tools
+        run: |
+          npm ci
+          npm ci --engine-strict --prefix build/custom-breakpoints
+      - name: Rebuild the extension and verify the distribution
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
+        run: |
+          npm run dist
+          npm test
+          npm run verify:release
+          git diff --exit-code HEAD -- dist scss js/src js/dist js/index.js
+      - name: Package the verified commit and check both ZIPs
+        run: |
+          node build/custom-breakpoints/release-package.js "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          for file in *.zip; do unzip -tq "$file"; done
+          sha256sum --check SHA256SUMS.txt
+      - name: Transfer verified assets to the draft job
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  draft:
+    name: Prepare draft for manual publication
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          path: ${{ runner.temp }}/release
+          merge-multiple: true
+      - name: Create or refresh the unpublished release
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const draft = require('./build/custom-breakpoints/draft-release')
+            const release = await draft(github, context, process.env.RUNNER_TEMP + '/release')
+            await core.summary
+              .addLink('Review the draft and publish manually', release.html_url)
+              .addRaw(' · ' + release.tag_name + ' · ' + context.sha)
+              .write()
