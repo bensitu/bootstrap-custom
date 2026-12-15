@@ -5,6 +5,13 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      upload-release-assets:
+        type: boolean
+        default: false
+    outputs:
+      artifact-id:
+        value: ${{ jobs.package.outputs.artifact-id }}
 
 permissions:
   contents: read
@@ -64,3 +71,52 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS: ${{ matrix.browsers }}
         run: npm run test:pages
+
+  package:
+    name: Build and verify release assets
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            build/custom-breakpoints/package-lock.json
+      - name: Install locked build and verification tools
+        run: |
+          npm ci
+          ./node_modules/.bin/hugo version
+          npm ci --engine-strict --prefix build/custom-breakpoints
+      - name: Rebuild the extension and verify the distribution
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
+        run: |
+          npm run dist
+          npm test
+          npm run verify:release
+          git diff --exit-code HEAD -- dist scss js/src js/dist js/index.js
+      - name: Package the verified commit and check both ZIPs
+        run: |
+          node build/custom-breakpoints/release-package.js "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          for file in *.zip; do unzip -tq "$file"; done
+          sha256sum --check SHA256SUMS.txt
+      - name: Transfer verified assets to the draft job
+        if: inputs.upload-release-assets
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

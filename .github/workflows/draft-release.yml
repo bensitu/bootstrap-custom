@@ -36,60 +36,15 @@ jobs:
         run: node -e "require('./build/custom-breakpoints/release-package').metadata()"
 
   ci:
-    name: Run compatibility checks
+    name: Test and package the release
     needs: validate
     uses: ./.github/workflows/custom-breakpoints.yml
-
-  package:
-    name: Build and verify release assets
-    needs: ci
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            build/custom-breakpoints/package-lock.json
-      - name: Install locked build and verification tools
-        run: |
-          npm ci
-          npm ci --engine-strict --prefix build/custom-breakpoints
-      - name: Rebuild the extension and verify the distribution
-        env:
-          PLAYWRIGHT_CHANNEL: chrome
-        run: |
-          npm run dist
-          npm test
-          npm run verify:release
-          git diff --exit-code HEAD -- dist scss js/src js/dist js/index.js
-      - name: Package the verified commit and check both ZIPs
-        run: |
-          node build/custom-breakpoints/release-package.js "$RUNNER_TEMP/release"
-          cd "$RUNNER_TEMP/release"
-          for file in *.zip; do unzip -tq "$file"; done
-          sha256sum --check SHA256SUMS.txt
-      - name: Transfer verified assets to the draft job
-        id: upload
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/release/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 7
+    with:
+      upload-release-assets: true
 
   draft:
     name: Prepare draft for manual publication
-    needs: package
+    needs: ci
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -101,7 +56,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          artifact-ids: ${{ needs.ci.outputs.artifact-id }}
           path: ${{ runner.temp }}/release
           merge-multiple: true
       - name: Create or refresh the unpublished release
