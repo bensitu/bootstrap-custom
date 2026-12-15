@@ -29,8 +29,9 @@ function managedBody(notes) {
   return `${notes}\n\n<!-- bootstrap-custom:${sha256(notes)} -->`
 }
 
-function checkDraft(release, tag) {
-  assert.ok(release.draft && release.tag_name === tag, `Refusing to modify a published or renamed release for ${tag}`)
+function checkDraft(release, tag, expectedTag = tag) {
+  assert.ok(release.draft && release.tag_name === expectedTag &&
+    (expectedTag === tag || /^untagged-[0-9a-f]+$/.test(expectedTag)), `Refusing to modify a published or renamed release for ${tag}`)
   const body = (release.body || '').replaceAll('\r\n', '\n')
   const notes = body.split('\n\n<!-- bootstrap-custom:')[0]
   assert.ok([tag, `${tag} (preparing assets)`].includes(release.name) &&
@@ -49,7 +50,9 @@ async function draft(github, context, directory) {
   const { git, repos } = github.rest
   await checkRefs(git, repo, tag, sha)
   const releases = await github.paginate(repos.listReleases, { ...repo, per_page: 100 })
-  const candidates = releases.filter(r => r.tag_name === tag)
+  const preparing = `${tag} (preparing assets)`
+  // GitHub can assign a placeholder to a draft updated without tag_name.
+  const candidates = releases.filter(r => r.tag_name === tag || (r.draft && [tag, preparing].includes(r.name)))
   assert.ok(candidates.length <= 1, `Multiple releases found for ${tag}`)
   let [release] = candidates
 
@@ -57,36 +60,38 @@ async function draft(github, context, directory) {
   const body = managedBody(notes
     .replaceAll('](demo/index.html)', `](https://${repo.owner}.github.io/${repo.repo}/)`)
     .replace(/\]\((?![a-z]+:|#|\/)/gi, `](${source}`))
-  const preparing = `${tag} (preparing assets)`
   if (release) {
-    checkDraft(release, tag)
+    checkDraft(release, tag, release.tag_name)
   } else {
     const created = await repos.createRelease({
       ...repo, tag_name: tag, target_commitish: sha, name: preparing, body, draft: true
     })
     release = created.data
+    checkDraft(release, tag)
   }
 
   const id = { ...repo, release_id: release.id }
   const list = () => github.paginate(repos.listReleaseAssets, { ...id, per_page: 100 })
-  const current = async () => {
+  const current = async (expectedTag = tag) => {
     const { data } = await repos.getRelease(id)
-    checkDraft(data, tag)
+    checkDraft(data, tag, expectedTag)
     return data
   }
   const assets = await list()
   const find = name => assets.find(asset => asset.name === name)
   const allowed = files.flatMap(file => [file.name, `${file.name}.pending`])
   assert.ok(assets.every(asset => allowed.includes(asset.name)), 'Draft contains additional attachments. Review them manually.')
-  if (release.name === tag && release.target_commitish === sha && release.body.replaceAll('\r\n', '\n') === body &&
+  if (release.tag_name === tag && release.name === tag && release.target_commitish === sha && release.body.replaceAll('\r\n', '\n') === body &&
       assets.length === files.length && files.every(file => matches(find(file.name), file))) {
     return current()
   }
 
   // Keep the previous files intact until every replacement has been uploaded and verified.
-  if (release.name !== preparing) {
+  const update = fields => repos.updateRelease({ ...id, ...fields, tag_name: tag, draft: true })
+  if (release.name !== preparing || release.tag_name !== tag) {
+    await current(release.tag_name)
+    await update({ name: preparing, target_commitish: release.target_commitish || sha })
     await current()
-    await repos.updateRelease({ ...id, name: preparing })
   }
   const replacements = []
   for (const file of files) {
@@ -128,7 +133,7 @@ async function draft(github, context, directory) {
     'Incomplete draft attachments. Rerun the workflow before publishing.')
   await checkRefs(git, repo, tag, sha)
   await current()
-  await repos.updateRelease({ ...id, name: tag, target_commitish: sha, body })
+  await update({ name: tag, target_commitish: sha, body })
   const result = await current()
   assert.equal(result.name, tag)
   assert.equal(result.target_commitish, sha)

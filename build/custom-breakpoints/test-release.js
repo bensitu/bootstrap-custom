@@ -62,13 +62,16 @@ function repository() {
     listReleaseAssets: () => state.assets,
     getRelease: () => ({ data: state.release }),
     createRelease: params => {
+      assert.ok(!state.release, 'Do not duplicate an existing draft')
       assert.equal(params.draft, true)
       state.writes++
       state.release = { id: 1, ...params }
       return { data: state.release }
     },
     updateRelease: params => {
-      assert.equal(params.draft, undefined)
+      assert.equal(params.tag_name, tag)
+      assert.equal(params.draft, true)
+      assert.equal(params.release_id, state.release.id)
       state.writes++
       Object.assign(state.release, params)
     },
@@ -120,6 +123,27 @@ test('create a pinned draft, accept matching annotated tags and avoid duplicate 
   assert.equal(mock.writes, writes)
   mock.assets.push({ name: 'manual.txt' })
   await assert.rejects(mock.run(), /additional attachments/)
+  assert.equal(mock.writes, writes)
+})
+
+test('restore a generated placeholder tag in place without rewriting matching attachments', async () => {
+  const mock = repository()
+  await mock.run()
+  const original = structuredClone(mock.assets)
+  mock.release.tag_name = 'untagged-abc123'
+  const id = mock.release.id
+  const result = await mock.run()
+  assert.equal(result.id, id)
+  assert.equal(result.tag_name, tag)
+  assert.equal(result.target_commitish, sha)
+  assert.ok(result.draft)
+  assert.deepEqual(mock.assets, original)
+  mock.release.tag_name = 'custom-maintainer-tag'
+  await assert.rejects(mock.run(), /renamed/)
+  mock.release.tag_name = 'untagged-def456'
+  mock.release.body = 'Edited by hand'
+  const { writes } = mock
+  await assert.rejects(mock.run(), /manual or edited/)
   assert.equal(mock.writes, writes)
 })
 
