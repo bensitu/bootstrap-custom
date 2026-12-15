@@ -187,7 +187,9 @@
       "flat-cache": "4.0.1"
     },
     "hugo-bin@0.126.0": {
-      "file-type": "21.3.4"
+      "file-type": "21.3.4",
+      "@xhmikosr/archive-type": "8.1.0",
+      "@xhmikosr/decompress-targz": "9.0.1"
     },
     "nodemon@3.1.14": {
       "minimatch": "11.0.12"
