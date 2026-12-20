@@ -7,7 +7,7 @@ const path = require('node:path')
 const forEachBrowser = require('./browsers')
 const upstream = require('./upstream')
 
-const root = path.resolve(__dirname, '../..')
+const root = process.argv.includes('--pages') ? require('./pages').output : path.resolve(__dirname, '../..')
 const origin = 'https://overlay.test'
 const example = '/examples/overlay.html'
 const html = fs.readFileSync(path.join(root, example), 'utf8')

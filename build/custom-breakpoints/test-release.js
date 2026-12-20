@@ -33,11 +33,19 @@ test('pack only distributable files from the exact commit', () => {
     ['css', 'min.css', 'css.map', 'min.css.map'].map(suffix => `dist/css/bootstrap-custom-${name}.${suffix}`))]
   assert.deepEqual(overlay.sort(), expected.map(name => overlayPrefix + name).sort())
   const full = entries(`${prefix}-dist.zip`)
-  for (const file of [...expected, 'demo/index.html', 'docs/extensions.md', 'dist/integrity.json',
-    ...modules.map(name => `scss/bootstrap-custom-${name}.scss`)]) {
-    assert.ok(full.includes(`${prefix}/${file}`))
+  const root = path.resolve(__dirname, '../..')
+  const sass = execFileSync('git', ['ls-tree', '-r', '--name-only', sha, '--', 'scss'], { cwd: root, encoding: 'utf8' })
+    .trim().split(/\r?\n/).filter(file => file.endsWith('.scss'))
+  const { files: manifest } = require('../../dist/integrity.json')
+  const distribution = Object.keys(manifest).flatMap(file => [`dist/${file}`, `dist/${file}.map`])
+  const expectedFull = [
+    'LICENSE', 'README.md', 'CHANGELOG.md', 'docs/extensions.md', 'examples/overlay.html',
+    'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'dist/integrity.json', ...distribution, ...sass
+  ]
+  assert.deepEqual(full.sort(), expectedFull.map(file => `${prefix}/${file}`).sort())
+  for (const name of modules) {
+    assert.ok(sass.includes(`scss/bootstrap-custom-${name}.scss`))
   }
-  assert.ok(full.every(file => file.startsWith(`${prefix}/`) && !/docs\/audits|\.cache|node_modules/.test(file)))
   const copy = path.join(temp, 'tampered')
   fs.cpSync(directory, copy, { recursive: true })
   fs.appendFileSync(path.join(copy, files[0].name), 'bad')

@@ -59,8 +59,9 @@
     "lockfile-lint": "lockfile-lint --allowed-hosts npm --allowed-schemes https: --empty-hostname false --type npm --path package-lock.json",
     "release-sri": "node build/generate-sri.js",
     "dist": "npm-run-all css-custom release-sri",
+    "dist:release": "npm run dist",
     "dist:framework": "npm-run-all --aggregate-output --parallel css js",
-    "verify:release": "node build/generate-sri.js --check && npm run build:pages && node build/custom-breakpoints/verify-release.js && npm run bundlewatch -- --no-compare",
+    "verify:release": "node build/generate-sri.js --check && npm run build:pages && node build/custom-breakpoints/verify-release.js && node build/custom-breakpoints/test-cdn.js --pages && npm run bundlewatch -- --no-compare",
     "test": "npm-run-all lint js-compile-plugins-coverage js-test build:pages html-lint",
     "watch": "nodemon --watch scss/custom/ --watch \"scss/bootstrap-custom-*.scss\" --ext scss --exec \"npm run dist\"",
     "html-lint": "node build/vnu-jar.js"

@@ -15,6 +15,15 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 - Added CSS custom properties for sticky cells, accordion controls, floating labels and focus rings. Use `.bc-preserve-buttons` to keep button sizes supplied by a host theme.
 - Added interactive order cards and filters to the [comparison demo](https://bensitu.github.io/bootstrap-custom/#cards).
 
+### Changed
+
+- Updated the project description and reporting policies to direct extension issues to Bootstrap Custom.
+- Added integrity checks to the deployed demo and example. Release checks now validate the distributed files and the Pages site directly.
+
+### Removed
+
+- Removed the inherited Bootstrap documentation site, its advertising and analytics integrations, and obsolete packaging scripts. Both distribution ZIPs remain available.
+
 ### Fixed
 
 - Paired foreground and background colors on sticky cells and accordion controls to keep text readable with dark themes.
