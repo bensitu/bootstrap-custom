@@ -124,11 +124,19 @@ async function testAddons(browser, framework, directory, suffix, tiers, equal) {
     equal(await page.locator('#grid').evaluate(el => getComputedStyle(el).columnGap), 'normal', 'Print ignores gaps')
     await page.emulateMedia({ media: 'screen' })
     await utilities.evaluate(el => el.remove())
-    await load(addons[1])
+    const components = await load(addons[1])
     await testComponents(page, tiers, equal)
     await page.emulateMedia({ media: 'print' })
     equal(await page.locator('.skeleton-circle').evaluate(el => getComputedStyle(el).display), 'inline', 'Print ignores skeletons')
     await page.emulateMedia({ media: 'screen' })
+    await components.evaluate(el => el.remove())
+    await page.locator('body').evaluate((body, fixture) => {
+      body.innerHTML = fixture
+    }, componentFixture)
+    for (const part of ['dialogs', 'forms', 'accordion', 'buttons', 'helpers', 'tables', 'loading']) {
+      await load('bootstrap-custom-' + part)
+    }
+    await testComponents(page, tiers, equal)
     await load(addons[2])
     await testContainers(page, equal)
   } finally {

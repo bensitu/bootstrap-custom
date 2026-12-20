@@ -433,6 +433,7 @@
   .table-sticky-footer,
   .table-sticky-first-column,
   .table-sticky-last-column {
+    --bc-row-bg: initial;
     --bc-cell-color: #212529;
     --bc-cell-bg: #fff;
     --bc-stripe-bg: rgb(95%, 95%, 95%);

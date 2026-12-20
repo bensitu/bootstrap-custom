@@ -16,6 +16,9 @@ const componentFixture = `
     <div class="form-floating"><input id="name" class="form-control" placeholder=" "><label for="name">Name</label></div>
     <div class="form-floating"><select id="plan" class="custom-select"><option>A</option></select><label for="plan">Plan</label></div>
     <button class="btn btn-xs" type="button">Small</button>
+    <div class="accordion-item" style="--bc-accordion-bg:#123;--bc-accordion-active-bg:#345">
+      <button class="accordion-button" aria-expanded="false">Details</button>
+    </div>
     <div class="btn-group btn-group-xl"><button class="btn" type="button">Large</button></div>
     <div class="placeholder-glow"><span class="placeholder col-6"></span></div>
     <div class="placeholder-wave"><span class="skeleton skeleton-circle"></span></div>
@@ -70,8 +73,21 @@ async function checkControls(page, equal) {
   await page.locator('#name').blur()
   equal(await style(label, 'fontSize'), '13px', 'Populated floating input')
   equal(await style('label[for="plan"]', 'fontSize'), '13px', 'Select label stays raised')
+  await page.locator('.form-floating').first().evaluate(node => node.style.setProperty('--bc-floating-color', '#123'))
+  equal(await style(label, 'color'), 'rgb(17, 34, 51)', 'Local floating label color')
+  equal(await style('.accordion-button', 'backgroundColor'), 'rgb(17, 34, 51)', 'Collapsed panel surface')
+  await page.locator('.accordion-button').evaluate(node => node.setAttribute('aria-expanded', 'true'))
+  equal(await style('.accordion-button', 'backgroundColor'), 'rgb(51, 68, 85)', 'Expanded panel surface')
   equal(await style('.btn-xs', 'fontSize'), '12px', 'Small button')
   equal(await style('.btn-group-xl .btn', 'fontSize'), '24px', 'Large button group')
+  const small = page.locator('.btn-xs')
+  const group = page.locator('.btn-group-xl')
+  await small.evaluate(node => node.classList.add('bc-preserve-buttons'))
+  await group.evaluate(node => node.classList.add('bc-preserve-buttons'))
+  equal(await style('.btn-xs', 'fontSize'), '16px', 'Preserve an individual button')
+  equal(await style('.btn-group-xl .btn', 'fontSize'), '16px', 'Preserve a button group')
+  await small.evaluate(node => node.classList.remove('bc-preserve-buttons'))
+  await group.evaluate(node => node.classList.remove('bc-preserve-buttons'))
   equal(await style('.toast-container', 'pointerEvents'), 'none', 'Toast container does not block its surroundings')
   equal(await style('.toast', 'display'), 'none', 'Bootstrap still hides dismissed toasts')
   equal(await style('.visually-hidden', 'width'), '1px', 'Hidden description')
@@ -111,6 +127,12 @@ async function checkStickyTable(page, equal) {
     ]
   })
   equal(result, [true, true, true, true, '3', true, 'nowrap', '6px', 'top'], 'Scrolled dark striped table')
+  const nested = await page.locator('#table > tbody > tr:first-child > td:first-of-type').evaluate(cell => {
+    cell.innerHTML = '<table class="table table-sticky-header"><thead><tr><th>Details</th></tr></thead></table>'
+    const style = getComputedStyle(cell.querySelector('th'))
+    return [style.position, style.color, style.backgroundColor]
+  })
+  equal(nested, ['sticky', 'rgb(33, 37, 41)', 'rgb(255, 255, 255)'], 'Nested sticky header ignores the outer stripe')
 }
 
 async function testComponents(page, tiers, equal) {

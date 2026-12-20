@@ -13,6 +13,8 @@
   .table-sticky-footer,
   .table-sticky-first-column,
   .table-sticky-last-column {
+    // A nested table starts outside its parent's stripe and hover states.
+    --bc-row-bg: initial;
     --bc-cell-color: #{$body-color};
     --bc-cell-bg: #{$body-bg};
     --bc-stripe-bg: #{color.mix($black, $body-bg, 5%)};
