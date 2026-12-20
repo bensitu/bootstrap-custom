@@ -3,13 +3,10 @@
 'use strict'
 
 const path = require('path')
-const { networkInterfaces } = require('os')
-const { browsers, browsersKeys } = require('./browsers')
 
 const enabled = value => value === 'true' || value === '1'
 const USE_OLD_JQUERY = enabled(process.env.USE_OLD_JQUERY)
 const BUNDLE = enabled(process.env.BUNDLE)
-const BROWSERSTACK = enabled(process.env.BROWSERSTACK)
 const MINIFIED = enabled(process.env.MINIFIED)
 const WITH_POPPER = BUNDLE && enabled(process.env.WITH_POPPER)
 const JQUERY_FILE = USE_OLD_JQUERY ?
@@ -18,12 +15,16 @@ const JQUERY_FILE = USE_OLD_JQUERY ?
 
 const frameworks = [
   'qunit',
-  'sinon'
+  'sinon',
+  'detectBrowsers'
 ]
 
 const plugins = [
   'karma-qunit',
-  'karma-sinon'
+  'karma-sinon',
+  'karma-chrome-launcher',
+  'karma-firefox-launcher',
+  'karma-detect-browsers'
 ]
 
 const reporters = ['dots']
@@ -63,6 +64,7 @@ const conf = {
   colors: true,
   autoWatch: false,
   singleRun: true,
+  detectBrowsers,
   concurrency: Infinity,
   client: {
     qunit: {
@@ -72,51 +74,16 @@ const conf = {
 }
 
 if (BUNDLE) {
-  frameworks.push('detectBrowsers')
-  plugins.push(
-    'karma-chrome-launcher',
-    'karma-firefox-launcher',
-    'karma-detect-browsers'
-  )
-  conf.detectBrowsers = detectBrowsers
   files = [...files,
     JQUERY_FILE,
     `dist/js/bootstrap${WITH_POPPER ? '.bundle' : ''}${MINIFIED ? '.min' : ''}.js`]
-} else if (BROWSERSTACK) {
-  const network = Object.values(networkInterfaces()).flat()
-    .find(address => !address.internal && address.family === 'IPv4')
-  conf.hostname = network ? network.address : '127.0.0.1'
-  conf.browserStack = {
-    username: process.env.BROWSER_STACK_USERNAME,
-    accessKey: process.env.BROWSER_STACK_ACCESS_KEY,
-    build: `bootstrap-v4-${new Date().toISOString()}`,
-    project: 'Bootstrap',
-    retryLimit: 2
-  }
-  plugins.push('karma-browserstack-launcher')
-  conf.customLaunchers = browsers
-  conf.browsers = browsersKeys
-  reporters.push('BrowserStack')
-  files = [...files,
-    'node_modules/jquery/dist/jquery.slim.min.js',
-    'js/dist/util.js',
-    'js/dist/tooltip.js',
-    // include all of our js/dist files except util.js, index.js and tooltip.js
-    'js/dist/!(util|index|tooltip).js']
 } else {
-  frameworks.push('detectBrowsers')
-  plugins.push(
-    'karma-chrome-launcher',
-    'karma-firefox-launcher',
-    'karma-detect-browsers'
-  )
   files = [...files,
     JQUERY_FILE,
     'js/coverage/dist/util.js',
     'js/coverage/dist/tooltip.js',
     // include all of our js/dist files except util.js, index.js and tooltip.js
     'js/coverage/dist/!(util|index|tooltip).js']
-  conf.detectBrowsers = detectBrowsers
   if (!USE_OLD_JQUERY) {
     plugins.push('karma-coverage-istanbul-reporter')
     reporters.push('coverage-istanbul')

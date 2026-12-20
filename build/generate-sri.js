@@ -6,7 +6,8 @@ const crypto = require('crypto')
 const fs = require('fs')
 const path = require('path')
 const { version } = require('./custom-breakpoints/package.json')
-const { version: bootstrap } = require('../package.json')
+// Extension-only CI jobs do not install the root development dependencies.
+const { bootstrap } = require('../package.json').devDependencies
 const stylesheets = require('./custom-breakpoints/stylesheets')
 
 const dist = path.resolve(__dirname, '../dist')

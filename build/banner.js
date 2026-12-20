@@ -1,6 +1,7 @@
 'use strict'
 
-const pkg = require('../package.json')
+// Preserve the framework's attribution independently of the private workspace.
+const pkg = require('bootstrap/package.json')
 
 function getBanner(pluginFilename) {
   return `/*!

@@ -1,12 +1,13 @@
-## How does Bootstrap's test suite work?
+# Bootstrap 4.6.2 plugin regression tests
+
+Bootstrap Custom uses the upstream plugin suite to check compatibility. Extension-specific browser tests live in [build/custom-breakpoints](../../build/custom-breakpoints).
 
 Bootstrap uses [QUnit](https://qunitjs.com/) and [Sinon](https://sinonjs.org/). Each plugin has a file dedicated to its tests in `unit/<plugin-name>.js`.
 
 * `unit/` contains the unit test files for each Bootstrap plugin.
-* `vendor/` contains third-party testing-related code (QUnit, jQuery and Sinon).
 * `visual/` contains "visual" tests which are run interactively in real browsers and require manual verification by humans.
 
-To run the unit test suite via [Karma](https://karma-runner.github.io/), run `npm run js-test`.
+To run the unit test suite via [Karma](https://karma-runner.github.io/), run `npm run js-compile-plugins-coverage` followed by `npm run js-test` from the repository root.
 
 To run the unit test suite via a real web browser, open `index.html` in the browser.
 
@@ -25,11 +26,10 @@ To run the unit test suite via a real web browser, open `index.html` in the brow
 * Each test should have a unique name clearly stating what unit is being tested.
 * Each test should test only one unit per test, although one test can include several assertions. Create multiple tests for multiple units of functionality.
 * Each test should begin with [`assert.expect`](https://api.qunitjs.com/assert/expect/) to ensure that the expected assertions are run.
-* Each test should follow the project's [JavaScript Code Guidelines](https://github.com/twbs/bootstrap/blob/v4-dev/.github/CONTRIBUTING.md#js)
 
 ## Code coverage
 
-Currently we're aiming for at least 80% test coverage for our code. To ensure your changes meet or exceed this limit, run `npm run js-compile && npm run js-test` and open the file in `js/coverage/lcov-report/index.html` to see the code coverage for each plugin. See more details when you select a plugin and ensure your change is fully covered by unit tests.
+The coverage run enforces 90% statements, 86% branches, 89% functions and 90% lines. Inspect `js/coverage/lcov-report/index.html` after the test run.
 
 ### Example tests
 
