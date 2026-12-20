@@ -34,7 +34,9 @@ This Code of Conduct applies both within project spaces and in public spaces whe
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by contacting the project team at mdo@getbootstrap.com. The project team will review and investigate all complaints, and will respond in a way that it deems appropriate to the circumstances. The project team is obligated to maintain confidentiality with regard to the reporter of an incident. Further details of specific enforcement policies may be posted separately.
+Use [GitHub's reporting tools](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam) to report abuse or harassment. If GitHub offers **Report to repository admins**, you can choose that option for review by the project maintainers. You can also report abuse directly to GitHub Support. Avoid posting personal information or sensitive incident details in public issues.
+
+Project maintainers will review reports they receive, protect the reporter's privacy and take appropriate action within the project.
 
 Project maintainers who do not follow or enforce the Code of Conduct in good faith may face temporary or permanent repercussions as determined by other members of the project's leadership.
 

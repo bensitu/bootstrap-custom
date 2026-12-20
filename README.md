@@ -1,13 +1,7 @@
-<p align="center">
-  <a href="https://getbootstrap.com/docs/4.6/">
-    <img src="https://getbootstrap.com/docs/4.6/assets/brand/bootstrap-solid.svg" alt="Bootstrap logo" width="72" height="72">
-  </a>
-</p>
-
-<h3 align="center">Bootstrap Custom</h3>
+<h1 align="center">Bootstrap Custom</h1>
 
 <p align="center">
-  Extra breakpoints, container queries, responsive utilities and optional components for Bootstrap 4.6.x.
+  Independent CSS extensions for Bootstrap 4.6.x, including extra breakpoints, container queries, responsive utilities and optional component styles.
   <br>
   <a href="https://bensitu.github.io/bootstrap-custom/"><strong>Compare layouts, utilities and components »</strong></a>
   <br>
@@ -167,8 +161,9 @@ When using jsDelivr, keep the original URLs and `integrity` attributes for your 
 Bootstrap Custom supports Bootstrap 4.6.0, 4.6.1 and 4.6.2. Bootstrap 4 has reached [end of life](https://getbootstrap.com/docs/4.6/end-of-life/). See the [Bootstrap 4.6 documentation](https://getbootstrap.com/docs/4.6/) for the original components and utilities.
 
 [Report an extension issue](https://github.com/bensitu/bootstrap-custom/issues) with the stylesheet order, browser, viewport width and a minimal example.
+For suspected vulnerabilities, follow the [security policy](https://github.com/bensitu/bootstrap-custom/security/policy).
 
 
 ## Copyright and license
 
-Copyright 2011–2022 Twitter, Inc. and the [Bootstrap Authors](https://github.com/twbs/bootstrap/graphs/contributors). Code is available under the [MIT License](LICENSE) and documentation under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Bootstrap Custom is an independent project. It includes Bootstrap 4.6.2, copyright 2011–2022 Twitter, Inc. and the [Bootstrap Authors](https://github.com/twbs/bootstrap/graphs/contributors). Code is available under the [MIT License](LICENSE) and documentation under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
