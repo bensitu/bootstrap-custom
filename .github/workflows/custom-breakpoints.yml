@@ -99,7 +99,6 @@ jobs:
       - name: Install locked build and verification tools
         run: |
           npm ci
-          ./node_modules/.bin/hugo version
           npm ci --engine-strict --prefix build/custom-breakpoints
       - name: Rebuild the extension and verify the distribution
         env:

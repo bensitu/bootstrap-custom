@@ -29,17 +29,14 @@
     "test-custom-cdn": "npm --prefix build/custom-breakpoints run test:cdn",
     "build:pages": "node build/custom-breakpoints/pages.js",
     "test:pages": "npm run build:pages && node build/custom-breakpoints/test-pages.js",
-    "start": "npm-run-all --parallel watch docs-serve",
     "bundlewatch": "bundlewatch --config .bundlewatch.config.json",
-    "css": "npm-run-all css-compile css-prefix-main css-minify",
+    "css": "npm-run-all css-compile css-prefix css-minify",
     "css-compile": "sass --embed-sources --style=expanded scss/bootstrap.scss:dist/css/bootstrap.css scss/bootstrap-grid.scss:dist/css/bootstrap-grid.css scss/bootstrap-reboot.scss:dist/css/bootstrap-reboot.css",
     "css-lint": "npm-run-all --aggregate-output --continue-on-error --parallel css-lint-*",
     "css-lint-stylelint": "stylelint \"**/*.{css,scss}\" --cache --cache-location .cache/.stylelintcache --rd",
-    "css-lint-vars": "fusv scss/ site/assets/scss/",
+    "css-lint-vars": "fusv scss/",
     "css-minify": "node build/minify-css.js",
-    "css-prefix": "npm-run-all --aggregate-output --parallel css-prefix-*",
-    "css-prefix-main": "postcss --config build/postcss.config.js --replace dist/css/bootstrap.css dist/css/bootstrap-grid.css dist/css/bootstrap-reboot.css",
-    "css-prefix-examples": "postcss --config build/postcss.config.js --replace \"site/content/**/*.css\"",
+    "css-prefix": "postcss --config build/postcss.config.js --replace dist/css/bootstrap.css dist/css/bootstrap-grid.css dist/css/bootstrap-reboot.css",
     "js": "npm-run-all js-compile js-minify",
     "js-compile": "npm-run-all --aggregate-output --parallel js-compile-*",
     "js-compile-standalone": "rollup --environment BUNDLE:false --config build/rollup.config.js --sourcemap",
@@ -59,24 +56,13 @@
     "js-test-minified-bundle": "cross-env BUNDLE=true MINIFIED=true WITH_POPPER=true npm run js-test-karma",
     "js-test-integration": "rollup --config js/tests/integration/rollup.bundle.js",
     "lint": "npm-run-all --aggregate-output --continue-on-error --parallel js-lint css-lint lockfile-lint",
-    "docs": "npm-run-all docs-build build:pages html-lint",
-    "docs-build": "node build/generate-sri.js && hugo --cleanDestinationDir",
-    "docs-compile": "npm run docs-build",
-    "docs-serve": "hugo server --port 9001 --disableFastRender",
-    "docs-serve-only": "npx sirv-cli _site --port 9001",
     "lockfile-lint": "lockfile-lint --allowed-hosts npm --allowed-schemes https: --empty-hostname false --type npm --path package-lock.json",
     "release-sri": "node build/generate-sri.js",
     "dist": "npm-run-all css-custom release-sri",
     "dist:framework": "npm-run-all --aggregate-output --parallel css js",
     "verify:release": "node build/generate-sri.js --check && npm run build:pages && node build/custom-breakpoints/verify-release.js && npm run bundlewatch -- --no-compare",
     "test": "npm-run-all lint js-compile-plugins-coverage js-test build:pages html-lint",
-    "netlify": "cross-env-shell HUGO_BASEURL=$DEPLOY_PRIME_URL npm run docs-build",
-    "watch": "npm-run-all --parallel watch-*",
-    "watch-css-custom": "nodemon --watch scss/custom/ --watch \"scss/bootstrap-custom-*.scss\" --ext scss --exec \"npm run dist\"",
-    "watch-css-main": "nodemon --on-change-only --watch scss/ --ignore scss/custom/ --ignore \"scss/bootstrap-custom-*.scss\" --ext scss --exec \"npm-run-all css-lint css-compile css-prefix\"",
-    "watch-css-docs": "nodemon --watch site/assets/scss/ --ext scss --exec \"npm run css-lint\"",
-    "watch-js-main": "nodemon --on-change-only --watch js/src/ --ext js --exec \"npm-run-all js-lint js-compile\"",
-    "watch-js-docs": "nodemon --watch site/assets/js/ --ext js --exec \"npm run js-lint\"",
+    "watch": "nodemon --watch scss/custom/ --watch \"scss/bootstrap-custom-*.scss\" --ext scss --exec \"npm run dist\"",
     "html-lint": "node build/vnu-jar.js"
   },
   "devDependencies": {
@@ -98,7 +84,6 @@
     "eslint-plugin-unicorn": "^42.0.0",
     "find-unused-sass-variables": "^4.0.4",
     "hammer-simulator": "0.0.1",
-    "hugo-bin": "0.126.0",
     "jquery": "3.5.1",
     "karma": "^6.4.0",
     "karma-chrome-launcher": "^3.1.1",
@@ -122,17 +107,9 @@
     "terser": "^5.14.1",
     "vnu-jar": "26.12.9"
   },
-  "hugo-bin": {
-    "buildTags": "extended"
-  },
   "overrides": {
     "file-entry-cache@6.0.1": {
       "flat-cache": "4.0.1"
-    },
-    "hugo-bin@0.126.0": {
-      "file-type": "21.3.4",
-      "@xhmikosr/archive-type": "8.1.0",
-      "@xhmikosr/decompress-targz": "9.0.1"
     },
     "nodemon@3.1.14": {
       "minimatch": "11.0.12"

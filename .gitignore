@@ -1,7 +1,8 @@
-# Ignore docs files
-/_site/
+# Local audit notes
 /docs/audits/
-# Hugo files
+
+# Generated files from older checkouts
+/_site/
 /resources/
 /.hugo_build.lock
 
@@ -31,8 +32,6 @@
 nbproject
 Thumbs.db
 /.vscode/
-# Local Netlify folder
-.netlify
 
 # Komodo
 .komodotools
