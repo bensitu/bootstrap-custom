@@ -1,0 +1,130 @@
+/*!
+ * Bootstrap Custom v1.3.0 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Layouts based on the nearest named container
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
+ */
+@media screen {
+  .bc-container {
+    container-name: bc-layout;
+    container-type: inline-size;
+  }
+  .bc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bc-gap, 1rem);
+  }
+  .bc-stack {
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    gap: var(--bc-gap, 1rem);
+  }
+  .bc-grid > *,
+  .bc-stack > * {
+    min-width: 0;
+  }
+  @container bc-layout (min-width: 24rem) {
+    .bc-grid.bc-cols-sm-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-sm-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-sm-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-sm-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-sm-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-sm-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .bc-stack.bc-row-sm {
+      -ms-flex-direction: row;
+      flex-direction: row;
+    }
+    .bc-stack.bc-column-sm {
+      -ms-flex-direction: column;
+      flex-direction: column;
+    }
+    .bc-w-sm-auto {
+      width: auto !important;
+    }
+    .bc-w-sm-100 {
+      width: 100% !important;
+    }
+  }
+  @container bc-layout (min-width: 36rem) {
+    .bc-grid.bc-cols-md-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-md-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-md-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-md-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-md-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-md-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .bc-stack.bc-row-md {
+      -ms-flex-direction: row;
+      flex-direction: row;
+    }
+    .bc-stack.bc-column-md {
+      -ms-flex-direction: column;
+      flex-direction: column;
+    }
+    .bc-w-md-auto {
+      width: auto !important;
+    }
+    .bc-w-md-100 {
+      width: 100% !important;
+    }
+  }
+  @container bc-layout (min-width: 48rem) {
+    .bc-grid.bc-cols-lg-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-lg-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-lg-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-lg-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-lg-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .bc-grid.bc-cols-lg-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .bc-stack.bc-row-lg {
+      -ms-flex-direction: row;
+      flex-direction: row;
+    }
+    .bc-stack.bc-column-lg {
+      -ms-flex-direction: column;
+      flex-direction: column;
+    }
+    .bc-w-lg-auto {
+      width: auto !important;
+    }
+    .bc-w-lg-100 {
+      width: 100% !important;
+    }
+  }
+}
+/*# sourceMappingURL=bootstrap-custom-containers.css.map */

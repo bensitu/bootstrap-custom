@@ -28,7 +28,7 @@ test('pack only distributable files from the exact commit', () => {
   const prefix = `bootstrap-custom-${tag}`
   const overlay = entries(`${prefix}-overlay.zip`)
   const overlayPrefix = `${prefix}-overlay/`
-  const modules = ['overlay', 'styles', 'utilities', 'components', 'dialogs', 'forms', 'accordion', 'buttons', 'helpers', 'tables', 'loading']
+  const modules = ['overlay', 'styles', 'utilities', 'components', 'containers', 'dialogs', 'forms', 'accordion', 'buttons', 'helpers', 'tables', 'loading']
   const expected = ['LICENSE', 'examples/overlay.html', ...modules.flatMap(name =>
     ['css', 'min.css', 'css.map', 'min.css.map'].map(suffix => `dist/css/bootstrap-custom-${name}.${suffix}`))]
   assert.deepEqual(overlay.sort(), expected.map(name => overlayPrefix + name).sort())

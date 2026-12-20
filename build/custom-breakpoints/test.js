@@ -87,6 +87,12 @@ function testBreakpointCoverage(framework, suffix) {
     const names = new Set()
     if (original) {
       sheet.walkAtRules(rule => {
+        if (filename.startsWith('bootstrap-custom-containers.') && rule.name === 'container') {
+          assert.match(rule.params, /^bc-layout\s*\(min-width:\s*(24|36|48)rem\)$/)
+          assert.equal(rule.parent.name, 'media')
+          assert.equal(rule.parent.params, 'screen')
+          return
+        }
         if (/^bootstrap-custom-(components|loading)\./.test(filename) && /^(?:-webkit-)?keyframes$/.test(rule.name)) {
           assert.match(rule.params, /^bc-placeholder-(glow|wave)$/)
           return
@@ -100,7 +106,8 @@ function testBreakpointCoverage(framework, suffix) {
         return
       }
       if (original && !filename.startsWith(styles)) {
-        assert.ok(rule.parent.name === 'media' && /^screen(?: and |$)/.test(rule.parent.params),
+        const media = rule.parent.name === 'container' ? rule.parent.parent : rule.parent
+        assert.ok(media.name === 'media' && /^screen(?: and |$)/.test(media.params),
           `${rule.selector} must only apply to screens`)
       }
       const parsed = selectors.astSync(rule.selector)
@@ -173,6 +180,12 @@ function testSassImports() {
   equal(custom.includes('.col-wide-6') && !custom.includes('.col-wide-7'), true, 'Configurable grid column count')
   equal(custom.includes('min-width: 1500px') && custom.includes('max-width: 1450px'), true, 'Custom tier and container')
   const partial = compile(`@use "${styles}" with ($custom-border-radii: (1: 1px, 4: 24px));`)
+  const containers = compile('@use "bootstrap-custom-containers" with ($bc-container-breakpoints: (panel: 30rem));')
+  assert.match(containers, /@container bc-layout \(min-width: 30rem\)/)
+  assert.ok(containers.includes('.bc-cols-panel-6') && !containers.includes('.bc-cols-sm-'))
+  for (const invalid of ['a: 1', 'a: 1px', 'a: 0rem', 'a: 24rem, b: 18rem']) {
+    assert.throws(() => compile(`@use "bootstrap-custom-containers" with ($bc-container-breakpoints: (${invalid}));`), /ascending rem/)
+  }
   const api = compile(`@use "bootstrap-custom-utilities" with (
     $custom-grid-breakpoints: (wide: 1500px), $enable-custom-gutters: false,
     $custom-utilities: ("cursor": false, "measure": (class: measure, property: max-width, responsive: true, values: (narrow: 40ch)))

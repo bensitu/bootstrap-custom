@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { componentFixture, testComponents } = require('./test-components')
 
-const addons = ['bootstrap-custom-utilities', 'bootstrap-custom-components']
+const addons = ['bootstrap-custom-utilities', 'bootstrap-custom-components', 'bootstrap-custom-containers']
 
 const utilityFixture = `
   <div style="width:300px">
@@ -81,6 +81,36 @@ async function testUtilityClasses(page, equal) {
   }
 }
 
+async function testContainers(page, equal) {
+  const grid = '<div class="bc-grid bc-cols-sm-2 bc-cols-md-3 bc-cols-lg-6">' + '<div>Item</div>'.repeat(6) + '</div>'
+  await page.locator('body').evaluate((body, sample) => {
+    body.innerHTML = `<div class="bc-container" style="width:900px;--bc-gap:8px">
+      ${sample}<div class="bc-container" id="inner" dir="rtl">
+        ${sample}<div class="bc-stack bc-row-sm bc-column-lg">
+          <button class="btn w-100 bc-w-md-auto bc-w-lg-100">Filter</button>
+        </div></div></div>${sample}`
+  }, grid)
+  await page.setViewportSize({ width: 1200, height: 640 })
+  const measure = width => page.evaluate(w => {
+    const inner = document.querySelector('#inner')
+    inner.style.width = w + 'px'
+    const columns = [...document.querySelectorAll('.bc-grid')].map(el =>
+      [...el.children].filter(child => child.offsetTop === el.firstElementChild.offsetTop).length)
+    const stack = inner.querySelector('.bc-stack')
+    return [columns, getComputedStyle(stack).flexDirection, getComputedStyle(stack).gap,
+      stack.firstElementChild.offsetWidth === w]
+  }, width)
+  for (const width of [383, 384, 575, 576, 767, 768, 320]) {
+    const columns = width < 384 ? 1 : width < 576 ? 2 : width < 768 ? 3 : 6
+    equal(await measure(width), [[6, columns, 1], width >= 384 && width < 768 ? 'row' : 'column',
+      '8px', width < 576 || width >= 768], 'Nested RTL container at ' + width)
+  }
+  await page.setViewportSize({ width: 375, height: 640 })
+  equal(await measure(576), [[6, 3, 1], 'row', '8px', false], 'Container independent of viewport')
+  await page.emulateMedia({ media: 'print' })
+  equal(await page.locator('#inner .bc-grid').evaluate(el => getComputedStyle(el).display), 'block', 'Print ignores container grid')
+}
+
 async function testAddons(browser, framework, directory, suffix, tiers, equal) {
   const page = await browser.newPage({ reducedMotion: 'reduce' })
   try {
@@ -98,6 +128,9 @@ async function testAddons(browser, framework, directory, suffix, tiers, equal) {
     await testComponents(page, tiers, equal)
     await page.emulateMedia({ media: 'print' })
     equal(await page.locator('.skeleton-circle').evaluate(el => getComputedStyle(el).display), 'inline', 'Print ignores skeletons')
+    await page.emulateMedia({ media: 'screen' })
+    await load(addons[2])
+    await testContainers(page, equal)
   } finally {
     await page.close()
   }

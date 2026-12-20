@@ -18,6 +18,8 @@
     "css/bootstrap-custom-utilities.min.css": "sha384-awl9Zia76nybpI8trV/B4Id7ECUxPHr3TCRFkyHBg+c7NaTG4smwBkAuJiICSAKt",
     "css/bootstrap-custom-components.css": "sha384-08gPEkhWSXQUNO9LsxhZVjE4neSCBwffvFU6tzPuHWAXzXqY0BnAwTX+CGgEKwMm",
     "css/bootstrap-custom-components.min.css": "sha384-x+5KujZFPCVUJLW+1dEBaai5znDquqS0HvPRGxe1wv5uNikkzdwTF+MKlOX9pDb2",
+    "css/bootstrap-custom-containers.css": "sha384-04pSJlY/wEFrEK7XEbPdGKw4y6SbuMrRQtPjvM6D00zA7yipcDk9JycloVxUNSZS",
+    "css/bootstrap-custom-containers.min.css": "sha384-BBv6bWGSx16MGP4x1R6EfVDNXqd0Yjkwd8dmrFmI9Bvx5W5X2Aj9j+9LS7wRblQ4",
     "css/bootstrap-custom-dialogs.css": "sha384-mkBEfFoLOX/4z9gQVP3AB43+fNX1EiTWNkPTzjP8khWyMXgS/XWxwefMWRdF4toZ",
     "css/bootstrap-custom-dialogs.min.css": "sha384-V44l4uBwmFzARerrYFoQ3oVTDUyLDPr3V5poOYzqj+yrjxCQxHKxjFphdmLzUf5L",
     "css/bootstrap-custom-forms.css": "sha384-L0aYlM0c5M9PhqDrX2eRv8ZHKZMKSCCW8jjxXEaFLAgTAL3+U/VD9apMv8wrlQuP",

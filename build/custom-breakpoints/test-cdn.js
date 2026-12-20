@@ -13,7 +13,7 @@ const example = '/examples/overlay.html'
 const html = fs.readFileSync(path.join(root, example), 'utf8')
 const cdn = 'https://cdn.jsdelivr.net/npm/'
 const live = process.argv.includes('--live')
-const extensions = ['overlay', 'styles', 'utilities', 'components'].map(name => `/dist/css/bootstrap-custom-${name}.min.css`)
+const extensions = ['overlay', 'styles', 'utilities', 'components', 'containers'].map(name => `/dist/css/bootstrap-custom-${name}.min.css`)
 
 function asset(pkg, file, source) {
   const url = `${cdn}${pkg}/dist/${file}`
@@ -97,6 +97,8 @@ async function test(browser, release, bundle) {
     const width = selector => page.locator(selector).evaluate(node => node.getBoundingClientRect().width)
     assert.equal(await width('#original'), 1140)
     assert.equal(await width('#extended'), 1540)
+    assert.deepEqual(await page.locator('#orders .bc-grid').evaluateAll(grids =>
+      grids.map(grid => [...grid.children].filter(item => item.offsetTop === grid.firstElementChild.offsetTop).length)), [3, 1])
     assert.equal(await width('#extended .col:first-child'), (await width('#extended .row')) / 4)
     assert.deepEqual(await page.locator('#extended .border').evaluate(node => {
       const style = getComputedStyle(node)

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../dist/css/bootstrap-custom-styles.min.css">
     <link rel="stylesheet" href="../dist/css/bootstrap-custom-utilities.min.css">
     <link rel="stylesheet" href="../dist/css/bootstrap-custom-components.min.css">
+    <link rel="stylesheet" href="../dist/css/bootstrap-custom-containers.min.css">
   </head>
   <body>
     <nav class="navbar navbar-expand-xxl navbar-dark bg-dark" aria-label="Example navigation">
@@ -53,6 +54,32 @@
               <div class="dropdown-menu dropdown-menu-xxl-right" role="group" aria-labelledby="sections">
                 <a class="dropdown-item" href="#original">Original container</a>
                 <a class="dropdown-item" href="#extended">Extended grid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="container mt-4" id="orders">
+        <h2 class="h5">Order summary</h2>
+        <p>The two panels use the same card layout. Each panel sets its own column count from its available width.</p>
+        <div class="row">
+          <div class="col-lg-8 mb-3">
+            <div class="bc-container">
+              <h3 class="h6">All locations</h3>
+              <div class="bc-grid bc-cols-sm-2 bc-cols-md-3">
+                <div class="border rounded p-3">Open <strong>32</strong></div>
+                <div class="border rounded p-3">Packed <strong>18</strong></div>
+                <div class="border rounded p-3">Sent <strong>74</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-3">
+            <div class="bc-container">
+              <h3 class="h6">North warehouse</h3>
+              <div class="bc-grid bc-cols-sm-2 bc-cols-md-3">
+                <div class="border rounded p-3">Open <strong>12</strong></div>
+                <div class="border rounded p-3">Packed <strong>4</strong></div>
+                <div class="border rounded p-3">Sent <strong>21</strong></div>
               </div>
             </div>
           </div>
