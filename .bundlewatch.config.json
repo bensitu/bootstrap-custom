@@ -1,6 +1,34 @@
 {
   "files": [
     {
+      "path": "./dist/css/bootstrap-custom-dialogs.min.css",
+      "maxSize": "1 kB"
+    },
+    {
+      "path": "./dist/css/bootstrap-custom-accordion.min.css",
+      "maxSize": "1 kB"
+    },
+    {
+      "path": "./dist/css/bootstrap-custom-buttons.min.css",
+      "maxSize": "0.5 kB"
+    },
+    {
+      "path": "./dist/css/bootstrap-custom-forms.min.css",
+      "maxSize": "0.75 kB"
+    },
+    {
+      "path": "./dist/css/bootstrap-custom-helpers.min.css",
+      "maxSize": "1 kB"
+    },
+    {
+      "path": "./dist/css/bootstrap-custom-tables.min.css",
+      "maxSize": "1.5 kB"
+    },
+    {
+      "path": "./dist/css/bootstrap-custom-loading.min.css",
+      "maxSize": "1 kB"
+    },
+    {
       "path": "./dist/css/bootstrap-custom-components.min.css",
       "maxSize": "4 kB"
     },

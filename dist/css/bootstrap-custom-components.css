@@ -349,6 +349,17 @@
   .accordion-body {
     padding: 1rem;
   }
+  .accordion-button:focus {
+    outline: 3px solid var(--bc-focus-color, #007bff);
+    outline-offset: 2px;
+  }
+}
+@media screen and (forced-colors: active) {
+  .accordion-button:focus {
+    outline-color: Highlight;
+  }
+}
+@media screen {
   .btn-xs:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)),
   .btn-group-xs > .btn:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)) {
     min-height: 24px;
@@ -407,15 +418,13 @@
     white-space: nowrap;
     border: 0;
   }
-  .focus-ring:focus,
-  .accordion-button:focus {
+  .focus-ring:focus {
     outline: 3px solid var(--bc-focus-color, #007bff);
     outline-offset: 2px;
   }
 }
 @media screen and (forced-colors: active) {
-  .focus-ring:focus,
-  .accordion-button:focus {
+  .focus-ring:focus {
     outline-color: Highlight;
   }
 }

@@ -5,6 +5,7 @@ const { execFileSync } = require('node:child_process')
 const { createHash } = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
+const stylesheets = require('./stylesheets')
 
 const root = path.resolve(__dirname, '../..')
 const sha256 = data => createHash('sha256').update(data).digest('hex')
@@ -35,8 +36,8 @@ function metadata() {
 
 function archives(tag) {
   const prefix = `bootstrap-custom-${tag}`
-  const overlay = ['overlay', 'styles', 'utilities', 'components'].flatMap(module =>
-    ['css', 'css.map', 'min.css', 'min.css.map'].map(suffix => `dist/css/bootstrap-custom-${module}.${suffix}`))
+  const overlay = stylesheets.filter(name => name !== 'bootstrap-custom-breakpoints').flatMap(name =>
+    ['css', 'css.map', 'min.css', 'min.css.map'].map(suffix => `dist/css/${name}.${suffix}`))
   return [
     {
       name: `${prefix}-dist.zip`,
@@ -59,7 +60,8 @@ function assets(directory, tag) {
 
 function pack(directory, sha) {
   const { tag } = metadata()
-  const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  // Git records local wall time in ZIP headers. Use the same zone as the release runner.
+  const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, TZ: 'UTC' } })
   assert.equal(git(['rev-parse', 'HEAD']).trim(), sha, 'Checkout must match the dispatched commit')
   fs.mkdirSync(directory)
   // The build must reproduce the tracked bytes before archiving the exact commit.

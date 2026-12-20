@@ -28,13 +28,13 @@ test('pack only distributable files from the exact commit', () => {
   const prefix = `bootstrap-custom-${tag}`
   const overlay = entries(`${prefix}-overlay.zip`)
   const overlayPrefix = `${prefix}-overlay/`
-  assert.equal(overlay.length, 18)
-  for (const entry of overlay) {
-    assert.ok(entry.startsWith(overlayPrefix))
-    assert.match(entry.slice(overlayPrefix.length), /^(LICENSE|examples\/overlay\.html|dist\/css\/bootstrap-custom-(overlay|styles|utilities|components)(\.min)?\.css(\.map)?)$/)
-  }
+  const modules = ['overlay', 'styles', 'utilities', 'components', 'dialogs', 'forms', 'accordion', 'buttons', 'helpers', 'tables', 'loading']
+  const expected = ['LICENSE', 'examples/overlay.html', ...modules.flatMap(name =>
+    ['css', 'min.css', 'css.map', 'min.css.map'].map(suffix => `dist/css/bootstrap-custom-${name}.${suffix}`))]
+  assert.deepEqual(overlay.sort(), expected.map(name => overlayPrefix + name).sort())
   const full = entries(`${prefix}-dist.zip`)
-  for (const file of ['demo/index.html', 'docs/extensions.md', 'scss/bootstrap-custom-utilities.scss', 'dist/integrity.json']) {
+  for (const file of [...expected, 'demo/index.html', 'docs/extensions.md', 'dist/integrity.json',
+    ...modules.map(name => `scss/bootstrap-custom-${name}.scss`)]) {
     assert.ok(full.includes(`${prefix}/${file}`))
   }
   assert.ok(full.every(file => file.startsWith(`${prefix}/`) && !/docs\/audits|\.cache|node_modules/.test(file)))
@@ -42,6 +42,15 @@ test('pack only distributable files from the exact commit', () => {
   fs.cpSync(directory, copy, { recursive: true })
   fs.appendFileSync(path.join(copy, files[0].name), 'bad')
   assert.throws(() => verifiedAssets(copy, tag), /checksum mismatch/)
+})
+
+test('ZIPs and checksums do not depend on the time zone of the packaging host', () => {
+  for (const TZ of ['UTC', 'JST-9']) {
+    const output = path.join(temp, TZ)
+    execFileSync(process.execPath, [require.resolve('./release-package'), output],
+      { env: { ...process.env, TZ, GITHUB_SHA: sha } })
+    assert.deepEqual(verifiedAssets(output, tag).map(file => sha256(file.data)), files.map(file => sha256(file.data)))
+  }
 })
 
 test('take only the latest matching stable changelog section', () => {

@@ -40,6 +40,15 @@
   }
 }
 
+@mixin focus() {
+  outline: 3px solid var(--bc-focus-color, #{$primary});
+  outline-offset: 2px;
+
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
+}
+
 @mixin accordion() {
   .accordion-item {
     color: var(--bc-accordion-color, #{$body-color});
@@ -92,12 +101,10 @@
   }
 
   .accordion-body { padding: 1rem; }
+  .accordion-button:focus { @include focus(); }
 }
 
-@mixin base() {
-  @include floating();
-  @include accordion();
-
+@mixin buttons() {
   .btn-xs:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)),
   .btn-group-xs > .btn:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)) {
     min-height: 24px;
@@ -109,6 +116,9 @@
     @include button-size(.75rem, 1.5rem, 1.5rem, 1.5, $btn-border-radius-lg);
   }
 
+}
+
+@mixin helpers() {
   .list-group-numbered {
     list-style: none;
     counter-reset: bc-item;
@@ -138,16 +148,12 @@
     @include sr-only();
   }
 
-  .focus-ring:focus,
-  .accordion-button:focus {
-    outline: 3px solid var(--bc-focus-color, #{$primary});
-    outline-offset: 2px;
-  }
+  .focus-ring:focus { @include focus(); }
+}
 
-  @media (forced-colors: active) {
-    .focus-ring:focus,
-    .accordion-button:focus {
-      outline-color: Highlight;
-    }
-  }
+@mixin base() {
+  @include floating();
+  @include accordion();
+  @include buttons();
+  @include helpers();
 }

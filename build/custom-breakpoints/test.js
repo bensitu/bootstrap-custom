@@ -87,7 +87,7 @@ function testBreakpointCoverage(framework, suffix) {
     const names = new Set()
     if (original) {
       sheet.walkAtRules(rule => {
-        if (filename.startsWith('bootstrap-custom-components') && /^(?:-webkit-)?keyframes$/.test(rule.name)) {
+        if (/^bootstrap-custom-(components|loading)\./.test(filename) && /^(?:-webkit-)?keyframes$/.test(rule.name)) {
           assert.match(rule.params, /^bc-placeholder-(glow|wave)$/)
           return
         }
@@ -134,8 +134,16 @@ function testBreakpointCoverage(framework, suffix) {
       equal(variants.filter(key => !extension.has(key)), [], `Missing ${bp} equivalents of Bootstrap xl classes`)
     }
   }
+  const componentParts = new Set()
+  for (const part of stylesheets.filter(entry => ![name, overlay, styles, ...addons].includes(entry))) {
+    const added = classes(directory, `${part}.${suffix}`, existing)
+    added.forEach(token => componentParts.add(token))
+  }
   for (const addon of addons) {
     const added = classes(directory, `${addon}.${suffix}`, existing)
+    if (addon === 'bootstrap-custom-components') {
+      equal(componentParts, added, 'Standalone files cover the same classes as the component bundle')
+    }
     added.forEach(token => existing.add(token))
   }
 }

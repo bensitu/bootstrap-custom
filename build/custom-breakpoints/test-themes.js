@@ -69,6 +69,14 @@ async function checkTheme(page, name, css) {
   })
   const initial = await colors()
   const before = await size()
+  if (name === 'AdminLTE') {
+    const tables = await page.addStyleTag({ path: sheet('tables') })
+    await table.evaluate(node => node.classList.add('table-sticky-header'))
+    assert.equal((await colors())[0][2], 'sticky')
+    assert.deepEqual(await size(), before, 'Table-only install does not change AdminLTE buttons')
+    await table.evaluate(node => node.classList.remove('table-sticky-header'))
+    await tables.evaluate(node => node.remove())
+  }
   await page.addStyleTag({ path: sheet('components') })
   assert.deepEqual(await colors(), initial, name + ' plain table')
   await table.evaluate(node => node.classList.add('table-sticky-header', 'table-sticky-first-column'))
