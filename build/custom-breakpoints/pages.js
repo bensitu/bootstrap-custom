@@ -10,7 +10,7 @@ const output = path.join(root, '.cache/pages')
 const assets = [
   'LICENSE',
   'examples/overlay.html',
-  ...['overlay', 'styles', 'utilities', 'components', 'containers'].flatMap(name => {
+  ...['overlay', 'styles', 'utilities', 'components', 'containers', 'forms', 'tables'].flatMap(name => {
     const css = `dist/css/bootstrap-custom-${name}.min.css`
     return [css, css + '.map']
   })

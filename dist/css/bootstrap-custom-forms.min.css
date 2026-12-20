@@ -1,5 +1,5 @@
 /*!
- * Bootstrap Custom v1.3.0 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Bootstrap Custom v1.4.0 for Bootstrap v4.6.2 (https://getbootstrap.com/)
  * Standalone forms for Bootstrap 4
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
  */@media screen{.form-floating{position:relative}.form-floating>.custom-select,.form-floating>.form-control{height:3.625rem;padding-top:1.5rem;padding-bottom:.375rem}.form-floating>textarea{min-height:5rem}.form-floating>label{position:absolute;top:0;right:.75rem;left:.75rem;padding-top:.25rem;margin:0;overflow:hidden;font-size:.8125rem;color:var(--bc-floating-color,#495057);text-overflow:ellipsis;white-space:nowrap;pointer-events:none}.form-floating>.form-control::-webkit-input-placeholder{color:transparent}.form-floating>.form-control::-moz-placeholder{color:transparent}.form-floating>.form-control:-ms-input-placeholder{color:transparent}.form-floating>.form-control::-ms-input-placeholder{color:transparent}.form-floating>.form-control::placeholder{color:transparent}.form-floating>.form-control:-moz-placeholder:not(:focus)~label{padding-top:1rem;font-size:1rem}.form-floating>.form-control:-ms-input-placeholder:not(:focus)~label{padding-top:1rem;font-size:1rem}.form-floating>.form-control:placeholder-shown:not(:focus)~label{padding-top:1rem;font-size:1rem}}

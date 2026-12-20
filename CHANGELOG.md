@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
+## [1.4.0]
+
+### Added
+
+- Added container queries for card grids, flex direction and control widths. Each panel responds to its own available space.
+- Added separate stylesheets for dialogs, forms, accordions, buttons, helpers, tables and loading indicators. The existing components bundle remains available.
+- Added CSS custom properties for sticky cells, accordion controls, floating labels and focus rings. Use `.bc-preserve-buttons` to keep button sizes supplied by a host theme.
+- Added interactive order cards and filters to the [comparison demo](https://bensitu.github.io/bootstrap-custom/#cards).
+
+### Fixed
+
+- Paired foreground and background colors on sticky cells and accordion controls to keep text readable with dark themes.
+- Made release ZIPs reproducible across build time zones.
+
 ## [1.3.0] - 2026-12-13
 
 ### Added

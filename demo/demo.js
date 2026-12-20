@@ -47,9 +47,33 @@ const demos = {
     note: 'The horizontal stack places items in a row with responsive gaps. Items wrap when the row runs out of space.',
     content: ['Plan', 'Design', 'Review'].map(label => `<div class="flex-fill">${label}</div>`)
   },
+  cards: {
+    title: 'Order cards',
+    sheet: 'containers',
+    classes: 'bc-grid bc-cols-sm-2 bc-cols-md-3',
+    note: 'The same order cards appear in two panels. Each grid fits two columns at 24rem and three at 36rem of panel width. Try the XL and SM presets.',
+    content: [['Open', 48], ['Packed', 32], ['Sent', 126]].map(([label, count]) =>
+      `<div class="border rounded p-3">${label}<strong class="d-block">${count}</strong></div>`)
+  },
+  filters: {
+    title: 'Order filters',
+    sheet: 'containers',
+    classes: 'bc-stack bc-row-md',
+    tag: 'form',
+    note: 'The reset button shares a row with the filter when the panel is at least 36rem wide. Try the SM and MD presets, then select an order status and reset it.',
+    content: [
+      '<select class="custom-select" aria-label="Order status">',
+      '  <option>All orders</option>',
+      '  <option>Open</option>',
+      '  <option>Packed</option>',
+      '  <option>Sent</option>',
+      '</select>',
+      '<button type="reset" class="btn btn-dark text-nowrap flex-shrink-0 w-100 bc-w-md-auto">Reset filters</button>'
+    ]
+  },
   labels: {
     title: 'Floating labels',
-    sheet: 'components',
+    sheet: 'forms',
     classes: 'form-floating',
     note: 'Focus the empty field or type in either preview. The floating label stays raised when the field has a value.',
     content: [
@@ -59,7 +83,7 @@ const demos = {
   },
   table: {
     title: 'Sticky header',
-    sheet: 'components',
+    sheet: 'tables',
     classes: 'table table-sticky-header mb-0',
     tag: 'table',
     note: 'Scroll either table. Both move together so you can see when the column headings leave the original view.',
@@ -134,6 +158,25 @@ function exampleHTML(demo, compact) {
 
   const content = compact ? ' … ' : `\n  ${lines.join('\n  ')}\n`
   const block = `<${tag} class="${demo.classes}">${content}</${tag}>`
+  if (mode === 'cards') {
+    const panel = (classes, title) => `  <div class="${classes}">
+    <div class="bc-container">
+      <h2 class="h5">${title}</h2>
+      ${block.replaceAll('\n', '\n      ')}
+    </div>
+  </div>`
+    return `<div class="row">
+${panel('col-lg-8', 'Main panel')}
+${panel('col-lg-4 mt-3 mt-lg-0', 'Sidebar')}
+</div>`
+  }
+
+  if (mode === 'filters') {
+    return `<div class="bc-container">
+  ${block.replaceAll('\n', '\n  ')}
+</div>`
+  }
+
   if (mode === 'table') {
     return `<div class="table-responsive" style="max-height: 13rem" tabindex="0" role="region" aria-label="Inventory">
   ${block.replaceAll('\n', '\n  ')}
@@ -173,29 +216,53 @@ function markup(expanded) {
 // Keep interactions local to the two previews. Copied HTML contains only the initial values.
 function pairExamples() {
   const roots = panes.map(({ frame }) => frame.contentDocument.getElementById('example'))
-  if (mode === 'labels') {
-    roots.forEach((root, i) => {
-      for (const input of root.querySelectorAll('input')) {
-        const other = roots[1 - i].querySelector('#' + input.id)
-        input.addEventListener('input', () => {
-          other.value = input.value
-        })
-      }
-    })
-  } else if (mode === 'table') {
-    const regions = roots.map(root => root.firstElementChild)
-    regions.forEach((region, i) => {
-      const row = region.querySelector('tbody tr:nth-child(2)')
-      region.scrollTop = row.getBoundingClientRect().top - region.querySelector('table').getBoundingClientRect().top
-      region.addEventListener('scroll', () => {
-        const other = regions[1 - i]
-        if (other.scrollTop !== region.scrollTop) {
-          other.scrollTop = region.scrollTop
+  switch (mode) {
+    case 'labels': {
+      roots.forEach((root, i) => {
+        for (const input of root.querySelectorAll('input')) {
+          const other = roots[1 - i].querySelector('#' + input.id)
+          input.addEventListener('input', () => {
+            other.value = input.value
+          })
         }
-
-        schedule()
       })
-    })
+
+      break
+    }
+
+    case 'filters': {
+      const fields = roots.map(root => root.querySelector('select'))
+      fields.forEach((field, i) => {
+        const other = fields[1 - i]
+        field.addEventListener('change', () => {
+          other.value = field.value
+        })
+        field.form.addEventListener('reset', () => {
+          other.selectedIndex = 0
+        })
+      })
+
+      break
+    }
+
+    case 'table': {
+      const regions = roots.map(root => root.firstElementChild)
+      regions.forEach((region, i) => {
+        const row = region.querySelector('tbody tr:nth-child(2)')
+        region.scrollTop = row.getBoundingClientRect().top - region.querySelector('table').getBoundingClientRect().top
+        region.addEventListener('scroll', () => {
+          const other = regions[1 - i]
+          if (other.scrollTop !== region.scrollTop) {
+            other.scrollTop = region.scrollTop
+          }
+
+          schedule()
+        })
+      })
+
+      break
+    }
+  // No default
   }
 }
 
@@ -307,6 +374,26 @@ function readLayout({ frame, element }) {
       break
     }
 
+    case 'cards': {
+      const [main, sidebar] = [...root.querySelectorAll('.bc-grid')].map(grid =>
+        [...grid.children].filter(cell => cell.offsetTop === grid.firstElementChild.offsetTop).length)
+      layout.label = `Columns · Main ${main} · Sidebar ${sidebar}`
+      layout.main = main
+      layout.sidebar = sidebar
+
+      break
+    }
+
+    case 'filters': {
+      const select = root.querySelector('select').getBoundingClientRect()
+      const button = root.querySelector('button').getBoundingClientRect()
+      layout.horizontal = button.top < select.bottom
+      layout.label = layout.horizontal ? 'One row' : 'Stacked controls'
+      layout.gap = Math.round(button.top - select.bottom)
+
+      break
+    }
+
     case 'labels': {
       const label = root.querySelector('label').getBoundingClientRect()
       const field = root.querySelector('input').getBoundingClientRect()
@@ -332,7 +419,7 @@ function readLayout({ frame, element }) {
   return layout
 }
 
-function compare(original, overlay) {
+function compareLayouts(original, overlay) {
   const wider = overlay.width - original.width
   let result = wider ? `${wider}px wider container` : 'Same layout at this width'
   if (mode === 'grid' && overlay.rows < original.rows) {
@@ -345,6 +432,17 @@ function compare(original, overlay) {
     result = `Row gap from ${original.gap}px to ${overlay.gap}px`
   } else if (mode === 'stacks') {
     result = `${original.rows} rows to ${overlay.rows} ${overlay.rows === 1 ? 'row' : 'rows'}`
+  }
+
+  return result
+}
+
+function compare(original, overlay) {
+  let result = compareLayouts(original, overlay)
+  if (mode === 'cards' && overlay.main > original.main) {
+    result = overlay.main === overlay.sidebar ? `${overlay.main} columns in each panel` : `${overlay.main} columns beside ${overlay.sidebar}`
+  } else if (mode === 'filters') {
+    result = overlay.horizontal ? 'Filter and reset in one row' : `${overlay.gap}px between controls`
   } else if (mode === 'labels' && overlay.inside) {
     result = 'Labels float on focus or input'
   } else if (mode === 'table') {

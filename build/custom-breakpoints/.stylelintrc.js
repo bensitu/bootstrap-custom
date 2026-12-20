@@ -10,5 +10,8 @@ const project = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../.style
 module.exports = {
   extends: [...bootstrap.extends, ...scss.extends],
   customSyntax: require.resolve('postcss-scss'),
-  rules: { ...bootstrap.rules, ...scss.rules, ...project.rules }
+  rules: {
+    ...bootstrap.rules, ...scss.rules, ...project.rules,
+    'scss/at-rule-no-unknown': [true, { ignoreAtRules: ['container'] }]
+  }
 }

@@ -1,13 +1,51 @@
 # Optional stylesheets for Bootstrap 4.6.x
 
-Bootstrap Custom v1.3.0 adds two independent stylesheets. Load either one after Bootstrap. If you also use the [responsive overlay](../README.md#quick-start), load it before these files. Keep your Bootstrap 4 scripts and data attributes.
+Load the stylesheets you need after Bootstrap or your Bootstrap theme. If you use the [responsive overlay](../README.md#quick-start), load it before these files. Keep your Bootstrap 4 scripts and data attributes.
 
 ```html
 <link rel="stylesheet" href="dist/css/bootstrap-custom-utilities.min.css">
+<link rel="stylesheet" href="dist/css/bootstrap-custom-containers.min.css">
 <link rel="stylesheet" href="dist/css/bootstrap-custom-components.min.css">
 ```
 
-The [HTML example](../examples/overlay.html) uses both stylesheets with Bootstrap 4.6.2 from jsDelivr. The new styles apply to screens. They leave the original print rules in place.
+The [HTML example](../examples/overlay.html) uses these stylesheets with Bootstrap 4.6.2 from jsDelivr. The new styles apply to screens. They leave the original print rules in place.
+
+## Container queries
+
+Use `bootstrap-custom-containers.min.css` when a widget appears in panels of different widths. Put `bc-container` on a parent whose width is set by the surrounding layout. The grid or stack inside uses the content width of its nearest `bc-container` ancestor.
+
+```html
+<div class="bc-container" style="--bc-gap: .75rem">
+  <div class="bc-grid bc-cols-sm-2 bc-cols-md-3">
+    <div>Open orders</div>
+    <div>Packed orders</div>
+    <div>Sent orders</div>
+  </div>
+  <form class="bc-stack bc-row-md mt-3">
+    <select class="custom-select" aria-label="Order status">
+      <option>All orders</option>
+      <option>Open</option>
+    </select>
+    <button type="reset" class="btn btn-dark flex-shrink-0 w-100 bc-w-md-auto">Reset</button>
+  </form>
+</div>
+```
+
+The [card grid](https://bensitu.github.io/bootstrap-custom/#cards) starts with one column, switches to two at 24rem and three at 36rem. The [filter](https://bensitu.github.io/bootstrap-custom/#filters) moves its button beside the select at 36rem. Browsers without container queries keep the single-column layout.
+
+| Class | Behavior |
+| --- | --- |
+| `bc-grid bc-cols-{tier}-{n}` | Use 1 through 6 equal columns. |
+| `bc-stack bc-row-{tier}`, `bc-stack bc-column-{tier}` | Start vertically and switch direction at a chosen width. |
+| `bc-w-{tier}-auto`, `bc-w-{tier}-100` | Switch between intrinsic and full width. Combine with a base width such as `w-100`. |
+
+Container tiers are `sm` (24rem), `md` (36rem) and `lg` (48rem). These thresholds are independent of Bootstrap's viewport breakpoints. The default gap is 1rem. In Sass, configure the module with positive, increasing rem values.
+
+```scss
+@use "scss/bootstrap-custom-containers" with (
+  $bc-container-breakpoints: (sm: 20rem, md: 32rem, lg: 44rem)
+);
+```
 
 ## Layout and utilities
 
@@ -64,6 +102,41 @@ The immediate child fills the wrapper. Choose `1x1`, `4x3`, `16x9`, `21x9`, `3x2
 ```
 
 ## Components
+
+Use `bootstrap-custom-components.min.css` for the complete set or load individual files from `dist/css/`. Each file has a matching Sass module in `scss/`, for example `@use "scss/bootstrap-custom-tables";`. Avoid loading the same rules twice.
+
+| Stylesheet | Includes |
+| --- | --- |
+| `bootstrap-custom-dialogs.min.css` | Fullscreen dialogs and responsive variants |
+| `bootstrap-custom-forms.min.css` | Floating labels |
+| `bootstrap-custom-accordion.min.css` | Accordion controls and panels |
+| `bootstrap-custom-buttons.min.css` | Extra button and button group sizes |
+| `bootstrap-custom-helpers.min.css` | Numbered lists, toast containers, visually hidden text, skip links and focus rings |
+| `bootstrap-custom-tables.min.css` | Sticky cells, table sizing, borders and highlights |
+| `bootstrap-custom-loading.min.css` | Placeholders, skeletons and loading animations |
+
+### Using a theme
+
+AdminLTE 3.2.0 also defines `.btn-xs`. To keep a theme's button sizing, omit the buttons stylesheet. When using the complete bundle, add `bc-preserve-buttons` to a button, group or surrounding section. This excludes that area from the extension's extra size rules. Button size selectors use `:where()`.
+
+Sticky cells and accordion controls use paired foreground and background colors. For a dark panel, set both colors together and use opaque backgrounds so scrolling text stays hidden behind sticky cells. Scope the properties to the panel you want to change.
+
+```css
+.order-panel {
+  --bc-table-color: #f8f9fa;
+  --bc-table-surface: #212529;
+  --bc-table-striped-bg: #293037;
+  --bc-table-hover-bg: #343a40;
+  --bc-accordion-color: #f8f9fa;
+  --bc-accordion-bg: #212529;
+  --bc-accordion-active-color: #fff;
+  --bc-accordion-active-bg: #343a40;
+  --bc-accordion-border: #6c757d;
+  --bc-focus-color: #80bdff;
+}
+```
+
+Use `--bc-floating-color` on a floating field to match its input background. The focus color applies to accordion buttons and `.focus-ring`. Check contrast against the actual field and panel backgrounds.
 
 ### Dialogs and floating labels
 

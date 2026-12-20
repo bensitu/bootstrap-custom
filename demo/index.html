@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="Compare Bootstrap 4.6.2 with optional breakpoints, responsive gutters, stacks, floating labels and sticky table headers using the same HTML.">
+      content="Compare Bootstrap 4.6.2 with optional breakpoints, container queries, utilities and components using the same HTML.">
     <title>Bootstrap 4.6 comparisons · Bootstrap Custom</title>
     <link rel="stylesheet" href="demo.css">
   </head>
@@ -15,7 +15,7 @@
         <div class="brand">
           <b aria-hidden="true">B</b>
           Bootstrap Custom
-          <small>v1.3.0</small>
+          <small>v1.4.0</small>
         </div>
         <button class="guide" id="help" aria-haspopup="dialog">
           <svg
@@ -37,7 +37,7 @@
       <div class="bar">
         <div>
           <h1>Bootstrap 4.6, side by side</h1>
-          <p>See how extra breakpoints, utilities and component styles affect the same HTML.</p>
+          <p>See how viewport width, panel width and component styles affect the same HTML.</p>
         </div>
         <div class="switch" role="group" aria-label="Preview mode">
           <button data-mode="compare" aria-pressed="true">Compare</button>
@@ -76,6 +76,11 @@
               <button data-demo="grid" aria-pressed="true">Grid</button>
               <button data-demo="width" aria-pressed="false">Width</button>
               <button data-demo="list" aria-pressed="false">List group</button>
+            </div>
+            <div class="tabset" role="group" aria-labelledby="containers">
+              <span id="containers">Containers</span>
+              <button data-demo="cards" aria-pressed="false">Cards</button>
+              <button data-demo="filters" aria-pressed="false">Filters</button>
             </div>
             <div class="tabset" role="group" aria-labelledby="utilities">
               <span id="utilities">Utilities</span>
@@ -168,12 +173,16 @@
         <dd>Optional border widths and corner radii.</dd>
         <dt><code>bootstrap-custom-utilities.min.css</code></dt>
         <dd>Responsive gutters, stacks, gaps and other utilities.</dd>
-        <dt><code>bootstrap-custom-components.min.css</code></dt>
-        <dd>Floating labels, sticky table cells, fullscreen dialogs and other component styles.</dd>
+        <dt><code>bootstrap-custom-containers.min.css</code></dt>
+        <dd>Card columns and filter layouts that respond to the available width in each panel.</dd>
+        <dt><code>bootstrap-custom-forms.min.css</code></dt>
+        <dd>Floating labels for form controls.</dd>
+        <dt><code>bootstrap-custom-tables.min.css</code></dt>
+        <dd>Sticky headers, sticky columns and table utilities.</dd>
       </dl>
       <p>
-        The utility and component examples keep the original container width. Either stylesheet can be used
-        on its own with Bootstrap 4.6.2 from jsDelivr.
+        Each stylesheet works independently with Bootstrap 4.6.2 from jsDelivr. The components bundle includes
+        both the forms and tables styles. Load it once if you need the full set of components.
       </p>
       <a href="../examples/overlay.html">Try the gutters, accordion and fullscreen modal</a>
     </dialog>
@@ -186,7 +195,9 @@
       <link data-extension="overlay" rel="stylesheet" href="../dist/css/bootstrap-custom-overlay.min.css">
       <link data-extension="styles" rel="stylesheet" href="../dist/css/bootstrap-custom-styles.min.css">
       <link data-extension="utilities" rel="stylesheet" href="../dist/css/bootstrap-custom-utilities.min.css">
-      <link data-extension="components" rel="stylesheet" href="../dist/css/bootstrap-custom-components.min.css">
+      <link data-extension="containers" rel="stylesheet" href="../dist/css/bootstrap-custom-containers.min.css">
+      <link data-extension="forms" rel="stylesheet" href="../dist/css/bootstrap-custom-forms.min.css">
+      <link data-extension="tables" rel="stylesheet" href="../dist/css/bootstrap-custom-tables.min.css">
     </template>
     <template id="surface">
       <style>
@@ -257,6 +268,25 @@
         }
         [data-sample="stacks"] .hstack > div {
           padding-inline: clamp(12px, 3vw, 54px);
+        }
+        [data-sample="cards"] .bc-grid > div {
+          font-size: clamp(16px, 1.65vw, 28px);
+          color: #304a57;
+          background: #edf3f5;
+        }
+        [data-sample="cards"] strong {
+          font-size: 1.5em;
+          font-variant-numeric: tabular-nums;
+          color: #145e57;
+        }
+        [data-sample="cards"] h2 {
+          font-size: clamp(18px, 2vw, 32px);
+          color: #243b47;
+        }
+        [data-sample="filters"] .custom-select,
+        [data-sample="filters"] .btn {
+          height: auto;
+          font-size: clamp(16px, 2vw, 32px);
         }
         /* Keep text legible when the preview is scaled to a narrow pane. */
         [data-sample="labels"],

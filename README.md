@@ -7,7 +7,7 @@
 <h3 align="center">Bootstrap Custom</h3>
 
 <p align="center">
-  Three extra breakpoints, responsive utilities and optional component styles for Bootstrap 4.6.x.
+  Extra breakpoints, container queries, responsive utilities and optional components for Bootstrap 4.6.x.
   <br>
   <a href="https://bensitu.github.io/bootstrap-custom/"><strong>Compare layouts, utilities and components »</strong></a>
   <br>
@@ -64,7 +64,7 @@ Add `container-xxl` alongside `container` to widen a section on large screens. T
 
 ## What's included
 
-Choose **one** responsive stylesheet. Both provide the same grid, utilities and components, and both keep `.container-fluid` fluid.
+For extra viewport breakpoints, choose **one** responsive stylesheet. Both provide the same grid, utilities and components, and both keep `.container-fluid` fluid.
 
 | Stylesheet | Container behavior |
 | --- | --- |
@@ -73,12 +73,15 @@ Choose **one** responsive stylesheet. Both provide the same grid, utilities and 
 
 ### Optional stylesheets
 
-Both ZIPs include these files starting with **v1.3.0**. You can load either stylesheet directly after Bootstrap 4.6.x or after the overlay. Both work with the original Bootstrap 4 plugins and require no extra JavaScript.
+Both ZIPs include the following options. Load just the styles you need after Bootstrap 4.6.x or the overlay. No additional JavaScript is required.
 
 | Stylesheet | Examples |
 | --- | --- |
+| [bootstrap-custom-containers.min.css](dist/css/bootstrap-custom-containers.min.css) | Let [order cards](https://bensitu.github.io/bootstrap-custom/#cards) and [filters](https://bensitu.github.io/bootstrap-custom/#filters) respond to the width of a sidebar or main panel. |
 | [bootstrap-custom-utilities.min.css](dist/css/bootstrap-custom-utilities.min.css) | Use `row g-3` for [grid gutters](https://bensitu.github.io/bootstrap-custom/#gutters), `hstack gap-2` for [horizontal stacks](https://bensitu.github.io/bootstrap-custom/#stacks) or `ratio ratio-16x9` for media. |
 | [bootstrap-custom-components.min.css](dist/css/bootstrap-custom-components.min.css) | Use `modal-fullscreen-md-down` for small screens, `form-floating` for [floating labels](https://bensitu.github.io/bootstrap-custom/#labels) or `table-sticky-header` for [scrolling tables](https://bensitu.github.io/bootstrap-custom/#table). |
+
+**Need only one component?** Load its [individual stylesheet](docs/extensions.md#components). For example, [bootstrap-custom-tables.min.css](dist/css/bootstrap-custom-tables.min.css) adds sticky cells while leaving an AdminLTE site's button sizes intact.
 
 See the [class reference and examples](docs/extensions.md) or open the [working HTML example](examples/overlay.html).
 
@@ -148,6 +151,7 @@ For Dart Sass, use the `scss` folder from the full distribution. If your project
 @use "scss/bootstrap-custom-overlay";
 @use "scss/bootstrap-custom-styles";
 @use "scss/bootstrap-custom-utilities";
+@use "scss/bootstrap-custom-containers";
 @use "scss/bootstrap-custom-components";
 ```
 

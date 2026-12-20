@@ -42,10 +42,26 @@ async function checkAddons(page, check) {
   await sample('stacks', 'utilities', /hstack flex-wrap gap-2 gap-md-3 gap-xl-4/)
   await check('3 rows · 0px gap', '1 row · 24px gap', '3 rows to 1 row')
 
-  await sample('labels', 'components', /form-floating[\s\S]*placeholder=" "[\s\S]*for="owner"/)
-  await check('Labels below fields', 'Labels inside fields', 'Labels float on focus or input')
   const original = page.frameLocator('#base iframe')
   const extended = page.frameLocator('#custom iframe')
+  await sample('cards', 'containers', /bc-container[\s\S]*bc-grid bc-cols-sm-2 bc-cols-md-3[\s\S]*Sidebar/)
+  await check('Main 1 · Sidebar 1', 'Main 3 · Sidebar 1', '3 columns beside 1')
+  await page.click('[data-preset="SM"]')
+  await check('Main 1 · Sidebar 1', 'Main 2 · Sidebar 2', '2 columns in each panel')
+  await page.click('[data-preset="XS"]')
+  await check('Main 1 · Sidebar 1', 'Main 1 · Sidebar 1', 'Same layout at this width')
+  await sample('filters', 'containers', /bc-container[\s\S]*bc-stack bc-row-md[\s\S]*w-100 bc-w-md-auto/)
+  await check('Stacked controls', 'Stacked controls', '16px between controls')
+  await page.click('[data-preset="MD"]')
+  await check('Stacked controls', 'One row', 'Filter and reset in one row')
+  await original.getByLabel('Order status').selectOption('Packed')
+  assert.equal(await extended.getByLabel('Order status').inputValue(), 'Packed')
+  await extended.getByRole('button', { name: 'Reset filters' }).click()
+  assert.equal(await original.getByLabel('Order status').inputValue(), 'All orders')
+  assert.equal(await extended.getByLabel('Order status').inputValue(), 'All orders')
+  await page.click('[data-preset="XXXL"]')
+  await sample('labels', 'forms', /form-floating[\s\S]*placeholder=" "[\s\S]*for="owner"/)
+  await check('Labels below fields', 'Labels inside fields', 'Labels float on focus or input')
   const label = extended.locator('label[for="owner"]')
   const fontSize = () => label.evaluate(node => parseFloat(getComputedStyle(node).fontSize))
   const initial = await fontSize()
@@ -60,7 +76,7 @@ async function checkAddons(page, check) {
   await original.getByLabel('Owner').fill('')
   assert.equal(await fontSize(), initial)
 
-  await sample('table', 'components', /table-responsive[\s\S]*table-sticky-header[\s\S]*<tbody>/)
+  await sample('table', 'tables', /table-responsive[\s\S]*table-sticky-header[\s\S]*<tbody>/)
   await check('Header out of view', 'Header visible', 'Column headings stay visible')
   await original.getByRole('region').evaluate(region => {
     region.scrollTop = 0
@@ -121,7 +137,7 @@ async function test(browser) {
   assert.equal(overlay.language, 'en')
   assert.equal(original.markup, overlay.markup)
   assert.deepEqual(original.sheets, [css])
-  const extensions = ['overlay', 'styles', 'utilities', 'components']
+  const extensions = ['overlay', 'styles', 'utilities', 'containers', 'forms', 'tables']
   assert.deepEqual(overlay.sheets, [css, ...extensions.map(name => base + 'dist/css/bootstrap-custom-' + name + '.min.css')])
   assert.equal(await page.locator('#difference').textContent(), '396px less vertical space')
   assert.equal(await page.locator('[data-preset="XXXL"]').getAttribute('aria-pressed'), 'true')
@@ -177,7 +193,7 @@ async function test(browser) {
     await page.getByText('CSS unavailable', { exact: true }).waitFor()
     assert.equal(await page.locator('#copy').isDisabled(), true)
   }
-  console.log('Verified seven Pages comparisons, add-on interactions, direct links and copied HTML.')
+  console.log('Verified nine Pages comparisons, add-on interactions, direct links and copied HTML.')
 }
 
 forEachBrowser(test).catch(error => {

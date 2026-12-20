@@ -555,7 +555,7 @@ dialog button {
   color: #0e534c;
   background: var(--soft);
 }
-@media (min-width: 761px) and (max-width: 1040px) {
+@media (min-width: 761px) and (max-width: 1199px) {
   .summary {
     justify-content: space-between;
     width: 100%;
