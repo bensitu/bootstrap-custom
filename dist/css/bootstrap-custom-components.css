@@ -255,6 +255,7 @@
     margin: 0;
     overflow: hidden;
     font-size: 0.8125rem;
+    color: var(--bc-floating-color, #495057);
     text-overflow: ellipsis;
     white-space: nowrap;
     pointer-events: none;
@@ -287,8 +288,9 @@
     font-size: 1rem;
   }
   .accordion-item {
-    background-color: #fff;
-    border: 1px solid #dee2e6;
+    color: var(--bc-accordion-color, #212529);
+    background-color: var(--bc-accordion-bg, #fff);
+    border: 1px solid var(--bc-accordion-border, #dee2e6);
   }
   .accordion-item + .accordion-item {
     border-top: 0;
@@ -316,9 +318,9 @@
     width: 100%;
     padding: 0.875rem 1rem;
     font-size: 1rem;
-    color: inherit;
+    color: var(--bc-accordion-color, #212529);
     text-align: start;
-    background-color: transparent;
+    background-color: var(--bc-accordion-bg, #fff);
     border: 0;
   }
   .accordion-button::after {
@@ -337,7 +339,8 @@
     transform: rotate(45deg);
   }
   .accordion-button[aria-expanded=true] {
-    background-color: #f8f9fa;
+    color: var(--bc-accordion-active-color, var(--bc-accordion-color, #212529));
+    background-color: var(--bc-accordion-active-bg, var(--bc-accordion-bg, #f8f9fa));
   }
   .accordion-button[aria-expanded=true]::after {
     -webkit-transform: rotate(225deg);
@@ -346,16 +349,16 @@
   .accordion-body {
     padding: 1rem;
   }
-  .btn-xs,
-  .btn-group-xs > .btn {
+  .btn-xs:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)),
+  .btn-group-xs > .btn:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)) {
     min-height: 24px;
     padding: 0.125rem 0.375rem;
     font-size: 0.75rem;
     line-height: 1.5;
     border-radius: 0.2rem;
   }
-  .btn-xl,
-  .btn-group-xl > .btn {
+  .btn-xl:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)),
+  .btn-group-xl > .btn:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)) {
     padding: 0.75rem 1.5rem;
     font-size: 1.5rem;
     line-height: 1.5;
@@ -406,7 +409,7 @@
   }
   .focus-ring:focus,
   .accordion-button:focus {
-    outline: 3px solid #007bff;
+    outline: 3px solid var(--bc-focus-color, #007bff);
     outline-offset: 2px;
   }
 }
@@ -421,68 +424,67 @@
   .table-sticky-footer,
   .table-sticky-first-column,
   .table-sticky-last-column {
-    --bc-table-surface: #fff;
+    --bc-cell-color: #212529;
+    --bc-cell-bg: #fff;
+    --bc-stripe-bg: rgb(95%, 95%, 95%);
+    --bc-hover-bg: rgb(92.5%, 92.5%, 92.5%);
   }
   .table-sticky-header.table-striped > tbody > tr:nth-of-type(odd),
   .table-sticky-footer.table-striped > tbody > tr:nth-of-type(odd),
   .table-sticky-first-column.table-striped > tbody > tr:nth-of-type(odd),
   .table-sticky-last-column.table-striped > tbody > tr:nth-of-type(odd) {
-    --bc-table-surface: rgb(95%, 95%, 95%);
+    --bc-row-bg: var(--bc-table-striped-bg, var(--bc-table-surface, var(--bc-stripe-bg)));
   }
   .table-sticky-header.table-hover > tbody > tr:hover,
   .table-sticky-footer.table-hover > tbody > tr:hover,
   .table-sticky-first-column.table-hover > tbody > tr:hover,
   .table-sticky-last-column.table-hover > tbody > tr:hover {
-    --bc-table-surface: rgb(92.5%, 92.5%, 92.5%);
+    --bc-row-bg: var(--bc-table-hover-bg, var(--bc-table-surface, var(--bc-hover-bg)));
   }
   .table-sticky-header.table-dark,
   .table-sticky-footer.table-dark,
   .table-sticky-first-column.table-dark,
   .table-sticky-last-column.table-dark {
-    --bc-table-surface: #343a40;
-  }
-  .table-sticky-header.table-dark.table-striped > tbody > tr:nth-of-type(odd),
-  .table-sticky-footer.table-dark.table-striped > tbody > tr:nth-of-type(odd),
-  .table-sticky-first-column.table-dark.table-striped > tbody > tr:nth-of-type(odd),
-  .table-sticky-last-column.table-dark.table-striped > tbody > tr:nth-of-type(odd) {
-    --bc-table-surface: rgb(24.3725490196%, 26.6078431373%, 28.8431372549%);
-  }
-  .table-sticky-header.table-dark.table-hover > tbody > tr:hover,
-  .table-sticky-footer.table-dark.table-hover > tbody > tr:hover,
-  .table-sticky-first-column.table-dark.table-hover > tbody > tr:hover,
-  .table-sticky-last-column.table-dark.table-hover > tbody > tr:hover {
-    --bc-table-surface: rgb(26.362745098%, 28.5392156863%, 30.7156862745%);
+    --bc-cell-color: #fff;
+    --bc-cell-bg: #343a40;
+    --bc-stripe-bg: rgb(24.3725490196%, 26.6078431373%, 28.8431372549%);
+    --bc-hover-bg: rgb(26.362745098%, 28.5392156863%, 30.7156862745%);
   }
   .table-sticky-header > .thead-light,
   .table-sticky-footer > .thead-light,
   .table-sticky-first-column > .thead-light,
   .table-sticky-last-column > .thead-light {
-    --bc-table-surface: #e9ecef;
+    --bc-cell-color: #495057;
+    --bc-cell-bg: #e9ecef;
   }
   .table-sticky-header > .thead-dark,
   .table-sticky-footer > .thead-dark,
   .table-sticky-first-column > .thead-dark,
   .table-sticky-last-column > .thead-dark {
-    --bc-table-surface: #343a40;
+    --bc-cell-color: #fff;
+    --bc-cell-bg: #343a40;
   }
   .table-sticky-header > thead > tr > * {
     position: -webkit-sticky;
     position: sticky;
-    background-color: var(--bc-table-surface, #fff);
+    color: var(--bc-table-color, var(--bc-cell-color));
+    background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
     top: 0;
     z-index: 2;
   }
   .table-sticky-footer > tfoot > tr > * {
     position: -webkit-sticky;
     position: sticky;
-    background-color: var(--bc-table-surface, #fff);
+    color: var(--bc-table-color, var(--bc-cell-color));
+    background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
     bottom: 0;
     z-index: 2;
   }
   .table-sticky-first-column > * > tr > :first-child {
     position: -webkit-sticky;
     position: sticky;
-    background-color: var(--bc-table-surface, #fff);
+    color: var(--bc-table-color, var(--bc-cell-color));
+    background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
     inset-inline-start: 0;
     z-index: 1;
   }
@@ -492,7 +494,8 @@
   .table-sticky-last-column > * > tr > :last-child {
     position: -webkit-sticky;
     position: sticky;
-    background-color: var(--bc-table-surface, #fff);
+    color: var(--bc-table-color, var(--bc-cell-color));
+    background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
     inset-inline-end: 0;
     z-index: 1;
   }

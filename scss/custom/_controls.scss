@@ -25,6 +25,7 @@
       margin: 0;
       overflow: hidden;
       font-size: .8125rem;
+      color: var(--bc-floating-color, #{$input-color});
       text-overflow: ellipsis;
       white-space: nowrap;
       pointer-events: none;
@@ -41,8 +42,9 @@
 
 @mixin accordion() {
   .accordion-item {
-    background-color: $body-bg;
-    border: $border-width solid $border-color;
+    color: var(--bc-accordion-color, #{$body-color});
+    background-color: var(--bc-accordion-bg, #{$body-bg});
+    border: $border-width solid var(--bc-accordion-border, #{$border-color});
 
     + .accordion-item { border-top: 0; }
   }
@@ -64,9 +66,9 @@
     width: 100%;
     padding: .875rem 1rem;
     font-size: $font-size-base;
-    color: inherit;
+    color: var(--bc-accordion-color, #{$body-color});
     text-align: start;
-    background-color: transparent;
+    background-color: var(--bc-accordion-bg, #{$body-bg});
     border: 0;
 
     &::after {
@@ -82,7 +84,8 @@
     }
 
     &[aria-expanded="true"] {
-      background-color: $gray-100;
+      color: var(--bc-accordion-active-color, var(--bc-accordion-color, #{$body-color}));
+      background-color: var(--bc-accordion-active-bg, var(--bc-accordion-bg, #{$gray-100}));
 
       &::after { transform: rotate(225deg); }
     }
@@ -95,14 +98,14 @@
   @include floating();
   @include accordion();
 
-  .btn-xs,
-  .btn-group-xs > .btn {
+  .btn-xs:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)),
+  .btn-group-xs > .btn:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)) {
     min-height: 24px;
     @include button-size(.125rem, .375rem, .75rem, 1.5, $btn-border-radius-sm);
   }
 
-  .btn-xl,
-  .btn-group-xl > .btn {
+  .btn-xl:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)),
+  .btn-group-xl > .btn:not(:where(.bc-preserve-buttons, .bc-preserve-buttons *)) {
     @include button-size(.75rem, 1.5rem, 1.5rem, 1.5, $btn-border-radius-lg);
   }
 
@@ -137,7 +140,7 @@
 
   .focus-ring:focus,
   .accordion-button:focus {
-    outline: 3px solid $primary;
+    outline: 3px solid var(--bc-focus-color, #{$primary});
     outline-offset: 2px;
   }
 

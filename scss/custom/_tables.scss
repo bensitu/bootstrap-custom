@@ -3,7 +3,8 @@
 
 @mixin sticky-surface() {
   position: sticky;
-  background-color: var(--bc-table-surface, #{$body-bg});
+  color: var(--bc-table-color, var(--bc-cell-color));
+  background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
 }
 
 @mixin sticky() {
@@ -12,30 +13,34 @@
   .table-sticky-footer,
   .table-sticky-first-column,
   .table-sticky-last-column {
-    --bc-table-surface: #{$body-bg};
+    --bc-cell-color: #{$body-color};
+    --bc-cell-bg: #{$body-bg};
+    --bc-stripe-bg: #{color.mix($black, $body-bg, 5%)};
+    --bc-hover-bg: #{color.mix($black, $body-bg, 7.5%)};
 
     &.table-striped > tbody > tr:nth-of-type(#{$table-striped-order}) {
-      --bc-table-surface: #{color.mix($black, $body-bg, 5%)};
+      --bc-row-bg: var(--bc-table-striped-bg, var(--bc-table-surface, var(--bc-stripe-bg)));
     }
 
     &.table-hover > tbody > tr:hover {
-      --bc-table-surface: #{color.mix($black, $body-bg, 7.5%)};
+      --bc-row-bg: var(--bc-table-hover-bg, var(--bc-table-surface, var(--bc-hover-bg)));
     }
 
     &.table-dark {
-      --bc-table-surface: #{$table-dark-bg};
-
-      &.table-striped > tbody > tr:nth-of-type(#{$table-striped-order}) {
-        --bc-table-surface: #{color.mix($white, $table-dark-bg, 5%)};
-      }
-
-      &.table-hover > tbody > tr:hover {
-        --bc-table-surface: #{color.mix($white, $table-dark-bg, 7.5%)};
-      }
+      --bc-cell-color: #{$table-dark-color};
+      --bc-cell-bg: #{$table-dark-bg};
+      --bc-stripe-bg: #{color.mix($white, $table-dark-bg, 5%)};
+      --bc-hover-bg: #{color.mix($white, $table-dark-bg, 7.5%)};
     }
 
-    > .thead-light { --bc-table-surface: #{$table-head-bg}; }
-    > .thead-dark { --bc-table-surface: #{$table-dark-bg}; }
+    > .thead-light {
+      --bc-cell-color: #{$table-head-color};
+      --bc-cell-bg: #{$table-head-bg};
+    }
+    > .thead-dark {
+      --bc-cell-color: #{$table-dark-color};
+      --bc-cell-bg: #{$table-dark-bg};
+    }
   }
 
   .table-sticky-header > thead > tr > * {

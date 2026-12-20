@@ -10,6 +10,7 @@
     "build": "node build.js",
     "lint": "eslint *.js && stylelint \"../../scss/bootstrap-custom-*.scss\" \"../../scss/custom/**/*.scss\" --config .stylelintrc.js",
     "test": "node test.js",
+    "test:themes": "node test-themes.js",
     "test:upstream": "node test.js --upstream && node test-cdn.js",
     "test:cdn": "node test-cdn.js --live"
   },
@@ -23,6 +24,7 @@
     "bootstrap-460": "npm:bootstrap@4.6.0",
     "bootstrap-461": "npm:bootstrap@4.6.1",
     "bootstrap-462": "npm:bootstrap@4.6.2",
+    "bootswatch": "4.6.2",
     "eslint": "8.57.1",
     "jquery": "3.5.1",
     "playwright": "1.66.0",
