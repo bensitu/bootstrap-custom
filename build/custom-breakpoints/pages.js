@@ -1,9 +1,12 @@
 'use strict'
 
 const assert = require('node:assert/strict')
+const { createHash } = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 const { version } = require('./package.json')
+const { files } = require('../../dist/integrity.json')
+const upstream = require('./cdn-integrity.json')
 
 const root = path.resolve(__dirname, '../..')
 const output = path.join(root, '.cache/pages')
@@ -16,21 +19,49 @@ const assets = [
   })
 ]
 
+// Only the deployed HTML uses integrity attributes for relative URLs.
+// The downloadable examples remain usable from a local filesystem.
+function stageHTML(source, destination) {
+  const html = source.replace(/<(?:link|script)\b[^>]*?\b(?:href|src)="([^"]+)"[^>]*>/g, (tag, url) => {
+    const cdn = 'https://cdn.jsdelivr.net/npm/'
+    if (url.startsWith(cdn)) {
+      const digest = upstream[url.slice(cdn.length)]
+      assert.ok(digest && tag.includes(`integrity="${digest}"`) && tag.includes('crossorigin="anonymous"'),
+        `Unrecognized CDN tag: ${url}`)
+      return tag
+    }
+    assert.ok(!/^(?:[a-z]+:|\/)/i.test(url), `Expected a relative Pages URL: ${url}`)
+    const target = path.resolve(path.dirname(destination), url)
+    const file = path.relative(output, target).split(path.sep).join('/')
+    assert.ok(!file.startsWith('..') && !path.isAbsolute(file), `Invalid Pages reference: ${url}`)
+    const digest = 'sha384-' + createHash('sha384').update(fs.readFileSync(target)).digest('base64')
+    if (file.startsWith('dist/')) {
+      assert.equal(digest, files[file.slice(5)], `Stale asset: ${file}`)
+    }
+    return tag.slice(0, -1) + ` integrity="${digest}">`
+  })
+  fs.writeFileSync(destination, html)
+}
+
 function build() {
   fs.mkdirSync(output, { recursive: true })
   // The source demo sits one level below the project root. Keep URLs relative on Pages.
   const html = fs.readFileSync(path.join(root, 'demo/index.html'), 'utf8')
   assert.ok(html.includes(`<small>v${version}</small>`), 'Update the demo version')
-  fs.writeFileSync(path.join(output, 'index.html'), html.replaceAll('href="../', 'href="./'))
   for (const file of ['demo.js', 'demo.css']) {
     fs.copyFileSync(path.join(root, 'demo', file), path.join(output, file))
   }
   for (const file of assets) {
     const destination = path.join(output, file)
     fs.mkdirSync(path.dirname(destination), { recursive: true })
-    fs.copyFileSync(path.join(root, file), destination)
+    if (!file.endsWith('.html')) {
+      fs.copyFileSync(path.join(root, file), destination)
+    }
   }
 
+  stageHTML(html.replaceAll('href="../', 'href="./'), path.join(output, 'index.html'))
+  const example = 'examples/overlay.html'
+  stageHTML(fs.readFileSync(path.join(root, example), 'utf8'), path.join(output, example))
   const actual = fs.readdirSync(output, { recursive: true, withFileTypes: true })
     .filter(entry => !entry.isDirectory())
     .map(entry => {

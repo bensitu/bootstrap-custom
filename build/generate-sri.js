@@ -17,7 +17,7 @@ const assets = {
   js: ['bootstrap', 'bootstrap.bundle']
 }
 
-// Hash the exact local bytes. The CDN URLs in config.yml use separate upstream hashes.
+// Hash the exact local bytes. Published CDN files have their own pinned digests.
 const files = {}
 for (const [type, names] of Object.entries(assets)) {
   for (const name of names) {

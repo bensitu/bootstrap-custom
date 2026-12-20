@@ -10,7 +10,10 @@ const { files, version, bootstrap } = require('../../dist/integrity.json')
 const root = path.resolve(__dirname, '../..')
 const read = file => fs.readFileSync(path.join(root, file), 'utf8')
 const hash = file => 'sha384-' + crypto.createHash('sha384').update(fs.readFileSync(path.join(root, file))).digest('base64')
-const docs = '/docs/4.6/dist/'
+const { output } = require('./pages')
+const upstream = require('./cdn-integrity.json')
+const { metadata } = require('./release-package')
+const cdn = 'https://cdn.jsdelivr.net/npm/'
 
 function checkMaps() {
   const assets = Object.keys(files).map(file => 'dist/' + file)
@@ -41,38 +44,68 @@ function checkMaps() {
   console.log(`Verified ${assets.length} source maps and their embedded sources.`)
 }
 
-function checkDocs() {
-  const latest = read('CHANGELOG.md').match(/^## \[(\d+\.\d+\.\d+)\](?: - \d{4}-\d{2}-\d{2})?\r?$/m)
-  assert.equal(latest && latest[1], version, 'Latest changelog entry')
+function checkDistribution() {
+  const workspace = require('../../package.json')
+  assert.equal(workspace.private, true)
+  assert.equal(workspace.name, 'bootstrap-custom-workspace')
+  assert.equal(metadata().tag, 'v' + version)
+  assert.equal(workspace.devDependencies.bootstrap, bootstrap)
   assert.equal(require('../../node_modules/bootstrap/package.json').version, bootstrap)
-  const config = read('config.yml')
-  const upstream = {
-    css: 'bootstrap/dist/css/bootstrap.min.css',
-    js: 'bootstrap/dist/js/bootstrap.min.js',
-    js_bundle: 'bootstrap/dist/js/bootstrap.bundle.min.js',
-    jquery: 'jquery/dist/jquery.slim.min.js',
-    popper: 'popper.js/dist/umd/popper.min.js'
-  }
-  for (const [key, file] of Object.entries(upstream)) {
-    const digest = config.match(new RegExp(`^ +${key}_hash: +"([^"]+)"`, 'm'))
-    assert.equal(digest && digest[1], hash('node_modules/' + file), `CDN hash for ${file}`)
-  }
   for (const [file, digest] of Object.entries(files)) {
-    assert.equal(hash('_site' + docs + file), digest, `Stale documentation asset: ${file}`)
+    assert.equal(hash('dist/' + file), digest, 'Stale distribution asset: ' + file)
   }
-  const pages = fs.readdirSync(path.join(root, '_site'), { recursive: true }).filter(file => file.endsWith('.html'))
+  const expected = [
+    'bootstrap/dist/css/bootstrap.min.css',
+    'bootstrap/dist/js/bootstrap.min.js',
+    'bootstrap/dist/js/bootstrap.bundle.min.js',
+    'jquery/dist/jquery.slim.min.js',
+    'popper.js/dist/umd/popper.min.js'
+  ]
+  for (const file of expected) {
+    const [pkg, ...parts] = file.split('/')
+    const installed = JSON.parse(read(`node_modules/${pkg}/package.json`))
+    const url = pkg + '@' + installed.version + '/' + parts.join('/')
+    assert.equal(upstream[url], hash('node_modules/' + file), 'CDN hash for ' + url)
+    if (file.endsWith('.css')) {
+      const readme = read('README.md')
+      assert.ok(readme.includes(cdn + url) && readme.includes(upstream[url]), 'Check the README CDN example')
+    }
+  }
+  assert.equal(Object.keys(upstream).length, expected.length)
+  console.log('Verified release metadata, local assets and five pinned CDN hashes.')
+}
+
+async function checkPages(page) {
   let references = 0
-  for (const file of pages) {
-    const html = read('_site/' + file)
-    for (const [tag, asset] of html.matchAll(/<(?:link|script) [^>]*?(?:src|href)="\/docs\/4\.6\/dist\/([^"]+)"[^>]*>/g)) {
-      const digest = tag.match(/ integrity="([^"]+)"/)
-      assert.ok(digest && files[asset] && digest[1].replace(/&#43;/g, '+') === files[asset],
-        `Incorrect local integrity attribute in ${file}: ${asset}`)
+  for (const file of ['index.html', 'examples/overlay.html']) {
+    const html = fs.readFileSync(path.join(output, file), 'utf8')
+    // The comparison frames load stylesheets from an inert template.
+    const tags = await page.evaluate(source => {
+      const doc = new DOMParser().parseFromString(source, 'text/html')
+      const roots = [doc, ...Array.from(doc.querySelectorAll('template'), el => el.content)]
+      return roots.flatMap(root => Array.from(root.querySelectorAll('script[src], link[rel="stylesheet"]'), el => ({
+        url: el.getAttribute('href') || el.getAttribute('src'),
+        digest: el.getAttribute('integrity'),
+        crossorigin: el.getAttribute('crossorigin')
+      })))
+    }, html)
+    assert.ok(tags.length > 0, 'Empty page: ' + file)
+    for (const { url, digest, crossorigin } of tags) {
+      const target = new URL(url, 'https://pages.test/' + file)
+      if (target.origin === 'https://pages.test') {
+        const source = target.pathname.slice(1)
+        const local = source.startsWith('demo.') ? 'demo/' + source : source
+        assert.equal(hash(path.relative(root, path.join(output, source))), hash(local), 'Wrong Pages file: ' + url)
+        assert.equal(digest, hash(local), 'Missing or stale integrity attribute: ' + url)
+      } else {
+        assert.ok(url.startsWith(cdn) && Object.hasOwn(upstream, url.slice(cdn.length)), 'Unexpected CDN file: ' + url)
+        assert.equal(digest, upstream[url.slice(cdn.length)], 'Incorrect CDN integrity: ' + url)
+        assert.equal(crossorigin, 'anonymous')
+      }
       references++
     }
   }
-  assert.ok(references > 0)
-  console.log(`Checked ${references} local references across ${pages.length} pages and five pinned CDN hashes.`)
+  console.log('Verified ' + references + ' stylesheet and script references in the staged Pages demo and example.')
 }
 
 async function smokeTest() {
@@ -86,19 +119,19 @@ async function smokeTest() {
         errors.push(message.text())
       }
     })
-    // Use the generated tags verbatim and serve the locked bytes without contacting a CDN.
-    const html = read('_site/index.html')
-    const css = html.match(/<link href="\/docs\/4\.6\/dist\/css\/bootstrap\.min\.css"[^>]*>/)[0]
-    const jquery = html.match(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/jquery@[^"]+"[^>]*><\/script>/)[0]
-    const bundle = html.match(/<script src="\/docs\/4\.6\/dist\/js\/bootstrap\.bundle\.min\.js"[^>]*><\/script>/)[0]
-    const extensions = ['breakpoints', 'styles', 'utilities', 'components'].map(name => {
-      const file = `css/bootstrap-custom-${name}.min.css`
-      return `<link rel="stylesheet" href="${docs}${file}" integrity="${files[file]}">`
+    await checkPages(page)
+    const jquery = read('examples/overlay.html').match(/<script src="https:[^"]+jquery@[^"]+"[^>]*><\/script>/)[0]
+    const bundle = '<script src="/dist/js/bootstrap.bundle.min.js" integrity="' + files['js/bootstrap.bundle.min.js'] + '"></script>'
+    const sheets = ['bootstrap', 'bootstrap-custom-breakpoints', 'bootstrap-custom-styles',
+      'bootstrap-custom-utilities', 'bootstrap-custom-components', 'bootstrap-custom-containers']
+    const css = sheets.map(name => {
+      const file = 'css/' + name + '.min.css'
+      return '<link rel="stylesheet" href="/dist/' + file + '" integrity="' + files[file] + '">'
     }).join('')
     await page.route('**/*', route => {
       const url = new URL(route.request().url())
       if (url.href === 'https://release.test/') {
-        return route.fulfill({ contentType: 'text/html', body: `<!doctype html>${css}${extensions}
+        return route.fulfill({ contentType: 'text/html', body: `<!doctype html>${css}
           <main class="container hstack gap-2"><button type="button" class="btn btn-primary rounded-3 btn-xs"
           data-toggle="button" aria-pressed="false">Toggle</button></main>${jquery}${bundle}` })
       }
@@ -106,9 +139,9 @@ async function smokeTest() {
         return route.fulfill({ path: path.join(root, 'node_modules/jquery/dist/jquery.slim.min.js'),
           headers: { 'Access-Control-Allow-Origin': '*' } })
       }
-      if (url.origin === 'https://release.test' && url.pathname.startsWith(docs) &&
-          Object.hasOwn(files, url.pathname.slice(docs.length))) {
-        return route.fulfill({ path: path.join(root, '_site', url.pathname) })
+      if (url.origin === 'https://release.test' && url.pathname.startsWith('/dist/') &&
+          Object.hasOwn(files, url.pathname.slice('/dist/'.length))) {
+        return route.fulfill({ path: path.join(root, url.pathname) })
       }
       return route.abort()
     })
@@ -129,7 +162,7 @@ async function smokeTest() {
 }
 
 checkMaps()
-checkDocs()
+checkDistribution()
 smokeTest().catch(error => {
   console.error(error)
   process.exitCode = 1
