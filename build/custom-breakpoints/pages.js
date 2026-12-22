@@ -10,6 +10,7 @@ const upstream = require('./cdn-integrity.json')
 
 const root = path.resolve(__dirname, '../..')
 const output = path.join(root, '.cache/pages')
+const demoFiles = ['demo.js', 'demo.css', 'logo.svg']
 const assets = [
   'LICENSE',
   'examples/overlay.html',
@@ -34,6 +35,10 @@ function stageHTML(source, destination) {
     const target = path.resolve(path.dirname(destination), url)
     const file = path.relative(output, target).split(path.sep).join('/')
     assert.ok(!file.startsWith('..') && !path.isAbsolute(file), `Invalid Pages reference: ${url}`)
+    if (tag.startsWith('<link') && tag.includes('rel="icon"')) {
+      assert.equal(file, 'logo.svg', `Unexpected demo icon: ${url}`)
+      return tag
+    }
     const digest = 'sha384-' + createHash('sha384').update(fs.readFileSync(target)).digest('base64')
     if (file.startsWith('dist/')) {
       assert.equal(digest, files[file.slice(5)], `Stale asset: ${file}`)
@@ -48,7 +53,7 @@ function build() {
   // The source demo sits one level below the project root. Keep URLs relative on Pages.
   const html = fs.readFileSync(path.join(root, 'demo/index.html'), 'utf8')
   assert.ok(html.includes(`<small>v${version}</small>`), 'Update the demo version')
-  for (const file of ['demo.js', 'demo.css']) {
+  for (const file of demoFiles) {
     fs.copyFileSync(path.join(root, 'demo', file), path.join(output, file))
   }
   for (const file of assets) {
@@ -68,7 +73,7 @@ function build() {
       assert.ok(entry.isFile(), `Unexpected link in Pages artifact: ${entry.name}`)
       return path.relative(output, path.join(entry.parentPath, entry.name)).split(path.sep).join('/')
     })
-  assert.deepEqual(actual.sort(), ['index.html', 'demo.js', 'demo.css', ...assets].sort())
+  assert.deepEqual(actual.sort(), ['index.html', ...demoFiles, ...assets].sort())
   console.log(`Prepared ${actual.length} files for GitHub Pages in .cache/pages`)
 }
 

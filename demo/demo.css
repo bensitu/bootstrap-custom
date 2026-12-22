@@ -87,15 +87,8 @@ header .shell {
   font-weight: 650;
   letter-spacing: -.55px;
 }
-.brand b {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 32px;
-  font: 600 23px/1 "Segoe UI", sans-serif;
-  color: #fff;
-  background: var(--ink);
-  border-radius: 6px;
+.brand img {
+  flex: none;
 }
 .brand small {
   padding: 4px 7px;
@@ -624,10 +617,9 @@ dialog button {
     padding: 5px;
     font-size: 13px;
   }
-  .brand b {
+  .brand img {
     width: 29px;
-    height: 28px;
-    font-size: 20px;
+    height: 29px;
   }
   .presets {
     grid-template-columns: repeat(4, 1fr);

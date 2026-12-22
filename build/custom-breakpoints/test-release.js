@@ -40,7 +40,7 @@ test('pack only distributable files from the exact commit', () => {
   const distribution = Object.keys(manifest).flatMap(file => [`dist/${file}`, `dist/${file}.map`])
   const expectedFull = [
     'LICENSE', 'README.md', 'CHANGELOG.md', 'docs/extensions.md', 'examples/overlay.html',
-    'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'dist/integrity.json', ...distribution, ...sass
+    'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'demo/logo.svg', 'dist/integrity.json', ...distribution, ...sass
   ]
   assert.deepEqual(full.sort(), expectedFull.map(file => `${prefix}/${file}`).sort())
   for (const name of modules) {

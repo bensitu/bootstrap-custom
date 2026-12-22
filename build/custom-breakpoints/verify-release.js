@@ -76,6 +76,8 @@ function checkDistribution() {
 }
 
 async function checkPages(page) {
+  assert.ok(read('README.md').includes('src="demo/logo.svg"'), 'Missing README logo')
+  assert.equal(hash(path.relative(root, path.join(output, 'logo.svg'))), hash('demo/logo.svg'), 'Wrong Pages logo')
   let references = 0
   for (const file of ['index.html', 'examples/overlay.html']) {
     const html = fs.readFileSync(path.join(output, file), 'utf8')

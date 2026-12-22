@@ -117,6 +117,10 @@ async function test(browser) {
     } })
   })
   await page.goto(base)
+  const logo = page.locator('.brand img')
+  await logo.evaluate(img => img.decode())
+  assert.equal(await logo.evaluate(img => img.currentSrc), base + 'logo.svg')
+  assert.equal(await page.locator('link[rel="icon"]').evaluate(link => link.href), base + 'logo.svg')
   const check = async (original, overlay, summary) => {
     await page.waitForFunction(([a, b, text]) =>
       document.querySelector('#base .stats').textContent.includes(a) &&

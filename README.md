@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://bensitu.github.io/bootstrap-custom/">
+    <img src="demo/logo.svg" alt="Bootstrap Custom demo" width="72" height="72">
+  </a>
+</p>
+
 <h1 align="center">Bootstrap Custom</h1>
 
 <p align="center">
