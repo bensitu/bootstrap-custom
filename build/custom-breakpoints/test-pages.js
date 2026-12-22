@@ -181,8 +181,10 @@ async function test(browser) {
   assert.deepEqual(await page.locator('#guide dt code').allTextContents(), extensions.map(name => 'bootstrap-custom-' + name + '.min.css'))
   await page.keyboard.press('Escape')
   await page.locator('#guide').waitFor({ state: 'hidden' })
+  // Open the deep link in a fresh document. Reloading immediately after a
+  // hash change can cancel Chrome's pending favicon request.
+  await page.goto('about:blank')
   await page.goto(base + '#table')
-  await page.reload()
   await check('Header out of view', 'Header visible', 'Column headings stay visible')
   assert.equal(await page.inputValue('#px'), '375')
   await page.click('#more')
