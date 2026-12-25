@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
+## [1.4.1]
+
+### Changed
+
+- The full ZIP now contains extension CSS, source maps and extension hashes in `dist/`. The Sass sources and standalone example remain available. The overlay ZIP keeps its existing stylesheet paths.
+- Aligned the example with the comparison demo and added a link back to the demo. The original and extended containers retain their own widths.
+
+### Removed
+
+- Removed the locally built Bootstrap CSS, grid, reboot, JavaScript bundles and their source maps from `dist/` and the full ZIP. Sites using these files should switch to Bootstrap 4.6.x from npm, a local installation or a CDN before upgrading. Use the integrity hashes for the selected files.
+
 ## [1.4.0] - 2026-12-22
 
 ### Added

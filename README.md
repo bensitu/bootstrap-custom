@@ -38,7 +38,9 @@
 Choose a ZIP under **Assets** in the [latest release](https://github.com/bensitu/bootstrap-custom/releases/latest).
 
 - **Overlay** (`*-overlay.zip`) contains the extension stylesheets and an example for existing Bootstrap 4.6.x sites. You choose which containers can grow beyond 1140px.
-- **Full distribution** (`*-dist.zip`) also includes the automatic container expansion option, a local build of Bootstrap 4.6.2 and the Sass sources.
+- **Full distribution** (`*-dist.zip`) also includes automatic container expansion, Sass sources, the comparison demo and integrity hashes for the extension stylesheets.
+
+Both ZIPs require Bootstrap 4.6.x. Starting with 1.4.1, neither ZIP includes compiled Bootstrap CSS or JavaScript.
 
 To use the overlay, copy `dist/css/bootstrap-custom-overlay.min.css` to your site and load it **after** Bootstrap. If you already use Bootstrap from npm, a local file or a CDN, keep your existing CSS and JavaScript and add only the second link.
 
@@ -163,7 +165,9 @@ For Dart Sass, use the `scss` folder from the full distribution. If your project
 
 ## Compatibility and support
 
-When using jsDelivr, keep the original URLs and `integrity` attributes for your Bootstrap version. The Bootstrap hashes in `dist/integrity.json` apply to the local build in the full distribution.
+**Upgrading from a previous full ZIP?** If your site uses that ZIP's Bootstrap files, such as `dist/css/bootstrap.min.css` or `dist/js/bootstrap.bundle.min.js`, switch those references to your own Bootstrap 4.6.x installation or the official CDN files before replacing the directory. This also applies to the standalone grid and reboot stylesheets. Keep the `bootstrap-custom-*` stylesheets after Bootstrap.
+
+If you already load Bootstrap from jsDelivr, keep its URLs and `integrity` attributes. When switching providers, use the hashes for the exact files you load. [`dist/integrity.json`](dist/integrity.json) contains SHA-384 hashes for the extension stylesheets only.
 
 Bootstrap Custom supports Bootstrap 4.6.0, 4.6.1 and 4.6.2. Bootstrap 4 has reached [end of life](https://getbootstrap.com/docs/4.6/end-of-life/). See the [Bootstrap 4.6 documentation](https://getbootstrap.com/docs/4.6/) for the original components and utilities.
 
@@ -173,4 +177,4 @@ For suspected vulnerabilities, follow the [security policy](https://github.com/b
 
 ## Copyright and license
 
-Bootstrap Custom is an independent project. It includes Bootstrap 4.6.2, copyright 2011–2022 Twitter, Inc. and the [Bootstrap Authors](https://github.com/twbs/bootstrap/graphs/contributors). Code is available under the [MIT License](LICENSE) and documentation under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Bootstrap Custom is an independent project. The full distribution includes Bootstrap 4.6.2 Sass sources, copyright 2011–2022 Twitter, Inc. and the [Bootstrap Authors](https://github.com/twbs/bootstrap/graphs/contributors). Code is available under the [MIT License](LICENSE) and documentation under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
