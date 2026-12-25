@@ -27,12 +27,12 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Compare original framework files with the v1.2.0 baseline
+      - name: Compare Bootstrap sources and internal plugins with the v1.2.0 baseline
         run: |
           git diff --exit-code 4825e933263649148a3a4a34241e4165cf72943a "$GITHUB_SHA" -- \
-            dist/css dist/js js/src js/dist js/index.js scss \
-            ':(exclude)dist/css/bootstrap-custom-*' ':(exclude)scss/bootstrap-custom-*' ':(exclude)scss/custom'
-      - name: Check extension version and changelog
+            js/src js/dist js/index.js scss \
+            ':(exclude)scss/bootstrap-custom-*' ':(exclude)scss/custom'
+      - name: Check extension distribution, version and changelog
         run: node -e "require('./build/custom-breakpoints/release-package').metadata()"
 
   ci:

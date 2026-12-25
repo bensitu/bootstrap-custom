@@ -2,12 +2,6 @@
   "version": "1.4.0",
   "bootstrap": "4.6.2",
   "files": {
-    "css/bootstrap.css": "sha384-MOeAKvhXNFjloXurH4+2Ul3zvKmC1XMivPOaxUB7jUkdRPEtWoO1hwZXGwPpMdhZ",
-    "css/bootstrap.min.css": "sha384-e9Qc8Y+uvPuMOmTvMCYHMexNKbYz5ZzsuFoqpE0nO+Hbcpk8/4LG+q6AmWO5UhPY",
-    "css/bootstrap-grid.css": "sha384-lcmVEW/ATpiKmX9yvuIP4AvEbeaDezhleIcLQ71lqYrlRBORKEaSz0KlzZ3t4vMN",
-    "css/bootstrap-grid.min.css": "sha384-q5gPawYkiz0cChc/77/dEoBAAAa8V+Vl/lrMzGDM9MERmvnKhjWj9kPMPAM+GKRj",
-    "css/bootstrap-reboot.css": "sha384-FT9yzpb4QPZs/6XAhcbm+SZDCmL5v0AUPpx1uXl2Vw+iUuaZ4YIiUYT3Fp3rr83l",
-    "css/bootstrap-reboot.min.css": "sha384-uxiEXHpjqsIXieQXf7xEJOLjda+wGVbdABsKTHCE6qoZ7jFIDIcW3vp1syJ3R4+g",
     "css/bootstrap-custom-breakpoints.css": "sha384-2ZH18PEwmpzFYRT+8lbBVk/GMiyOJzlD39DhBIdPCrw6ysgy1gyq9AVw7sGkXfaD",
     "css/bootstrap-custom-breakpoints.min.css": "sha384-VB0KAed1L92JRqB6wo310HaqHwhbvVO42zXMzFe3wEOiUxm/n+Sqb7X9UcItjlOb",
     "css/bootstrap-custom-overlay.css": "sha384-GtnRworPN/hsW60vo5QiJ1FEfwtTDFwknq/jLZSSzK9A+e0277N3AR0U2coI3Y5I",
@@ -33,10 +27,6 @@
     "css/bootstrap-custom-tables.css": "sha384-apyKCVSoiorm7V5w2vwLZnlGkVoUrZKibtbq8GU5XHrJ/s4kJIMe2wo48GU1+zlQ",
     "css/bootstrap-custom-tables.min.css": "sha384-DhrRTyxfqYAZy6ly1s/l+IJJid7fAKyrv5+Y885hb6/6nUmAhkG0W9iFDIZhIt7F",
     "css/bootstrap-custom-loading.css": "sha384-40ZOJFtTj1BPS2nVC6EQo0BrUodnp+0f2wz45NhBxInR/JjbqXPNaPVKpcx8GOWY",
-    "css/bootstrap-custom-loading.min.css": "sha384-b+sIN47U7Uk5p1iZizdbRsdB1pCgQTVbHsH/3lNgqt5YOyzr3aowFvka+vs0sYIa",
-    "js/bootstrap.js": "sha384-50inccn4N7gkZScq6V8kKuWueIykcQ52xCA7UtyZJ5f9KSEExTmjGR541F2fUytc",
-    "js/bootstrap.min.js": "sha384-MqyUTxhoUlNgRmhAcO3yfvh84p3sYm7lyjravclhynMXkmcbw4aAGMRhcDZE+EOd",
-    "js/bootstrap.bundle.js": "sha384-emjmnF/gTWCScC+YsiFPT1vZvBjdwmVYryZU1178ZNSKnkPrmNyVnUC/UCv93TZ6",
-    "js/bootstrap.bundle.min.js": "sha384-Q52AcUWh2Oo79HPYzebuFn6/PSgyrOWCr4rWm5MGKOwcfdmrn8G/PKD6csEaGKx7"
+    "css/bootstrap-custom-loading.min.css": "sha384-b+sIN47U7Uk5p1iZizdbRsdB1pCgQTVbHsH/3lNgqt5YOyzr3aowFvka+vs0sYIa"
   }
 }

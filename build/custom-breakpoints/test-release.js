@@ -7,6 +7,7 @@ const os = require('node:os')
 const path = require('node:path')
 const { test, after } = require('node:test')
 const draft = require('./draft-release')
+const { checkDistribution } = require('./distribution')
 const { metadata, pack, releaseNotes, sha256, verifiedAssets } = require('./release-package')
 
 const { tag } = metadata()
@@ -38,19 +39,37 @@ test('pack only distributable files from the exact commit', () => {
   const sass = execFileSync('git', ['ls-tree', '-r', '--name-only', sha, '--', 'scss'], { cwd: root, encoding: 'utf8' })
     .trim().split(/\r?\n/).filter(file => file.endsWith('.scss'))
   const { files: manifest } = require('../../dist/integrity.json')
-  const distribution = Object.keys(manifest).flatMap(file => [`dist/${file}`, `dist/${file}.map`])
+  const css = ['breakpoints', ...modules].flatMap(name =>
+    ['css', 'min.css'].map(suffix => `css/bootstrap-custom-${name}.${suffix}`))
+  assert.deepEqual(Object.keys(manifest).sort(), css.sort())
+  const distribution = css.flatMap(file => [`dist/${file}`, `dist/${file}.map`])
   const expectedFull = [
     'LICENSE', 'README.md', 'CHANGELOG.md', 'docs/extensions.md', ...example,
     'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'dist/integrity.json', ...distribution, ...sass
   ]
   assert.deepEqual(full.sort(), expectedFull.map(file => `${prefix}/${file}`).sort())
-  for (const name of modules) {
+  for (const name of ['breakpoints', ...modules]) {
     assert.ok(sass.includes(`scss/bootstrap-custom-${name}.scss`))
   }
   const copy = path.join(temp, 'tampered')
   fs.cpSync(directory, copy, { recursive: true })
   fs.appendFileSync(path.join(copy, files[0].name), 'bad')
   assert.throws(() => verifiedAssets(copy, tag), /checksum mismatch/)
+})
+
+test('reject stale framework files and incomplete extension builds', () => {
+  const directory = path.join(temp, 'dist')
+  fs.cpSync(path.resolve(__dirname, '../../dist'), directory, { recursive: true })
+  checkDistribution(directory)
+  fs.mkdirSync(path.join(directory, 'js'), { recursive: true })
+  for (const extra of ['css/bootstrap.min.css', 'js/bootstrap.bundle.js', 'js/bootstrap.js.map']) {
+    const file = path.join(directory, extra)
+    fs.writeFileSync(file, '')
+    assert.throws(() => checkDistribution(directory), /Unexpected or missing files/)
+    fs.unlinkSync(file)
+  }
+  fs.unlinkSync(path.join(directory, 'css/bootstrap-custom-overlay.min.css.map'))
+  assert.throws(() => checkDistribution(directory), /Unexpected or missing files/)
 })
 
 test('ZIPs and checksums do not depend on the time zone of the packaging host', () => {

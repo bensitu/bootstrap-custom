@@ -41,7 +41,7 @@ function near(actual, expected, message) {
 function originalHashes() {
   const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
   const hashes = { 'js/index.js': digest(path.join(root, 'js/index.js')) }
-  for (const folder of ['dist/css', 'dist/js', 'js/dist', 'js/src', 'scss']) {
+  for (const folder of ['js/dist', 'js/src', 'scss']) {
     const base = path.join(root, folder)
     for (const file of fs.readdirSync(base, { recursive: true })) {
       if (file.startsWith('bootstrap-custom-') || file.startsWith('custom' + path.sep)) {
@@ -546,7 +546,7 @@ async function main() {
     testOfficialSass()
   }
   const hashes = originalHashes()
-  equal(Object.keys(hashes).length, 149, 'All framework sources, compiled files and maps are protected')
+  equal(Object.keys(hashes).length, 129, 'All framework sources and internal plugin files are protected')
   execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'inherit' })
   equal(originalHashes(), hashes, 'Building the extensions leaves the framework unchanged')
   for (const framework of frameworks) {

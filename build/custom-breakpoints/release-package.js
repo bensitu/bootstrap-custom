@@ -5,7 +5,7 @@ const { execFileSync } = require('node:child_process')
 const { createHash } = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
-const stylesheets = require('./stylesheets')
+const { cssFiles, distributionFiles, checkDistribution } = require('./distribution')
 
 const root = path.resolve(__dirname, '../..')
 const sha256 = data => createHash('sha256').update(data).digest('hex')
@@ -29,7 +29,10 @@ function metadata() {
   assert.equal(name, 'bootstrap-custom-breakpoints-build')
   assert.equal(lock.version, version)
   assert.equal(lock.packages[''].version, version)
-  assert.equal(require('../../dist/integrity.json').version, version)
+  checkDistribution(path.join(root, 'dist'))
+  const manifest = require('../../dist/integrity.json')
+  assert.equal(manifest.version, version)
+  assert.deepEqual(Object.keys(manifest.files).sort(), [...cssFiles].sort(), 'Expected only extension CSS hashes')
   const notes = releaseNotes(version, fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'))
   return { tag: `v${version}`, notes }
 }
@@ -37,13 +40,13 @@ function metadata() {
 function archives(tag) {
   const prefix = `bootstrap-custom-${tag}`
   const example = ['examples/overlay.html', 'examples/overlay.css']
-  const overlay = stylesheets.filter(name => name !== 'bootstrap-custom-breakpoints').flatMap(name =>
-    ['css', 'css.map', 'min.css', 'min.css.map'].map(suffix => `dist/css/${name}.${suffix}`))
+  const distribution = distributionFiles.map(file => 'dist/' + file)
+  const overlay = distribution.filter(file => file.startsWith('dist/css/') && !file.startsWith('dist/css/bootstrap-custom-breakpoints.'))
   return [
     {
       name: `${prefix}-dist.zip`,
       directory: prefix,
-      files: ['LICENSE', 'README.md', 'CHANGELOG.md', 'docs/extensions.md', 'demo', ...example, 'dist', 'scss']
+      files: ['LICENSE', 'README.md', 'CHANGELOG.md', 'docs/extensions.md', 'demo', ...example, ...distribution, 'scss']
     },
     {
       name: `${prefix}-overlay.zip`,
