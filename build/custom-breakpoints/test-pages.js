@@ -95,7 +95,9 @@ async function checkAddons(page, check) {
 }
 
 async function test(browser) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
+  const desktop = { width: 1440, height: 960 }
+  const mobile = { width: 320, height: 800 }
+  const page = await browser.newPage({ viewport: desktop })
   page.setDefaultTimeout(10000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -139,6 +141,16 @@ async function test(browser) {
   assert.notEqual(await page.locator('#measure').textContent(), 'CSS unavailable', 'Failed to load the preview stylesheets')
   const checkDefaultGrid = () => check('1140px container · 2 columns · 6 rows', '1540px container · 4 columns · 3 rows', '3 fewer rows for 12 items')
   await checkDefaultGrid()
+  const resize = async viewport => {
+    await page.setViewportSize(viewport)
+    // WebKit can still report the previous layout immediately after a resize.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  }
+  const edges = selector => page.locator(selector).evaluate(node => {
+    const { left, right } = node.getBoundingClientRect()
+    return [left, right]
+  })
+  const desktopEdges = await edges('main .site-panel')
   const [original, overlay] = await page.locator('iframe').evaluateAll(frames => frames.map(frame => ({
     language: frame.contentDocument.documentElement.lang,
     sheets: Array.from(frame.contentDocument.styleSheets, sheet => sheet.href).filter(Boolean),
@@ -172,7 +184,8 @@ async function test(browser) {
   await page.click('[data-preset="XXXXL"]')
   await check('100%', '1800px container · 25%', '1328px available beside the bar')
   await checkAddons(page, check)
-  await page.setViewportSize({ width: 320, height: 800 })
+  await resize(mobile)
+  const mobileEdges = await edges('main .site-panel')
   await page.click('[data-demo="width"]')
   await page.click('[data-preset="XS"]')
   await check('375px container · 100%', '375px container · 100%', 'Same layout at this width')
@@ -194,6 +207,12 @@ async function test(browser) {
   await page.waitForURL(base + 'examples/overlay.html')
   await logo.evaluate(img => img.decode())
   assert.equal(await header.evaluate(el => el.offsetHeight), headerHeight, 'Consistent mobile header height')
+  for (const [viewport, expected] of [[desktop, desktopEdges], [mobile, mobileEdges]]) {
+    await resize(viewport)
+    for (const selector of ['.site-intro h1', '#orders .site-panel', '#stylesheets .site-panel']) {
+      assert.deepEqual(await edges(selector), expected, `${selector} must align with the demo at ${viewport.width}px`)
+    }
+  }
   await page.getByRole('link', { name: 'Back to demo' }).click()
   await page.waitForURL(base)
   await checkDefaultGrid()
