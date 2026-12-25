@@ -9,7 +9,14 @@ const forEachBrowser = require('./browsers')
 const upstream = require('./upstream')
 
 const staged = process.argv.includes('--pages')
-const root = staged ? require('./pages').output : path.resolve(__dirname, '../..')
+const archive = process.argv.indexOf('--archive-root')
+let root = path.resolve(__dirname, '../..')
+if (archive !== -1) {
+  assert.ok(!staged && process.argv[archive + 1], 'Expected an extracted ZIP directory')
+  root = path.resolve(process.argv[archive + 1])
+} else if (staged) {
+  root = require('./pages').output
+}
 const site = 'https://overlay.test/bootstrap-custom/'
 const example = 'examples/overlay.html'
 const html = fs.readFileSync(path.join(root, example), 'utf8')
@@ -159,6 +166,11 @@ async function test(browser, release, bundle) {
 
 forEachBrowser(async browser => {
   console.log(`Using ${live ? 'live jsDelivr' : 'locked npm files'}`)
+  if (archive !== -1) {
+    // Exercise the shipped file and its relative paths without substituting other versions.
+    await test(browser, upstream.at(-1), true)
+    return
+  }
   for (const release of upstream) {
     await test(browser, release, true)
     await test(browser, release, false)

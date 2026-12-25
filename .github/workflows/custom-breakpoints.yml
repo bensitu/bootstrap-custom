@@ -114,6 +114,15 @@ jobs:
           cd "$RUNNER_TEMP/release"
           for file in *.zip; do unzip -tq "$file"; done
           sha256sum --check SHA256SUMS.txt
+      - name: Open the standalone example from each verified ZIP
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
+        run: |
+          for file in "$RUNNER_TEMP"/release/*.zip; do
+            target=$(mktemp -d)
+            unzip -q "$file" -d "$target"
+            node build/custom-breakpoints/test-cdn.js --archive-root "$target"/*
+          done
       - name: Transfer verified assets to the draft job
         if: inputs.upload-release-assets
         id: upload
