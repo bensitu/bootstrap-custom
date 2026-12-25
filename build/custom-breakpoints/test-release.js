@@ -29,7 +29,8 @@ test('pack only distributable files from the exact commit', () => {
   const overlay = entries(`${prefix}-overlay.zip`)
   const overlayPrefix = `${prefix}-overlay/`
   const modules = ['overlay', 'styles', 'utilities', 'components', 'containers', 'dialogs', 'forms', 'accordion', 'buttons', 'helpers', 'tables', 'loading']
-  const expected = ['LICENSE', 'examples/overlay.html', ...modules.flatMap(name =>
+  const example = ['examples/overlay.html', 'examples/overlay.css', 'demo/site.css', 'demo/logo.svg']
+  const expected = ['LICENSE', ...example, ...modules.flatMap(name =>
     ['css', 'min.css', 'css.map', 'min.css.map'].map(suffix => `dist/css/bootstrap-custom-${name}.${suffix}`))]
   assert.deepEqual(overlay.sort(), expected.map(name => overlayPrefix + name).sort())
   const full = entries(`${prefix}-dist.zip`)
@@ -39,8 +40,8 @@ test('pack only distributable files from the exact commit', () => {
   const { files: manifest } = require('../../dist/integrity.json')
   const distribution = Object.keys(manifest).flatMap(file => [`dist/${file}`, `dist/${file}.map`])
   const expectedFull = [
-    'LICENSE', 'README.md', 'CHANGELOG.md', 'docs/extensions.md', 'examples/overlay.html',
-    'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'demo/logo.svg', 'dist/integrity.json', ...distribution, ...sass
+    'LICENSE', 'README.md', 'CHANGELOG.md', 'docs/extensions.md', ...example,
+    'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'dist/integrity.json', ...distribution, ...sass
   ]
   assert.deepEqual(full.sort(), expectedFull.map(file => `${prefix}/${file}`).sort())
   for (const name of modules) {

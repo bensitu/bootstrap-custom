@@ -36,18 +36,19 @@ function metadata() {
 
 function archives(tag) {
   const prefix = `bootstrap-custom-${tag}`
+  const example = ['examples/overlay.html', 'examples/overlay.css']
   const overlay = stylesheets.filter(name => name !== 'bootstrap-custom-breakpoints').flatMap(name =>
     ['css', 'css.map', 'min.css', 'min.css.map'].map(suffix => `dist/css/${name}.${suffix}`))
   return [
     {
       name: `${prefix}-dist.zip`,
       directory: prefix,
-      files: ['LICENSE', 'README.md', 'CHANGELOG.md', 'docs/extensions.md', 'demo', 'examples/overlay.html', 'dist', 'scss']
+      files: ['LICENSE', 'README.md', 'CHANGELOG.md', 'docs/extensions.md', 'demo', ...example, 'dist', 'scss']
     },
     {
       name: `${prefix}-overlay.zip`,
       directory: `${prefix}-overlay`,
-      files: ['LICENSE', 'examples/overlay.html', ...overlay]
+      files: ['LICENSE', ...example, 'demo/site.css', 'demo/logo.svg', ...overlay]
     }
   ]
 }

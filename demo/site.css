@@ -1,0 +1,95 @@
+/* stylelint-disable property-disallowed-list -- The static pages use native CSS without Sass mixins. */
+.site-page {
+  color-scheme: light;
+  --ink: #172731;
+  --muted: #52636d;
+  --line: #dce3e6;
+  --brand: #14665d;
+  --soft: #edf5f3;
+  --mono: "Cascadia Mono", "SFMono-Regular", consolas, monospace;
+  --site-font: -apple-system, blinkmacsystemfont, "Segoe UI", sans-serif;
+
+  background: #f7f8f9;
+}
+.shell {
+  width: min(1160px, 93%);
+  margin: auto;
+}
+.site-header,
+.site-intro {
+  font: 15px/1.55 var(--site-font);
+  color: var(--ink);
+}
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.site-header .shell,
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.site-header .shell {
+  justify-content: space-between;
+  min-height: 68px;
+}
+.brand {
+  min-height: inherit;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.55px;
+}
+.brand img {
+  flex: none;
+}
+.site-main {
+  padding: 32px 0 42px;
+}
+.site-intro {
+  margin-bottom: 24px;
+}
+.site-intro h1 {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.9px;
+}
+.site-intro p {
+  margin: 0;
+  color: var(--muted);
+}
+.site-panel {
+  background: #fff;
+  border: 1px solid #d7dfe3;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px #17273107, 0 1px 3px #17273104;
+}
+@media (max-width: 920px) {
+  .site-main {
+    padding-top: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .site-header .shell {
+    min-height: 57px;
+  }
+  .brand {
+    gap: 7px;
+    font-size: 16px;
+  }
+  .brand img {
+    width: 29px;
+    height: 29px;
+  }
+  .site-intro {
+    margin-bottom: 16px;
+  }
+  .site-intro p {
+    font-size: 14px;
+  }
+  .site-panel {
+    border-radius: 9px;
+  }
+}

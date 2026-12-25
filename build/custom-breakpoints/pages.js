@@ -4,16 +4,16 @@ const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
-const { version } = require('./package.json')
 const { files } = require('../../dist/integrity.json')
 const upstream = require('./cdn-integrity.json')
 
 const root = path.resolve(__dirname, '../..')
 const output = path.join(root, '.cache/pages')
-const demoFiles = ['demo.js', 'demo.css', 'logo.svg']
+const demoFiles = ['demo.js', 'demo.css', 'site.css', 'logo.svg']
 const assets = [
   'LICENSE',
   'examples/overlay.html',
+  'examples/overlay.css',
   ...['overlay', 'styles', 'utilities', 'components', 'containers', 'forms', 'tables'].flatMap(name => {
     const css = `dist/css/bootstrap-custom-${name}.min.css`
     return [css, css + '.map']
@@ -52,7 +52,6 @@ function build() {
   fs.mkdirSync(output, { recursive: true })
   // The source demo sits one level below the project root. Keep URLs relative on Pages.
   const html = fs.readFileSync(path.join(root, 'demo/index.html'), 'utf8')
-  assert.ok(html.includes(`<small>v${version}</small>`), 'Update the demo version')
   for (const file of demoFiles) {
     fs.copyFileSync(path.join(root, 'demo', file), path.join(output, file))
   }
@@ -66,7 +65,11 @@ function build() {
 
   stageHTML(html.replaceAll('href="../', 'href="./'), path.join(output, 'index.html'))
   const example = 'examples/overlay.html'
-  stageHTML(fs.readFileSync(path.join(root, example), 'utf8'), path.join(output, example))
+  // The downloadable example links to the public demo. Pages can use its own project root.
+  const exampleHTML = fs.readFileSync(path.join(root, example), 'utf8')
+    .replaceAll('../demo/', '../')
+    .replace('href="https://bensitu.github.io/bootstrap-custom/"', 'href="../"')
+  stageHTML(exampleHTML, path.join(output, example))
   const actual = fs.readdirSync(output, { recursive: true, withFileTypes: true })
     .filter(entry => !entry.isDirectory())
     .map(entry => {
@@ -81,4 +84,4 @@ if (require.main === module) {
   build()
 }
 
-module.exports = { output }
+module.exports = { output, demoFiles }

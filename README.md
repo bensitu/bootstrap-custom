@@ -83,7 +83,8 @@ Both ZIPs include the following options. Load just the styles you need after Boo
 
 **Need only one component?** Load its [individual stylesheet](docs/extensions.md#components). For example, [bootstrap-custom-tables.min.css](dist/css/bootstrap-custom-tables.min.css) adds sticky cells while leaving an AdminLTE site's button sizes intact.
 
-See the [class reference and examples](docs/extensions.md) or open the [working HTML example](examples/overlay.html).
+See the [class reference and examples](docs/extensions.md) or [try the overlay example](https://bensitu.github.io/bootstrap-custom/examples/overlay.html).
+To run the example locally, extract either ZIP and open [examples/overlay.html](examples/overlay.html) in a browser. No build or local server is needed. Bootstrap and jQuery load from jsDelivr, so an internet connection is required.
 
 ### Breakpoints and containers
 

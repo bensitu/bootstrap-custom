@@ -1,21 +1,11 @@
 /* stylelint-disable property-disallowed-list -- The standalone demo uses native CSS without Sass mixins. */
-:root {
-  color-scheme: light;
-  --ink: #172731;
-  --muted: #52636d;
-  --line: #dce3e6;
-  --brand: #14665d;
-  --soft: #edf5f3;
-  --mono: "Cascadia Mono", "SFMono-Regular", consolas, monospace;
-}
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 15px/1.55 var(--site-font);
   color: var(--ink);
-  background: #f7f8f9;
 }
 button,
 input {
@@ -47,16 +37,6 @@ svg {
   flex: none;
   vertical-align: middle;
 }
-.shell {
-  width: min(1160px, 93%);
-  margin: auto;
-}
-header {
-  background: #fff;
-  border-bottom: 1px solid var(--line);
-}
-header .shell,
-.brand,
 .bar,
 .tools,
 .control,
@@ -72,50 +52,19 @@ dialog form {
   gap: 10px;
   align-items: center;
 }
-header .shell,
 .bar,
 .tools,
 .sniphead,
 dialog form {
   justify-content: space-between;
 }
-header .shell {
-  height: 68px;
-}
-.brand {
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -.55px;
-}
-.brand img {
-  flex: none;
-}
-.brand small {
-  padding: 4px 7px;
-  font: 12px var(--mono);
-  color: var(--muted);
-  letter-spacing: 0;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
 .guide {
   padding: 7px 9px;
   font-size: 14px;
   color: #334753;
 }
-main {
-  padding: 32px 0 42px;
-}
 .bar {
   gap: 20px;
-  margin: 0 0 24px;
-}
-h1 {
-  margin: 0 0 6px;
-  font-size: clamp(26px, 3vw, 36px);
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -.9px;
 }
 p {
   margin: 0;
@@ -142,10 +91,6 @@ p {
 }
 .panel {
   overflow: hidden;
-  background: #fff;
-  border: 1px solid #d7dfe3;
-  border-radius: 12px;
-  box-shadow: 0 4px 18px #17273107, 0 1px 3px #17273104;
 }
 .controls {
   padding: 20px 26px 18px;
@@ -597,29 +542,12 @@ dialog button {
   .tabset + .tabset {
     padding-left: 15px;
   }
-  main {
-    padding-top: 22px;
-  }
 }
 @media (max-width: 760px) {
-  header .shell {
-    height: 57px;
-  }
-  .brand {
-    gap: 7px;
-    font-size: 16px;
-  }
-  .brand small {
-    font-size: 11px;
-  }
   .guide {
     gap: 5px;
     padding: 5px;
     font-size: 13px;
-  }
-  .brand img {
-    width: 29px;
-    height: 29px;
   }
   .presets {
     grid-template-columns: repeat(4, 1fr);
@@ -678,12 +606,6 @@ dialog button {
     width: 40px;
     font-size: 15px;
   }
-  .bar {
-    margin-bottom: 16px;
-  }
-  .bar p {
-    font-size: 14px;
-  }
   .switch {
     width: 100%;
   }
@@ -706,9 +628,6 @@ dialog button {
   }
   .sniphead {
     gap: 6px;
-  }
-  .panel {
-    border-radius: 9px;
   }
   code {
     font-size: 12px;
@@ -744,11 +663,6 @@ dialog button {
   }
   dialog h2 {
     font-size: 18px;
-  }
-  .brand small {
-    padding: 0;
-    font-size: 10px;
-    border: 0;
   }
   .controls,
   .snip {

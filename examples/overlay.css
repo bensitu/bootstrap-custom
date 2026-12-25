@@ -1,0 +1,77 @@
+/* These styles do not set container widths or change component behavior. */
+.site-header .navbar {
+  row-gap: 0;
+}
+.example-back,
+.example-nav .nav-link {
+  font: 600 14px/1.55 var(--site-font);
+}
+.example-back {
+  padding: 6px 4px;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.example-back:hover {
+  color: #0e534c;
+}
+.example-back span {
+  margin-right: 3px;
+}
+.site-header .example-nav .nav-link {
+  padding-inline: 12px;
+  color: var(--muted);
+}
+.site-header .example-nav .nav-link:hover,
+.site-header .example-nav .nav-link:focus {
+  color: var(--brand);
+  background: var(--soft);
+}
+.example-panel {
+  padding: 22px 26px;
+}
+.example-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin-bottom: 6px;
+  font: 600 19px/1.4 var(--site-font);
+  color: var(--ink);
+  letter-spacing: -.35px;
+}
+.example-heading code {
+  padding: 3px 7px;
+  font: 600 12px/1.45 var(--mono);
+  color: var(--brand);
+  letter-spacing: 0;
+  background: var(--soft);
+}
+.example-description {
+  font: 15px/1.55 var(--site-font);
+  color: var(--muted);
+}
+.example-tile {
+  font: 600 15px/1.5 var(--mono);
+  color: #425562;
+  background: #e1e9ed;
+}
+@media (max-width: 760px) {
+  .site-header .navbar {
+    column-gap: 6px;
+  }
+  .site-header .navbar-toggler {
+    font-size: 1rem;
+  }
+  .example-back {
+    padding-inline: 0;
+  }
+  .example-panel {
+    padding: 16px;
+  }
+  .example-heading {
+    font-size: 17px;
+  }
+  .example-description {
+    font-size: 14px;
+  }
+}

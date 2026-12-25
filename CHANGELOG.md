@@ -18,6 +18,7 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
 ### Changed
 
+- Matched the standalone [overlay example](https://bensitu.github.io/bootstrap-custom/examples/overlay.html) to the comparison demo and added a link back to it. Both ZIPs include the example's page styles and logo.
 - Updated the project description and reporting policies to direct extension issues to Bootstrap Custom.
 - Added integrity checks to the deployed demo and example. Release checks now validate the distributed files and the Pages site directly.
 

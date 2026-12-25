@@ -8,15 +8,15 @@
       content="Compare Bootstrap 4.6.2 with optional breakpoints, container queries, utilities and components using the same HTML.">
     <title>Bootstrap 4.6 comparisons · Bootstrap Custom</title>
     <link rel="icon" type="image/svg+xml" sizes="any" href="logo.svg">
+    <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="demo.css">
   </head>
-  <body>
-    <header>
+  <body class="site-page">
+    <header class="site-header">
       <div class="shell">
         <div class="brand">
           <img src="logo.svg" alt="" width="36" height="36">
           Bootstrap Custom
-          <small>v1.4.0</small>
         </div>
         <button class="guide" id="help" aria-haspopup="dialog">
           <svg
@@ -34,8 +34,8 @@
         </button>
       </div>
     </header>
-    <main class="shell">
-      <div class="bar">
+    <main class="shell site-main">
+      <div class="bar site-intro">
         <div>
           <h1>Bootstrap 4.6, side by side</h1>
           <p>See how viewport width, panel width and component styles affect the same HTML.</p>
@@ -47,7 +47,7 @@
         </div>
       </div>
       <noscript>Enable JavaScript to use the controls or open the <a href="../examples/overlay.html">HTML example</a>.</noscript>
-      <section class="panel" aria-label="Bootstrap comparison">
+      <section class="panel site-panel" aria-label="Bootstrap comparison">
         <div class="controls">
           <div class="control">
             <div class="width">

@@ -10,7 +10,7 @@ const { files, version, bootstrap } = require('../../dist/integrity.json')
 const root = path.resolve(__dirname, '../..')
 const read = file => fs.readFileSync(path.join(root, file), 'utf8')
 const hash = file => 'sha384-' + crypto.createHash('sha384').update(fs.readFileSync(path.join(root, file))).digest('base64')
-const { output } = require('./pages')
+const { output, demoFiles } = require('./pages')
 const upstream = require('./cdn-integrity.json')
 const { metadata } = require('./release-package')
 const cdn = 'https://cdn.jsdelivr.net/npm/'
@@ -96,7 +96,7 @@ async function checkPages(page) {
       const target = new URL(url, 'https://pages.test/' + file)
       if (target.origin === 'https://pages.test') {
         const source = target.pathname.slice(1)
-        const local = source.startsWith('demo.') ? 'demo/' + source : source
+        const local = demoFiles.includes(source) ? 'demo/' + source : source
         assert.equal(hash(path.relative(root, path.join(output, source))), hash(local), 'Wrong Pages file: ' + url)
         assert.equal(digest, hash(local), 'Missing or stale integrity attribute: ' + url)
       } else {

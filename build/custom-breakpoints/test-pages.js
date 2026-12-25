@@ -8,7 +8,9 @@ const bootstrap = require('./upstream').at(-1)
 
 // Project Pages sites live under a repository path, even inside iframe.srcdoc.
 const base = 'https://demo.test/bootstrap-custom/'
-const css = `https://cdn.jsdelivr.net/npm/bootstrap@${bootstrap.version}/dist/css/bootstrap.min.css`
+const cdn = 'https://cdn.jsdelivr.net/npm/'
+const framework = `${cdn}bootstrap@${bootstrap.version}/dist/`
+const css = framework + 'css/bootstrap.min.css'
 
 async function checkAddons(page, check) {
   const sample = async (demo, sheet, pattern) => {
@@ -103,10 +105,14 @@ async function test(browser) {
     return route.fulfill({ path: path.join(output, file) })
   })
   if (!process.argv.includes('--live')) {
-    await page.route(css, route => route.fulfill({
-      path: path.join(bootstrap.dist, 'css/bootstrap.min.css'),
-      headers: { 'Access-Control-Allow-Origin': '*' }
-    }))
+    const assets = [
+      [css, path.join(bootstrap.dist, 'css/bootstrap.min.css')],
+      [framework + 'js/bootstrap.bundle.min.js', path.join(bootstrap.dist, 'js/bootstrap.bundle.min.js')],
+      [cdn + 'jquery@3.5.1/dist/jquery.slim.min.js', require.resolve('jquery/dist/jquery.slim.min.js')]
+    ]
+    for (const [url, file] of assets) {
+      await page.route(url, route => route.fulfill({ path: file, headers: { 'Access-Control-Allow-Origin': '*' } }))
+    }
   }
 
   await page.addInitScript(() => {
@@ -131,7 +137,8 @@ async function test(browser) {
   assert.equal(await page.locator('html').getAttribute('lang'), 'en')
   await page.waitForFunction(() => !document.querySelector('#measure').textContent.startsWith('Loading'))
   assert.notEqual(await page.locator('#measure').textContent(), 'CSS unavailable', 'Failed to load the preview stylesheets')
-  await check('1140px container · 2 columns · 6 rows', '1540px container · 4 columns · 3 rows', '3 fewer rows for 12 items')
+  const checkDefaultGrid = () => check('1140px container · 2 columns · 6 rows', '1540px container · 4 columns · 3 rows', '3 fewer rows for 12 items')
+  await checkDefaultGrid()
   const [original, overlay] = await page.locator('iframe').evaluateAll(frames => frames.map(frame => ({
     language: frame.contentDocument.documentElement.lang,
     sheets: Array.from(frame.contentDocument.styleSheets, sheet => sheet.href).filter(Boolean),
@@ -181,6 +188,15 @@ async function test(browser) {
   assert.deepEqual(await page.locator('#guide dt code').allTextContents(), extensions.map(name => 'bootstrap-custom-' + name + '.min.css'))
   await page.keyboard.press('Escape')
   await page.locator('#guide').waitFor({ state: 'hidden' })
+  const header = page.locator('.site-header')
+  const headerHeight = await header.evaluate(el => el.offsetHeight)
+  await page.locator('.note a').click()
+  await page.waitForURL(base + 'examples/overlay.html')
+  await logo.evaluate(img => img.decode())
+  assert.equal(await header.evaluate(el => el.offsetHeight), headerHeight, 'Consistent mobile header height')
+  await page.getByRole('link', { name: 'Back to demo' }).click()
+  await page.waitForURL(base)
+  await checkDefaultGrid()
   // Open the deep link in a fresh document. Reloading immediately after a
   // hash change can cancel Chrome's pending favicon request.
   await page.goto('about:blank')

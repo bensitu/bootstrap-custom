@@ -4,16 +4,24 @@ const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
+const { pathToFileURL } = require('node:url')
 const forEachBrowser = require('./browsers')
 const upstream = require('./upstream')
 
-const root = process.argv.includes('--pages') ? require('./pages').output : path.resolve(__dirname, '../..')
-const origin = 'https://overlay.test'
-const example = '/examples/overlay.html'
+const staged = process.argv.includes('--pages')
+const root = staged ? require('./pages').output : path.resolve(__dirname, '../..')
+const site = 'https://overlay.test/bootstrap-custom/'
+const example = 'examples/overlay.html'
 const html = fs.readFileSync(path.join(root, example), 'utf8')
 const cdn = 'https://cdn.jsdelivr.net/npm/'
 const live = process.argv.includes('--live')
-const extensions = ['overlay', 'styles', 'utilities', 'components', 'containers'].map(name => `/dist/css/bootstrap-custom-${name}.min.css`)
+const shared = staged ? '' : 'demo/'
+const logo = shared + 'logo.svg'
+const stylesheets = [
+  ...['overlay', 'styles', 'utilities', 'components', 'containers'].map(name => `dist/css/bootstrap-custom-${name}.min.css`),
+  shared + 'site.css',
+  'examples/overlay.css'
+]
 
 function asset(pkg, file, source) {
   const url = `${cdn}${pkg}/dist/${file}`
@@ -45,6 +53,9 @@ async function test(browser, release, bundle) {
   const scripts = bundle ? [js] : [popper, js]
   const assets = [css, jquery, ...scripts]
   const markup = html.replace(baseCss.tag, css.tag).replace(baseJs.tag, scripts.map(item => item.tag).join('\n'))
+  // Open the unmodified downloadable example directly, without an HTTP server.
+  const local = !staged && release === upstream.at(-1) && bundle
+  const base = local ? pathToFileURL(root + path.sep).href : site
   const page = await browser.newPage({ viewport: { width: 1399, height: 1000 }, reducedMotion: 'reduce' })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -55,13 +66,13 @@ async function test(browser, release, bundle) {
     }
   })
   try {
-    await page.route(origin + '/**', route => {
-      const { pathname } = new URL(route.request().url())
-      if (pathname === example) {
+    await page.route(site + '**', route => {
+      const file = route.request().url().slice(site.length)
+      if (file === example) {
         return route.fulfill({ contentType: 'text/html', body: markup })
       }
-      if (extensions.includes(pathname)) {
-        return route.fulfill({ path: path.join(root, pathname) })
+      if (stylesheets.includes(file) || file === logo) {
+        return route.fulfill({ path: path.join(root, file) })
       }
       return route.abort()
     })
@@ -75,10 +86,16 @@ async function test(browser, release, bundle) {
         }) : route.abort()
       })
     }
-    await page.goto(origin + example)
+    await page.goto(base + example)
     assert.deepEqual(errors, [])
     assert.deepEqual(await page.evaluate(() => Array.from(document.styleSheets, sheet => sheet.href)),
-      [css.url, ...extensions.map(file => origin + file)])
+      [css.url, ...stylesheets.map(file => base + file)])
+    const brand = page.locator('.brand img')
+    await brand.evaluate(img => img.decode())
+    assert.equal(await brand.evaluate(img => img.currentSrc), base + logo)
+    assert.equal(await page.locator('link[rel="icon"]').evaluate(link => link.href), base + logo)
+    const back = page.getByRole('link', { name: 'Back to demo' })
+    assert.equal(await back.evaluate(link => link.href), staged ? site : 'https://bensitu.github.io/bootstrap-custom/')
     assert.deepEqual(await page.evaluate(() => Array.from(document.scripts, script => script.src)),
       assets.slice(1).map(item => item.url))
     assert.equal(await page.evaluate(() => window.jQuery.fn.modal.Constructor.VERSION), release.version)
@@ -115,6 +132,14 @@ async function test(browser, release, bundle) {
     await page.locator('#components.show').waitFor()
     await page.locator('#utilities').waitFor({ state: 'hidden' })
     assert.equal(await page.locator('[data-target="#utilities"]').getAttribute('aria-expanded'), 'false')
+    await page.setViewportSize({ width: 320, height: 700 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    assert.ok(await back.isVisible() && await toggle.isVisible())
+    const inOneRow = await page.locator('.brand img, .example-back, .navbar-toggler').evaluateAll(elements => {
+      const bounds = elements.map(el => el.getBoundingClientRect())
+      return Math.max(...bounds.map(box => box.top)) < Math.min(...bounds.map(box => box.bottom))
+    })
+    assert.ok(inOneRow, 'The logo, demo link and menu must fit in the same row')
     await page.setViewportSize({ width: 375, height: 700 })
     assert.equal(await page.locator('#extended .col').first().evaluate(el => getComputedStyle(el).paddingLeft), '4px')
     await page.locator('[data-toggle="modal"]').click()
