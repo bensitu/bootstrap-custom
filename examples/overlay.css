@@ -59,11 +59,15 @@
   .site-header .navbar {
     column-gap: 6px;
   }
+  .site-header .brand {
+    flex: 1;
+  }
   .site-header .navbar-toggler {
     font-size: 1rem;
   }
   .example-back {
     padding-inline: 0;
+    font-size: 13px;
   }
   .example-panel {
     padding: 16px;
