@@ -61,11 +61,13 @@ function checkDistribution() {
     'jquery/dist/jquery.slim.min.js',
     'popper.js/dist/umd/popper.min.js'
   ]
+  const cdnFiles = new Map()
   for (const file of expected) {
     const [pkg, ...parts] = file.split('/')
     const installed = JSON.parse(read(`node_modules/${pkg}/package.json`))
     const url = pkg + '@' + installed.version + '/' + parts.join('/')
     assert.equal(upstream[url], hash('node_modules/' + file), 'CDN hash for ' + url)
+    cdnFiles.set(cdn + url, path.join(root, 'node_modules', file))
     if (file.endsWith('.css')) {
       const readme = read('README.md')
       assert.ok(readme.includes(cdn + url) && readme.includes(upstream[url]), 'Check the README CDN example')
@@ -73,6 +75,7 @@ function checkDistribution() {
   }
   assert.equal(Object.keys(upstream).length, expected.length)
   console.log('Verified release metadata, local assets and five pinned CDN hashes.')
+  return cdnFiles
 }
 
 async function checkPages(page) {
@@ -110,7 +113,7 @@ async function checkPages(page) {
   console.log('Verified ' + references + ' stylesheet and script references in the staged Pages demo and example.')
 }
 
-async function smokeTest() {
+async function smokeTest(cdnFiles) {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
@@ -122,9 +125,11 @@ async function smokeTest() {
       }
     })
     await checkPages(page)
-    const jquery = read('examples/overlay.html').match(/<script src="https:[^"]+jquery@[^"]+"[^>]*><\/script>/)[0]
-    const bundle = '<script src="/dist/js/bootstrap.bundle.min.js" integrity="' + files['js/bootstrap.bundle.min.js'] + '"></script>'
-    const sheets = ['bootstrap', 'bootstrap-custom-breakpoints', 'bootstrap-custom-styles',
+    const example = read('examples/overlay.html')
+    const framework = example.match(/<link rel="stylesheet" href="https:[^"]+bootstrap@[^"]+"[^>]*>/)[0]
+    const scripts = example.match(/<script src="https:[^"]+"[^>]*><\/script>/g)
+    assert.equal(scripts.length, 2)
+    const sheets = ['bootstrap-custom-breakpoints', 'bootstrap-custom-styles',
       'bootstrap-custom-utilities', 'bootstrap-custom-components', 'bootstrap-custom-containers']
     const css = sheets.map(name => {
       const file = 'css/' + name + '.min.css'
@@ -133,12 +138,12 @@ async function smokeTest() {
     await page.route('**/*', route => {
       const url = new URL(route.request().url())
       if (url.href === 'https://release.test/') {
-        return route.fulfill({ contentType: 'text/html', body: `<!doctype html>${css}
+        return route.fulfill({ contentType: 'text/html', body: `<!doctype html>${framework}${css}
           <main class="container hstack gap-2"><button type="button" class="btn btn-primary rounded-3 btn-xs"
-          data-toggle="button" aria-pressed="false">Toggle</button></main>${jquery}${bundle}` })
+          data-toggle="button" aria-pressed="false">Toggle</button></main>${scripts.join('')}` })
       }
-      if (url.href === jquery.match(/src="([^"]+)"/)[1]) {
-        return route.fulfill({ path: path.join(root, 'node_modules/jquery/dist/jquery.slim.min.js'),
+      if (cdnFiles.has(url.href)) {
+        return route.fulfill({ path: cdnFiles.get(url.href),
           headers: { 'Access-Control-Allow-Origin': '*' } })
       }
       if (url.origin === 'https://release.test' && url.pathname.startsWith('/dist/') &&
@@ -164,8 +169,8 @@ async function smokeTest() {
 }
 
 checkMaps()
-checkDistribution()
-smokeTest().catch(error => {
+const cdnFiles = checkDistribution()
+smokeTest(cdnFiles).catch(error => {
   console.error(error)
   process.exitCode = 1
 })

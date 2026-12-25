@@ -17,8 +17,8 @@ const { testAddons, addons } = require('./test-addons')
 
 const root = path.resolve(__dirname, '../..')
 const directory = path.join(root, 'dist/css')
-const official = process.argv.includes('--upstream') || process.env.USE_UPSTREAM_CSS === 'true'
-const frameworks = official ? upstream.map(item => path.join(item.dist, 'css')) : [directory]
+const allVersions = process.argv.includes('--upstream') || process.env.USE_UPSTREAM_CSS === 'true'
+const frameworks = (allVersions ? upstream : upstream.slice(-1)).map(item => path.join(item.dist, 'css'))
 const breakpoints = { xxl: 1400, xxxl: 1600, xxxxl: 2000 }
 const originalBreakpoints = { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 }
 const tiers = { ...originalBreakpoints, ...breakpoints }
@@ -542,7 +542,7 @@ async function testCustomStyles(browser, framework, filename) {
 async function main() {
   testSelectorGuard()
   testSassImports()
-  if (official) {
+  if (allVersions) {
     testOfficialSass()
   }
   const hashes = originalHashes()

@@ -2,6 +2,8 @@
 
 Bootstrap Custom uses the upstream plugin suite to check compatibility. Extension-specific browser tests live in [build/custom-breakpoints](../../build/custom-breakpoints).
 
+Run `npm ci` at the repository root to install Bootstrap 4.6.2 for the bundle, integration and visual tests. Plugin coverage uses the local sources in `js/src`.
+
 Bootstrap uses [QUnit](https://qunitjs.com/) and [Sinon](https://sinonjs.org/). Each plugin has a file dedicated to its tests in `unit/<plugin-name>.js`.
 
 * `unit/` contains the unit test files for each Bootstrap plugin.

@@ -76,7 +76,7 @@ const conf = {
 if (BUNDLE) {
   files = [...files,
     JQUERY_FILE,
-    `dist/js/bootstrap${WITH_POPPER ? '.bundle' : ''}${MINIFIED ? '.min' : ''}.js`]
+    `node_modules/bootstrap/dist/js/bootstrap${WITH_POPPER ? '.bundle' : ''}${MINIFIED ? '.min' : ''}.js`]
 } else {
   files = [...files,
     JQUERY_FILE,
