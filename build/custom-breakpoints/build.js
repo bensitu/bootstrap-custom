@@ -5,12 +5,10 @@ const path = require('node:path')
 const sass = require('sass')
 const postcss = require('postcss')
 const autoprefixer = require('autoprefixer')
-const CleanCSS = require('clean-css')
-const { normalizeMap, writeStylesheet } = require('../css-output')
+const { outputDirectory, normalizeMap, writeStylesheet } = require('./css-output')
 const stylesheets = require('./stylesheets')
 
 const root = path.resolve(__dirname, '../..')
-const outputDirectory = path.join(root, 'dist/css')
 
 async function buildStylesheet(name) {
   const source = path.join(root, 'scss', `${name}.scss`)
@@ -38,7 +36,7 @@ async function buildStylesheet(name) {
     }
   })
   const map = normalizeMap(prefixed.map.toJSON(), `${name}.css`)
-  writeStylesheet(name, prefixed.css, map, CleanCSS)
+  writeStylesheet(name, prefixed.css, map)
 }
 
 async function build() {

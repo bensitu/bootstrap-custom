@@ -1,10 +1,11 @@
 'use strict'
 
-const fs = require('fs')
-const path = require('path')
-const { fileURLToPath } = require('url')
+const fs = require('node:fs')
+const path = require('node:path')
+const { fileURLToPath } = require('node:url')
+const CleanCSS = require('clean-css')
 
-const outputDirectory = path.resolve(__dirname, '../dist/css')
+const outputDirectory = path.resolve(__dirname, '../../dist/css')
 
 function normalizeMap(map, filename) {
   map.file = filename
@@ -19,8 +20,7 @@ function normalizeMap(map, filename) {
   return map
 }
 
-// Pass the minifier from the active project so both lockfiles work independently.
-function writeStylesheet(name, css, map, CleanCSS) {
+function writeStylesheet(name, css, map) {
   const output = path.join(outputDirectory, `${name}.css`)
   const minified = new CleanCSS({
     level: 1,
@@ -43,4 +43,4 @@ function writeStylesheet(name, css, map, CleanCSS) {
   console.log(`Built ${name}.css, ${name}.min.css and their source maps.`)
 }
 
-module.exports = { normalizeMap, writeStylesheet }
+module.exports = { outputDirectory, normalizeMap, writeStylesheet }
