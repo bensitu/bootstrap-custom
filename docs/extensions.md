@@ -1,6 +1,8 @@
 # Optional stylesheets for Bootstrap 4.6.x
 
-Load the stylesheets you need after Bootstrap or your Bootstrap theme. If you use the [responsive overlay](../README.md#quick-start), load it before these files. Keep your Bootstrap 4 scripts and data attributes.
+For all extensions, load [bootstrap-custom.min.css](../dist/css/bootstrap-custom.min.css) after Bootstrap 4.6.x. The [standalone example](../examples/overlay.html) uses this bundle with Bootstrap from jsDelivr. It preserves existing container widths and includes all the modules below.
+
+To load a subset, replace the bundle with individual files. If you use the [responsive overlay](../README.md#whats-included), load it before the selected modules. Keep your Bootstrap 4 scripts and data attributes.
 
 ```html
 <link rel="stylesheet" href="dist/css/bootstrap-custom-utilities.min.css">
@@ -8,7 +10,7 @@ Load the stylesheets you need after Bootstrap or your Bootstrap theme. If you us
 <link rel="stylesheet" href="dist/css/bootstrap-custom-components.min.css">
 ```
 
-The [HTML example](../examples/overlay.html) uses these stylesheets with Bootstrap 4.6.2 from jsDelivr. The new styles apply to screens. They leave the original print rules in place.
+These three modules apply to screens and leave the original print rules in place.
 
 ## Browser requirements
 
@@ -115,7 +117,7 @@ The immediate child fills the wrapper. Choose `1x1`, `4x3`, `16x9`, `21x9`, `3x2
 
 ## Components
 
-Use `bootstrap-custom-components.min.css` for the complete set or load individual files from `dist/css/`. Each file has a matching Sass module in `scss/`, for example `@use "scss/bootstrap-custom-tables";`. Avoid loading the same rules twice.
+Use `bootstrap-custom-components.min.css` for all component styles or load individual files from `dist/css/`. Each file has a matching Sass module in `scss/`, for example `@use "scss/bootstrap-custom-tables";`. Avoid loading the same rules twice.
 
 | Stylesheet | Includes |
 | --- | --- |
@@ -129,7 +131,7 @@ Use `bootstrap-custom-components.min.css` for the complete set or load individua
 
 ### Using a theme
 
-If your theme already defines classes such as `.btn-xs`, omit the buttons stylesheet to keep the theme's sizing. When using the complete bundle, add `bc-preserve-buttons` to a button, group or surrounding section. This excludes that area from the extension's extra size rules. Button size selectors use `:where()`.
+If your theme already defines classes such as `.btn-xs`, omit the buttons stylesheet to keep the theme's sizing. When using the complete bundle or the components stylesheet, add `bc-preserve-buttons` to a button, group or surrounding section. This excludes that area from the extension's extra size rules. Button size selectors use `:where()`.
 
 Sticky cells and accordion controls use paired foreground and background colors. For a dark panel, set both colors together and use opaque backgrounds so scrolling text stays hidden behind sticky cells. Scope the properties to the panel you want to change.
 

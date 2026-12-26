@@ -8,8 +8,13 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
 ## [1.4.2]
 
+### Added
+
+- Added `bootstrap-custom.css`, `bootstrap-custom.min.css` and a matching Sass entry point. The bundle combines the overlay, border and radius styles, utilities, components and container queries while preserving existing Bootstrap container widths.
+
 ### Changed
 
+- Both ZIPs include the complete bundle alongside the existing modules. The standalone example now loads the bundle.
 - Separated browser prefix targets for the extension stylesheets from the original Bootstrap plugin build.
 - Moved third-party theme checks to a manual workflow. Button sizing, table styling and contrast remain covered with local styles.
 - Clarified browser requirements and the contents of each download.

@@ -37,17 +37,17 @@
 
 Choose a ZIP under **Assets** in the [latest release](https://github.com/bensitu/bootstrap-custom/releases/latest).
 
-- **Overlay** (`*-overlay.zip`) includes the opt-in overlay, all optional stylesheets, their source maps and the standalone example.
+- **Overlay** (`*-overlay.zip`) includes the complete CSS bundle, the individual overlay and optional stylesheets, their source maps and the standalone example.
 - **Full distribution** (`*-dist.zip`) adds the automatic container expansion stylesheet (`bootstrap-custom-breakpoints`), Sass sources, the comparison demo, documentation and `dist/integrity.json`. The hashes also cover the stylesheets in the matching overlay ZIP.
 
 Both ZIPs require Bootstrap 4.6.x. Starting with 1.4.1, neither ZIP includes compiled Bootstrap CSS or JavaScript.
 
-To use the overlay, copy `dist/css/bootstrap-custom-overlay.min.css` to your site and load it **after** Bootstrap. If you already use Bootstrap from npm, a local file or a CDN, keep your existing CSS and JavaScript and add only the second link.
+For all extensions, copy [bootstrap-custom.min.css](dist/css/bootstrap-custom.min.css) to your site and load it **after** Bootstrap. If you already use Bootstrap from npm, a local file or a CDN, keep your existing CSS and JavaScript and add only the second link.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
       integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
-<link rel="stylesheet" href="dist/css/bootstrap-custom-overlay.min.css">
+<link rel="stylesheet" href="dist/css/bootstrap-custom.min.css">
 ```
 
 Add `container-xxl` alongside `container` to widen a section on large screens. This example shows one column on small screens, two from 768px, three from 1400px and four from 1600px.
@@ -66,7 +66,9 @@ Add `container-xxl` alongside `container` to widen a section on large screens. T
 
 ## What's included
 
-For extra viewport breakpoints, choose **one** responsive stylesheet. Both provide the same grid, utilities and components, and both keep `.container-fluid` fluid.
+The complete bundle is available as [bootstrap-custom.css](dist/css/bootstrap-custom.css) and [bootstrap-custom.min.css](dist/css/bootstrap-custom.min.css). It combines the overlay, border and radius styles, utilities, components and container queries. Existing Bootstrap containers keep their original widths.
+
+**Choose the bundle or individual modules.** If you use the bundle, skip the other extension stylesheets. For a modular setup, choose one of these files for extra breakpoints. Both keep `.container-fluid` fluid.
 
 | Stylesheet | Container behavior |
 | --- | --- |
@@ -75,10 +77,11 @@ For extra viewport breakpoints, choose **one** responsive stylesheet. Both provi
 
 ### Optional stylesheets
 
-Both ZIPs include the following options. Load just the styles you need after Bootstrap 4.6.x or the overlay. No additional JavaScript is required.
+Both ZIPs include the following modules. Load the ones you need after Bootstrap 4.6.x and any selected breakpoint stylesheet. No additional JavaScript is required.
 
 | Stylesheet | Examples |
 | --- | --- |
+| [bootstrap-custom-styles.min.css](dist/css/bootstrap-custom-styles.min.css) | Add border widths and corner radii with `border-2` and `rounded-3`. |
 | [bootstrap-custom-containers.min.css](dist/css/bootstrap-custom-containers.min.css) | Let [order cards](https://bensitu.github.io/bootstrap-custom/#cards) and [filters](https://bensitu.github.io/bootstrap-custom/#filters) respond to the width of a sidebar or main panel. |
 | [bootstrap-custom-utilities.min.css](dist/css/bootstrap-custom-utilities.min.css) | Use `row g-3` for [grid gutters](https://bensitu.github.io/bootstrap-custom/#gutters), `hstack gap-2` for [horizontal stacks](https://bensitu.github.io/bootstrap-custom/#stacks) or `ratio ratio-16x9` for media. |
 | [bootstrap-custom-components.min.css](dist/css/bootstrap-custom-components.min.css) | Use `modal-fullscreen-md-down` for small screens, `form-floating` for [floating labels](https://bensitu.github.io/bootstrap-custom/#labels) or `table-sticky-header` for [scrolling tables](https://bensitu.github.io/bootstrap-custom/#table). |
@@ -125,7 +128,7 @@ The three large breakpoints also support Bootstrap's display, flex, float, text 
 
 #### Optional borders and corners
 
-For additional border widths and corner radii, copy [bootstrap-custom-styles.min.css](dist/css/bootstrap-custom-styles.min.css) from either ZIP and load it after your responsive stylesheet.
+Border widths and corner radii are included in the complete bundle and available separately in `bootstrap-custom-styles.min.css`.
 
 - Combine `.border` with `.border-1` through `.border-5` for widths of 1px through 5px.
 - Use `.rounded-1` through `.rounded-5` for radii of 0.25rem, 0.375rem, 0.5rem, 1rem and 2rem. The aliases `.rounded-xl` and `.rounded-xxl` match `.rounded-4` and `.rounded-5`.
@@ -147,15 +150,21 @@ The extension adds no JavaScript. For interactive components, keep Bootstrap 4's
 
 ## Sass integration
 
-For Dart Sass, use the `scss` folder from the full distribution. If your project already loads Bootstrap, keep that import and add only the extension modules you need.
+Use the `scss` folder from the full distribution with Dart Sass. Keep your existing Bootstrap import and load the complete bundle once.
 
 ```scss
 @use "scss/bootstrap";
+@use "scss/bootstrap-custom";
+```
+
+For custom settings or a smaller build, replace the second line with the individual modules you need. The bundle uses this order.
+
+```scss
 @use "scss/bootstrap-custom-overlay";
 @use "scss/bootstrap-custom-styles";
 @use "scss/bootstrap-custom-utilities";
-@use "scss/bootstrap-custom-containers";
 @use "scss/bootstrap-custom-components";
+@use "scss/bootstrap-custom-containers";
 ```
 
 - To change breakpoints, give `$custom-grid-breakpoints` and `$custom-container-max-widths` the same ordered keys. Use increasing lengths with units. Each container must fit within its breakpoint.
@@ -165,7 +174,7 @@ For Dart Sass, use the `scss` folder from the full distribution. If your project
 
 ## Compatibility and support
 
-**Upgrading from a previous full ZIP?** If your site uses that ZIP's Bootstrap files, such as `dist/css/bootstrap.min.css` or `dist/js/bootstrap.bundle.min.js`, switch those references to your own Bootstrap 4.6.x installation or the official CDN files before replacing the directory. This also applies to the standalone grid and reboot stylesheets. Keep the `bootstrap-custom-*` stylesheets after Bootstrap.
+**Upgrading from a previous full ZIP?** If your site uses that ZIP's Bootstrap files, such as `dist/css/bootstrap.min.css` or `dist/js/bootstrap.bundle.min.js`, switch those references to your own Bootstrap 4.6.x installation or the official CDN files before replacing the directory. This also applies to the standalone grid and reboot stylesheets. Load Bootstrap Custom after Bootstrap.
 
 If you already load Bootstrap from jsDelivr, keep its URLs and `integrity` attributes. When switching providers, use the hashes for the exact files you load. [`dist/integrity.json`](dist/integrity.json) contains SHA-384 hashes for the extension stylesheets only.
 
