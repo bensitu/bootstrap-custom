@@ -37,8 +37,8 @@
 
 Choose a ZIP under **Assets** in the [latest release](https://github.com/bensitu/bootstrap-custom/releases/latest).
 
-- **Overlay** (`*-overlay.zip`) contains the extension stylesheets and an example for existing Bootstrap 4.6.x sites. You choose which containers can grow beyond 1140px.
-- **Full distribution** (`*-dist.zip`) also includes automatic container expansion, Sass sources, the comparison demo and integrity hashes for the extension stylesheets.
+- **Overlay** (`*-overlay.zip`) includes the opt-in overlay, all optional stylesheets, their source maps and the standalone example.
+- **Full distribution** (`*-dist.zip`) adds the automatic container expansion stylesheet (`bootstrap-custom-breakpoints`), Sass sources, the comparison demo, documentation and `dist/integrity.json`. The hashes also cover the stylesheets in the matching overlay ZIP.
 
 Both ZIPs require Bootstrap 4.6.x. Starting with 1.4.1, neither ZIP includes compiled Bootstrap CSS or JavaScript.
 
@@ -83,7 +83,7 @@ Both ZIPs include the following options. Load just the styles you need after Boo
 | [bootstrap-custom-utilities.min.css](dist/css/bootstrap-custom-utilities.min.css) | Use `row g-3` for [grid gutters](https://bensitu.github.io/bootstrap-custom/#gutters), `hstack gap-2` for [horizontal stacks](https://bensitu.github.io/bootstrap-custom/#stacks) or `ratio ratio-16x9` for media. |
 | [bootstrap-custom-components.min.css](dist/css/bootstrap-custom-components.min.css) | Use `modal-fullscreen-md-down` for small screens, `form-floating` for [floating labels](https://bensitu.github.io/bootstrap-custom/#labels) or `table-sticky-header` for [scrolling tables](https://bensitu.github.io/bootstrap-custom/#table). |
 
-**Need only one component?** Load its [individual stylesheet](docs/extensions.md#components). For example, [bootstrap-custom-tables.min.css](dist/css/bootstrap-custom-tables.min.css) adds sticky cells while leaving an AdminLTE site's button sizes intact.
+**Need only one component?** Load its [individual stylesheet](docs/extensions.md#components). For example, [bootstrap-custom-tables.min.css](dist/css/bootstrap-custom-tables.min.css) adds sticky cells while leaving your theme's button sizes intact.
 
 See the [class reference and examples](docs/extensions.md) or [try the overlay example](https://bensitu.github.io/bootstrap-custom/examples/overlay.html).
 To run the example locally, extract either ZIP and open [examples/overlay.html](examples/overlay.html) in a browser. No build or local server is needed. Bootstrap and jQuery load from jsDelivr, so an internet connection is required.
@@ -96,7 +96,7 @@ To run the example locally, extract either ZIP and open [examples/overlay.html](
 | `xxxl` | 1600px | 1540px |
 | `xxxxl` | 2000px | 1800px |
 
-Below 1400px, `.container.container-xxl` follows Bootstrap's usual width limits. Used alone, `.container-xxl` stays fluid below 1400px. The new breakpoints apply to screens only. Their values are available as `--breakpoint-xxl`, `--breakpoint-xxxl` and `--breakpoint-xxxxl` on `:root`.
+Below 1400px, `.container.container-xxl` follows Bootstrap's usual width limits. Used alone, `.container-xxl` stays fluid below 1400px. At 1500px, the overlay limits `.container-xxl` to 1320px while `.container-xxxl` alone stays fluid until 1600px. The new breakpoints apply to screens only. Their values are available as `--breakpoint-xxl`, `--breakpoint-xxxl` and `--breakpoint-xxxxl` on `:root`.
 
 ### Responsive utilities
 
@@ -170,6 +170,8 @@ For Dart Sass, use the `scss` folder from the full distribution. If your project
 If you already load Bootstrap from jsDelivr, keep its URLs and `integrity` attributes. When switching providers, use the hashes for the exact files you load. [`dist/integrity.json`](dist/integrity.json) contains SHA-384 hashes for the extension stylesheets only.
 
 Bootstrap Custom supports Bootstrap 4.6.0, 4.6.1 and 4.6.2. Bootstrap 4 has reached [end of life](https://getbootstrap.com/docs/4.6/end-of-life/). See the [Bootstrap 4.6 documentation](https://getbootstrap.com/docs/4.6/) for the original components and utilities.
+
+The extension targets modern browsers. Internet Explorer and early browsers supported by Bootstrap 4 do not support all extension features. Mixed grid and display utilities use `:where()`. Panel layouts use container queries and fall back to a single column. See [browser requirements](docs/extensions.md#browser-requirements) before choosing modules.
 
 [Report an extension issue](https://github.com/bensitu/bootstrap-custom/issues) with the stylesheet order, browser, viewport width and a minimal example.
 For suspected vulnerabilities, follow the [security policy](https://github.com/bensitu/bootstrap-custom/security/policy).

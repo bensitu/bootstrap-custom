@@ -10,6 +10,20 @@ Load the stylesheets you need after Bootstrap or your Bootstrap theme. If you us
 
 The [HTML example](../examples/overlay.html) uses these stylesheets with Bootstrap 4.6.2 from jsDelivr. The new styles apply to screens. They leave the original print rules in place.
 
+## Browser requirements
+
+Choose stylesheets according to the features available in your target browsers. Bootstrap 4.6.x compatibility refers to the framework version. The extension has its own CSS requirements.
+
+| Stylesheet | Browser features and fallback behavior |
+| --- | --- |
+| Overlay and breakpoints | The grid uses Flexbox and media queries. Use the overlay to preserve existing container widths. |
+| Styles | Border widths and corner radii use standard CSS properties. |
+| Utilities | Mixed display and grid classes use `:where()`. Logical spacing, CSS Grid and flex gaps require the corresponding CSS features. Without line clamping, allow room for the full text. |
+| Containers | Layout changes require inline-size container queries. Grids and stacks default to one column. |
+| Components and individual modules | Button sizes use `:where()`. Sticky cells require `position: sticky`. Column highlighting uses `:has()` and is omitted where unsupported. |
+
+Test custom theme colors and any overlapping classes in the parts of your application that use these styles.
+
 ## Container queries
 
 Use `bootstrap-custom-containers.min.css` when a widget appears in panels of different widths. Put `bc-container` on a parent whose width is set by the surrounding layout. The grid or stack inside uses the content width of its nearest `bc-container` ancestor.
@@ -89,8 +103,6 @@ For flex and CSS Grid layouts, use native `gap`. In browsers without flex gap su
 
 Logical sides follow the element's writing direction. The original Bootstrap 4 left and right classes keep their physical meaning. Use native `disabled` on disabled buttons. Pointer events alone do not block keyboard activation.
 
-These helpers target modern browsers. Mixing responsive grid and display helpers with Bootstrap 4 classes uses `:where()`. Logical positioning, CSS Grid and sticky cells depend on browser support for those CSS features.
-
 ### Media ratios
 
 The immediate child fills the wrapper. Choose `1x1`, `4x3`, `16x9`, `21x9`, `3x2`, `2x3`, `3x4` or `9x16`. Set `--bs-aspect-ratio` to a percentage for a custom height relative to the width.
@@ -117,7 +129,7 @@ Use `bootstrap-custom-components.min.css` for the complete set or load individua
 
 ### Using a theme
 
-AdminLTE 3.2.0 also defines `.btn-xs`. To keep a theme's button sizing, omit the buttons stylesheet. When using the complete bundle, add `bc-preserve-buttons` to a button, group or surrounding section. This excludes that area from the extension's extra size rules. Button size selectors use `:where()`.
+If your theme already defines classes such as `.btn-xs`, omit the buttons stylesheet to keep the theme's sizing. When using the complete bundle, add `bc-preserve-buttons` to a button, group or surrounding section. This excludes that area from the extension's extra size rules. Button size selectors use `:where()`.
 
 Sticky cells and accordion controls use paired foreground and background colors. For a dark panel, set both colors together and use opaque backgrounds so scrolling text stays hidden behind sticky cells. Scope the properties to the panel you want to change.
 
@@ -215,3 +227,9 @@ Pass a map to the utilities module to add, replace or disable a family. Use a un
 ```
 
 This produces `measure-narrow` and variants such as `measure-md-wide`. If you change `$custom-grid-breakpoints`, pass the same map to the overlay, utilities and components. Only the overlay and legacy breakpoint module need the matching container widths.
+
+## Deploying the example
+
+The example pins jQuery Slim 3.5.1 and the Bootstrap 4.6.2 bundle to reproduce the tested combination. For an existing site, keep one copy of each required script. When changing CDN versions, update the integrity hashes to match the files you serve.
+
+For sites with a Content Security Policy, allow the stylesheet and script origins used by your page. The example loads local styles and images, Bootstrap and jQuery from `https://cdn.jsdelivr.net`, and embedded SVG images from Bootstrap CSS. Test your policy with the [report-only response header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy-Report-Only) before enforcing it.
