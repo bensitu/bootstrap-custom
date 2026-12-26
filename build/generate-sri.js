@@ -2,9 +2,9 @@
 
 'use strict'
 
-const crypto = require('crypto')
-const fs = require('fs')
-const path = require('path')
+const crypto = require('node:crypto')
+const fs = require('node:fs')
+const path = require('node:path')
 const { version } = require('./custom-breakpoints/package.json')
 // Extension-only CI jobs do not install the root development dependencies.
 const { bootstrap } = require('../package.json').devDependencies

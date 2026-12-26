@@ -7,6 +7,25 @@
     "xo",
     "xo/browser"
   ],
+  "overrides": [
+    {
+      "files": ["js/**/*.js"],
+      "rules": {
+        "unicorn/no-negated-condition": "off",
+        "unicorn/no-typeof-undefined": "off",
+        "unicorn/prefer-at": "off",
+        "unicorn/prefer-logical-operator-over-ternary": "off",
+        "unicorn/prefer-node-protocol": "off",
+        "unicorn/switch-case-braces": "off"
+      }
+    },
+    {
+      "files": ["build/*.js", "demo/*.js"],
+      "rules": {
+        "unicorn/prefer-top-level-await": "off"
+      }
+    }
+  ],
   "rules": {
     "arrow-body-style": "off",
     "capitalized-comments": "off",
