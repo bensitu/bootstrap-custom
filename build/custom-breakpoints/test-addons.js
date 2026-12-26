@@ -8,6 +8,7 @@ const { componentFixture, testComponents } = require('./test-components')
 const addons = ['bootstrap-custom-utilities', 'bootstrap-custom-components', 'bootstrap-custom-containers']
 
 const utilityFixture = `
+  ${[2, 3, 4].map(n => `<div class="text-clamp-${n}" style="line-height:20px">A<br>B<br>C<br>D<br>E</div>`).join('')}
   <div style="width:300px">
     <div id="row" class="row g-2 gx-md-3 gy-xl-4 g-xxxl-0">
       <div class="col-6"><div class="row"><div class="col">Nested</div></div></div>
@@ -34,6 +35,8 @@ const utilityFixture = `
   <div id="pointer" class="cursor-grab pe-none opacity-75 shadow-inner position-absolute top-0 end-0 z-n1"></div>`
 
 async function testUtilityClasses(page, equal) {
+  const heights = await page.locator('[class^="text-clamp-"]').evaluateAll(nodes => nodes.map(node => node.offsetHeight))
+  equal(heights, [40, 60, 80], 'Multi-line text stops at the requested number of lines')
   for (const width of [375, 768, 1200, 1400, 1600]) {
     await page.setViewportSize({ width, height: 850 })
     const result = await page.evaluate(() => {

@@ -1,5 +1,5 @@
 /*!
- * Bootstrap Custom v1.4.1 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Bootstrap Custom v1.4.2 for Bootstrap v4.6.2 (https://getbootstrap.com/)
  * Standalone tables for Bootstrap 4
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
  */
@@ -50,7 +50,6 @@
     --bc-cell-bg: #343a40;
   }
   .table-sticky-header > thead > tr > * {
-    position: -webkit-sticky;
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
@@ -58,7 +57,6 @@
     z-index: 2;
   }
   .table-sticky-footer > tfoot > tr > * {
-    position: -webkit-sticky;
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
@@ -66,7 +64,6 @@
     z-index: 2;
   }
   .table-sticky-first-column > * > tr > :first-child {
-    position: -webkit-sticky;
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
@@ -77,7 +74,6 @@
     z-index: 3;
   }
   .table-sticky-last-column > * > tr > :last-child {
-    position: -webkit-sticky;
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));

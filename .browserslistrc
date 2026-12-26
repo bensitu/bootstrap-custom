@@ -1,4 +1,4 @@
-# https://github.com/browserslist/browserslist#readme
+# Original Bootstrap plugin build. Extension CSS uses build/custom-breakpoints/.browserslistrc.
 
 >= 1%
 last 1 major version

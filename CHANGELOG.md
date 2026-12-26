@@ -6,7 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
-## [1.4.1]
+## [1.4.2]
+
+### Changed
+
+- Separated browser prefix targets for the extension stylesheets from the original Bootstrap plugin build.
+- Moved third-party theme checks to a manual workflow. Button sizing, table styling and contrast remain covered with local styles.
+- Clarified browser requirements and the contents of each download.
+
+### Fixed
+
+- Added the standard line clamp declaration alongside the prefixed rules for two, three and four lines.
+- Improved diagnostics for missing or unlisted assets in the demo and standalone example on GitHub Pages.
+
+## [1.4.1] - 2026-12-26
 
 ### Changed
 

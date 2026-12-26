@@ -21,7 +21,7 @@ async function buildStylesheet(name) {
     silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'slash-div', 'if-function', 'abs-percent']
   })
   const prefixed = await postcss([autoprefixer({
-    overrideBrowserslist: fs.readFileSync(path.join(root, '.browserslistrc'), 'utf8')
+    overrideBrowserslist: fs.readFileSync(path.join(__dirname, '.browserslistrc'), 'utf8')
       .split(/\r?\n/).filter(line => line.trim() && !line.startsWith('#')),
     cascade: false
   })]).process(compiled.css, {

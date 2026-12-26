@@ -1,5 +1,5 @@
 /*!
- * Bootstrap Custom v1.4.1 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Bootstrap Custom v1.4.2 for Bootstrap v4.6.2 (https://getbootstrap.com/)
  * Standalone accordion for Bootstrap 4
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
  */
@@ -26,11 +26,8 @@
     margin-bottom: 0;
   }
   .accordion-button {
-    display: -ms-flexbox;
     display: flex;
-    -ms-flex-align: center;
     align-items: center;
-    -ms-flex-pack: justify;
     justify-content: space-between;
     width: 100%;
     padding: 0.875rem 1rem;
@@ -42,17 +39,13 @@
   }
   .accordion-button::after {
     display: block;
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     width: 0.6rem;
     height: 0.6rem;
-    -webkit-margin-start: 1rem;
-    -moz-margin-start: 1rem;
     margin-inline-start: 1rem;
     content: "";
     border-right: 2px solid currentcolor;
     border-bottom: 2px solid currentcolor;
-    -webkit-transform: rotate(45deg);
     transform: rotate(45deg);
   }
   .accordion-button[aria-expanded=true] {
@@ -60,7 +53,6 @@
     background-color: var(--bc-accordion-active-bg, var(--bc-accordion-bg, #f8f9fa));
   }
   .accordion-button[aria-expanded=true]::after {
-    -webkit-transform: rotate(225deg);
     transform: rotate(225deg);
   }
   .accordion-body {

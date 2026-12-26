@@ -1,22 +1,11 @@
 /*!
- * Bootstrap Custom v1.4.1 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Bootstrap Custom v1.4.2 for Bootstrap v4.6.2 (https://getbootstrap.com/)
  * Standalone loading for Bootstrap 4
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
  */
-@-webkit-keyframes bc-placeholder-glow {
-  50% {
-    opacity: 0.15;
-  }
-}
 @keyframes bc-placeholder-glow {
   50% {
     opacity: 0.15;
-  }
-}
-@-webkit-keyframes bc-placeholder-wave {
-  100% {
-    -webkit-mask-position: -160% 0;
-    mask-position: -160% 0;
   }
 }
 @keyframes bc-placeholder-wave {
@@ -82,7 +71,6 @@
 @media screen and (prefers-reduced-motion: no-preference) {
   .placeholder-glow .placeholder,
   .placeholder-glow .skeleton {
-    -webkit-animation: bc-placeholder-glow 1.8s ease-in-out infinite;
     animation: bc-placeholder-glow 1.8s ease-in-out infinite;
   }
   .placeholder-wave {
@@ -90,7 +78,6 @@
     mask-image: linear-gradient(110deg, #000 35%, rgba(0, 0, 0, 0.3) 50%, #000 65%);
     -webkit-mask-size: 250% 100%;
     mask-size: 250% 100%;
-    -webkit-animation: bc-placeholder-wave 2s linear infinite;
     animation: bc-placeholder-wave 2s linear infinite;
   }
 }

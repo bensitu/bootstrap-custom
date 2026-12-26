@@ -1,0 +1,6 @@
+# Prefix targets for the extension CSS. Optional features depend on browser support.
+Chrome >= 88
+Edge >= 88
+Firefox >= 78
+Safari >= 14
+iOS >= 14

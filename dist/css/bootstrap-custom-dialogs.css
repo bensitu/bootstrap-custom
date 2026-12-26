@@ -1,5 +1,5 @@
 /*!
- * Bootstrap Custom v1.4.1 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Bootstrap Custom v1.4.2 for Bootstrap v4.6.2 (https://getbootstrap.com/)
  * Standalone dialogs for Bootstrap 4
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
  */
@@ -20,7 +20,6 @@
   }
   .modal-dialog.modal-fullscreen .modal-header,
   .modal-dialog.modal-fullscreen .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -46,7 +45,6 @@
   }
   .modal-dialog.modal-fullscreen-sm-down .modal-header,
   .modal-dialog.modal-fullscreen-sm-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -72,7 +70,6 @@
   }
   .modal-dialog.modal-fullscreen-md-down .modal-header,
   .modal-dialog.modal-fullscreen-md-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -98,7 +95,6 @@
   }
   .modal-dialog.modal-fullscreen-lg-down .modal-header,
   .modal-dialog.modal-fullscreen-lg-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -124,7 +120,6 @@
   }
   .modal-dialog.modal-fullscreen-xl-down .modal-header,
   .modal-dialog.modal-fullscreen-xl-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -150,7 +145,6 @@
   }
   .modal-dialog.modal-fullscreen-xxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxl-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -176,7 +170,6 @@
   }
   .modal-dialog.modal-fullscreen-xxxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxxl-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -202,7 +195,6 @@
   }
   .modal-dialog.modal-fullscreen-xxxxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxxxl-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }

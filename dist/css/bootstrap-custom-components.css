@@ -1,22 +1,11 @@
 /*!
- * Bootstrap Custom v1.4.1 for Bootstrap v4.6.2 (https://getbootstrap.com/)
+ * Bootstrap Custom v1.4.2 for Bootstrap v4.6.2 (https://getbootstrap.com/)
  * Optional CSS enhancements for Bootstrap 4 components
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/v4.6.2/LICENSE)
  */
-@-webkit-keyframes bc-placeholder-glow {
-  50% {
-    opacity: 0.15;
-  }
-}
 @keyframes bc-placeholder-glow {
   50% {
     opacity: 0.15;
-  }
-}
-@-webkit-keyframes bc-placeholder-wave {
-  100% {
-    -webkit-mask-position: -160% 0;
-    mask-position: -160% 0;
   }
 }
 @keyframes bc-placeholder-wave {
@@ -42,7 +31,6 @@
   }
   .modal-dialog.modal-fullscreen .modal-header,
   .modal-dialog.modal-fullscreen .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -68,7 +56,6 @@
   }
   .modal-dialog.modal-fullscreen-sm-down .modal-header,
   .modal-dialog.modal-fullscreen-sm-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -94,7 +81,6 @@
   }
   .modal-dialog.modal-fullscreen-md-down .modal-header,
   .modal-dialog.modal-fullscreen-md-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -120,7 +106,6 @@
   }
   .modal-dialog.modal-fullscreen-lg-down .modal-header,
   .modal-dialog.modal-fullscreen-lg-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -146,7 +131,6 @@
   }
   .modal-dialog.modal-fullscreen-xl-down .modal-header,
   .modal-dialog.modal-fullscreen-xl-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -172,7 +156,6 @@
   }
   .modal-dialog.modal-fullscreen-xxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxl-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -198,7 +181,6 @@
   }
   .modal-dialog.modal-fullscreen-xxxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxxl-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -224,7 +206,6 @@
   }
   .modal-dialog.modal-fullscreen-xxxxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxxxl-down .modal-footer {
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     border-radius: 0;
   }
@@ -260,28 +241,8 @@
     white-space: nowrap;
     pointer-events: none;
   }
-  .form-floating > .form-control::-webkit-input-placeholder {
-    color: transparent;
-  }
-  .form-floating > .form-control::-moz-placeholder {
-    color: transparent;
-  }
-  .form-floating > .form-control:-ms-input-placeholder {
-    color: transparent;
-  }
-  .form-floating > .form-control::-ms-input-placeholder {
-    color: transparent;
-  }
   .form-floating > .form-control::placeholder {
     color: transparent;
-  }
-  .form-floating > .form-control:-moz-placeholder:not(:focus) ~ label {
-    padding-top: 1rem;
-    font-size: 1rem;
-  }
-  .form-floating > .form-control:-ms-input-placeholder:not(:focus) ~ label {
-    padding-top: 1rem;
-    font-size: 1rem;
   }
   .form-floating > .form-control:placeholder-shown:not(:focus) ~ label {
     padding-top: 1rem;
@@ -309,11 +270,8 @@
     margin-bottom: 0;
   }
   .accordion-button {
-    display: -ms-flexbox;
     display: flex;
-    -ms-flex-align: center;
     align-items: center;
-    -ms-flex-pack: justify;
     justify-content: space-between;
     width: 100%;
     padding: 0.875rem 1rem;
@@ -325,17 +283,13 @@
   }
   .accordion-button::after {
     display: block;
-    -ms-flex-negative: 0;
     flex-shrink: 0;
     width: 0.6rem;
     height: 0.6rem;
-    -webkit-margin-start: 1rem;
-    -moz-margin-start: 1rem;
     margin-inline-start: 1rem;
     content: "";
     border-right: 2px solid currentcolor;
     border-bottom: 2px solid currentcolor;
-    -webkit-transform: rotate(45deg);
     transform: rotate(45deg);
   }
   .accordion-button[aria-expanded=true] {
@@ -343,7 +297,6 @@
     background-color: var(--bc-accordion-active-bg, var(--bc-accordion-bg, #f8f9fa));
   }
   .accordion-button[aria-expanded=true]::after {
-    -webkit-transform: rotate(225deg);
     transform: rotate(225deg);
   }
   .accordion-body {
@@ -380,8 +333,6 @@
     counter-reset: bc-item;
   }
   .list-group-numbered > .list-group-item::before {
-    -webkit-margin-end: 0.5rem;
-    -moz-margin-end: 0.5rem;
     margin-inline-end: 0.5rem;
     content: counter(bc-item) ".";
     counter-increment: bc-item;
@@ -475,7 +426,6 @@
     --bc-cell-bg: #343a40;
   }
   .table-sticky-header > thead > tr > * {
-    position: -webkit-sticky;
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
@@ -483,7 +433,6 @@
     z-index: 2;
   }
   .table-sticky-footer > tfoot > tr > * {
-    position: -webkit-sticky;
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
@@ -491,7 +440,6 @@
     z-index: 2;
   }
   .table-sticky-first-column > * > tr > :first-child {
-    position: -webkit-sticky;
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
@@ -502,7 +450,6 @@
     z-index: 3;
   }
   .table-sticky-last-column > * > tr > :last-child {
-    position: -webkit-sticky;
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
@@ -638,7 +585,6 @@
 @media screen and (prefers-reduced-motion: no-preference) {
   .placeholder-glow .placeholder,
   .placeholder-glow .skeleton {
-    -webkit-animation: bc-placeholder-glow 1.8s ease-in-out infinite;
     animation: bc-placeholder-glow 1.8s ease-in-out infinite;
   }
   .placeholder-wave {
@@ -646,7 +592,6 @@
     mask-image: linear-gradient(110deg, #000 35%, rgba(0, 0, 0, 0.3) 50%, #000 65%);
     -webkit-mask-size: 250% 100%;
     mask-size: 250% 100%;
-    -webkit-animation: bc-placeholder-wave 2s linear infinite;
     animation: bc-placeholder-wave 2s linear infinite;
   }
 }
