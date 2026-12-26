@@ -39,17 +39,19 @@ test('pack only distributable files from the exact commit', () => {
   const overlay = entries(`${prefix}-overlay.zip`)
   const overlayPrefix = `${prefix}-overlay/`
   const modules = ['overlay', 'styles', 'utilities', 'components', 'containers', 'dialogs', 'forms', 'accordion', 'buttons', 'helpers', 'tables', 'loading']
+  const sheets = ['bootstrap-custom', ...modules.map(name => 'bootstrap-custom-' + name)]
   const example = ['examples/overlay.html', 'examples/overlay.css', 'demo/site.css', 'demo/logo.svg']
-  const expected = ['LICENSE', ...example, ...modules.flatMap(name =>
-    ['css', 'min.css', 'css.map', 'min.css.map'].map(suffix => `dist/css/bootstrap-custom-${name}.${suffix}`))]
+  const expected = ['LICENSE', ...example, ...sheets.flatMap(name =>
+    ['css', 'min.css', 'css.map', 'min.css.map'].map(suffix => `dist/css/${name}.${suffix}`))]
   assert.deepEqual(overlay.sort(), expected.map(name => overlayPrefix + name).sort())
   const full = entries(`${prefix}-dist.zip`)
   const root = path.resolve(__dirname, '../..')
   const sass = execFileSync('git', ['ls-tree', '-r', '--name-only', sha, '--', 'scss'], { cwd: root, encoding: 'utf8' })
     .trim().split(/\r?\n/).filter(file => file.endsWith('.scss'))
   const { files: manifest } = require('../../dist/integrity.json')
-  const css = ['breakpoints', ...modules].flatMap(name =>
-    ['css', 'min.css'].map(suffix => `css/bootstrap-custom-${name}.${suffix}`))
+  const allSheets = ['bootstrap-custom-breakpoints', ...sheets]
+  const css = allSheets.flatMap(name =>
+    ['css', 'min.css'].map(suffix => `css/${name}.${suffix}`))
   assert.deepEqual(Object.keys(manifest).sort(), css.sort())
   const distribution = css.flatMap(file => [`dist/${file}`, `dist/${file}.map`])
   const expectedFull = [
@@ -57,8 +59,8 @@ test('pack only distributable files from the exact commit', () => {
     'demo/index.html', 'demo/demo.css', 'demo/demo.js', 'dist/integrity.json', ...distribution, ...sass
   ]
   assert.deepEqual(full.sort(), expectedFull.map(file => `${prefix}/${file}`).sort())
-  for (const name of ['breakpoints', ...modules]) {
-    assert.ok(sass.includes(`scss/bootstrap-custom-${name}.scss`))
+  for (const name of allSheets) {
+    assert.ok(sass.includes(`scss/${name}.scss`))
   }
   const copy = path.join(temp, 'tampered')
   fs.cpSync(directory, copy, { recursive: true })
@@ -77,7 +79,7 @@ test('reject stale framework files and incomplete extension builds', () => {
     assert.throws(() => checkDistribution(directory), /Unexpected or missing files/)
     fs.unlinkSync(file)
   }
-  fs.unlinkSync(path.join(directory, 'css/bootstrap-custom-overlay.min.css.map'))
+  fs.unlinkSync(path.join(directory, 'css/bootstrap-custom.min.css.map'))
   assert.throws(() => checkDistribution(directory), /Unexpected or missing files/)
 })
 

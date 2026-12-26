@@ -2,6 +2,8 @@
   "version": "1.4.2",
   "bootstrap": "4.6.2",
   "files": {
+    "css/bootstrap-custom.css": "sha384-O0LH4aiZ4EhuE/ffSEXtYWwYo/k+TTlZdv6zIALGr9ymLoxytsIvPQb0taUb/kJN",
+    "css/bootstrap-custom.min.css": "sha384-2gW9EQvwjF6JFOriS3z0td7NIcCEc5YZu53qhSYYdVCLIrc14OAsNIPApxPlZ0FF",
     "css/bootstrap-custom-breakpoints.css": "sha384-nO7mElGBZsjbDeQpxnX5n2XeKshnzj+xOwFqlWFaiO5sUO4lT1etd1UTauCUYV3G",
     "css/bootstrap-custom-breakpoints.min.css": "sha384-qvazhOrMX9D1L6EACr0gMqoT70qgrtYo3mDKsEzIiP0xEMY44Mov/G0tXa7ENGST",
     "css/bootstrap-custom-overlay.css": "sha384-Jley5GbtWfIkhVcQDpK4w8AxavHLLht1j64i2F8vnOpSSM+SXpx/rODvfYRtRXvT",

@@ -23,6 +23,7 @@ const breakpoints = { xxl: 1400, xxxl: 1600, xxxxl: 2000 }
 const originalBreakpoints = { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 }
 const tiers = { ...originalBreakpoints, ...breakpoints }
 const widths = [320, 375, 390, 575, 576, 767, 768, 991, 992, 1199, 1200, 1399, 1400, 1599, 1600, 1920, 1999, 2000, 2560, 3440, 3840]
+const bundle = 'bootstrap-custom'
 const name = 'bootstrap-custom-breakpoints'
 const overlay = 'bootstrap-custom-overlay'
 const styles = 'bootstrap-custom-styles'
@@ -48,7 +49,7 @@ function frameworkHashes(base) {
   for (const folder of ['js/dist', 'js/src', 'scss']) {
     for (const entry of fs.readdirSync(path.join(base, folder), { recursive: true })) {
       const file = path.join(folder, entry).split(path.sep).join('/')
-      if (base === root && /^scss\/(bootstrap-custom-|custom\/)/.test(file)) {
+      if (base === root && /^scss\/(bootstrap-custom(?:-|\.scss$)|custom\/)/.test(file)) {
         continue
       }
       if (fs.statSync(path.join(base, file)).isFile()) {
@@ -82,6 +83,19 @@ function testSelectorGuard() {
   assert.ok(!guarded('.btn:not(.extra)'))
   assert.ok(!guarded('.btn:is(.extra, .active)'))
   assert.ok(!guarded('.extra, .btn'))
+}
+
+// Each module is checked separately for selectors that affect original Bootstrap markup.
+function testBundle(suffix) {
+  const read = entry => fs.readFileSync(path.join(directory, `${entry}.${suffix}`), 'utf8')
+    .replace(/\/\*# sourceMappingURL=[^*]+\*\/\s*$/, '').trim()
+  let remaining = read(bundle)
+  for (const entry of [overlay, styles, ...addons]) {
+    const css = read(entry)
+    assert.ok(remaining.startsWith(css), `${bundle}.${suffix} must include ${entry} in loading order`)
+    remaining = remaining.slice(css.length).trimStart()
+  }
+  equal(remaining.length, 0, 'The bundle must contain only the five overlay modules')
 }
 
 function testBreakpointCoverage(framework, suffix) {
@@ -145,7 +159,7 @@ function testBreakpointCoverage(framework, suffix) {
     }
   }
   const componentParts = new Set()
-  for (const part of stylesheets.filter(entry => ![name, overlay, styles, ...addons].includes(entry))) {
+  for (const part of stylesheets.filter(entry => ![bundle, name, overlay, styles, ...addons].includes(entry))) {
     const added = classes(directory, `${part}.${suffix}`, existing)
     added.forEach(token => componentParts.add(token))
   }
@@ -175,6 +189,7 @@ function testSassImports() {
   const modules = compile(`@use "bootstrap"; @use "${name}"; @use "${styles}";`)
   equal(modules.includes(bootstrap) && modules.includes(radii), true, 'Dart Sass module integration')
   const layered = compile(['bootstrap', overlay, styles, ...addons].map(source => `@use "${source}";`).join('\n'))
+  equal(compile(`@use "bootstrap"; @use "${bundle}";`) === layered, true, 'Sass bundle matches the individual modules')
   equal(layered.includes(bootstrap) && layered.includes(radii), true, 'All optional modules preserve compiled Bootstrap Sass')
   equal(layered.includes('.modal-fullscreen-xxxxl-down') && layered.includes('.g-xxxxl-5'), true, 'Combined add-on build')
   const custom = compile(`@use "${name}" with (
@@ -230,10 +245,11 @@ function testOfficialSass() {
       const framework = `@${directive} "scss/bootstrap";`
       const extensions = [overlay, styles, ...addons].map(entry => `@${directive} "${entry}";`).join('\n')
       const baseline = compile(framework)
-      for (const order of [[framework, extensions], [extensions, framework]]) {
+      const combined = `@${directive} "${bundle}";`
+      for (const order of [[framework, extensions], [extensions, framework], [framework, combined], [combined, framework]]) {
         const result = compile(order.join('\n'))
         equal(result.split(baseline).length, 2, `Bootstrap ${version} emitted exactly once with @${directive}`)
-        equal(result.includes('.gap-md-3') && result.includes('.modal-fullscreen-md-down'), true, 'Both optional modules compile')
+        equal(result.includes('.gap-md-3') && result.includes('.modal-fullscreen-md-down'), true, 'Utilities and components compile together')
       }
     }
 
@@ -426,7 +442,7 @@ async function measureGrid(page) {
 }
 
 async function test(browser, framework, filename) {
-  const preserve = filename.startsWith(overlay)
+  const preserve = !filename.startsWith(name)
   const context = await browser.newContext({ viewport: { width: 375, height: 4000 } })
   try {
     const baseline = await context.newPage()
@@ -443,7 +459,7 @@ async function test(browser, framework, filename) {
       await target.setContent(html)
     }
     await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename), 'utf8') })
-    if (preserve) {
+    if (filename.startsWith(overlay)) {
       for (const extra of [styles, ...addons]) {
         await page.addStyleTag({ content: fs.readFileSync(path.join(directory, filename.replace(overlay, extra)), 'utf8') })
       }
@@ -560,6 +576,8 @@ async function main() {
   }
   execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'inherit' })
   equal(frameworkHashes(root), hashes, 'Building the extensions leaves the framework unchanged')
+  testBundle('css')
+  testBundle('min.css')
   for (const framework of frameworks) {
     testBreakpointCoverage(framework, 'css')
     testBreakpointCoverage(framework, 'min.css')
@@ -588,6 +606,7 @@ async function main() {
       for (const suffix of ['css', 'min.css']) {
         await test(browser, framework, `${name}.${suffix}`)
         await test(browser, framework, `${overlay}.${suffix}`)
+        await test(browser, framework, `${bundle}.${suffix}`)
         await testCustomStyles(browser, framework, `${styles}.${suffix}`)
         await testAddons(browser, framework, directory, suffix, tiers, equal)
       }
