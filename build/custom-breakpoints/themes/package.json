@@ -1,0 +1,7 @@
+{
+  "name": "bootstrap-custom-theme-tests",
+  "private": true,
+  "devDependencies": {
+    "bootswatch": "4.6.2"
+  }
+}

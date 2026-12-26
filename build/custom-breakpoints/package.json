@@ -24,7 +24,6 @@
     "bootstrap-460": "npm:bootstrap@4.6.0",
     "bootstrap-461": "npm:bootstrap@4.6.1",
     "bootstrap-462": "npm:bootstrap@4.6.2",
-    "bootswatch": "4.6.2",
     "eslint": "8.57.1",
     "jquery": "3.5.1",
     "playwright": "1.66.0",

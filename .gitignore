@@ -41,3 +41,4 @@ Thumbs.db
 /js/coverage/
 /node_modules/
 /build/custom-breakpoints/node_modules/
+/build/custom-breakpoints/themes/node_modules/

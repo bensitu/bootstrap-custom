@@ -1,0 +1,38 @@
+name: Optional theme compatibility
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  themes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: build/custom-breakpoints
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            build/custom-breakpoints/package-lock.json
+            build/custom-breakpoints/themes/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install theme fixtures and test browsers
+        run: |
+          npm ci --prefix themes --ignore-scripts
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Check Bootswatch and AdminLTE styles
+        env:
+          PLAYWRIGHT_BROWSERS: chromium firefox webkit
+        run: npm run test:themes

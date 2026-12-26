@@ -2,6 +2,7 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
+const checkTheme = require('./theme-checks')
 const { componentFixture, testComponents } = require('./test-components')
 
 const addons = ['bootstrap-custom-utilities', 'bootstrap-custom-components', 'bootstrap-custom-containers']
@@ -115,6 +116,8 @@ async function testAddons(browser, framework, directory, suffix, tiers, equal) {
   const page = await browser.newPage({ reducedMotion: 'reduce' })
   try {
     const css = fs.readFileSync(path.join(framework, 'bootstrap.' + suffix), 'utf8')
+    const host = css + '\n.btn-xs { padding: 2px 5px; font-size: 11px; line-height: 1.2; border-radius: 1px; }'
+    await checkTheme(page, 'Host styles', host, { checkButtons: true, suffix })
     const markup = `<!doctype html><style>${css}</style>${utilityFixture}${componentFixture}`
     await page.setContent(markup)
     const load = name => page.addStyleTag({ path: path.join(directory, name + '.' + suffix) })

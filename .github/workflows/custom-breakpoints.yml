@@ -63,11 +63,6 @@ jobs:
         run: npm run test:upstream
       - name: Verify generated files and original Bootstrap sources
         run: git diff --exit-code -- ../../dist ../../scss ../../js/src ../../js/dist ../../js/index.js
-      - name: Check Bootswatch and AdminLTE theme compatibility
-        if: matrix.node == 24
-        env:
-          PLAYWRIGHT_BROWSERS: ${{ matrix.browsers }}
-        run: npm run test:themes
       - name: Check local asset integrity and release metadata
         run: node ../generate-sri.js --check
       - name: Build and test the Pages demo under a project URL
