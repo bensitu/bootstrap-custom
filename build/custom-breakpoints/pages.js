@@ -22,7 +22,7 @@ const assets = [
 
 // Only the deployed HTML uses integrity attributes for relative URLs.
 // The downloadable examples remain usable from a local filesystem.
-function stageHTML(source, destination) {
+function stageHTML(source, destination, sourceFile) {
   const html = source.replace(/<(?:link|script)\b[^>]*?\b(?:href|src)="([^"]+)"[^>]*>/g, (tag, url) => {
     const cdn = 'https://cdn.jsdelivr.net/npm/'
     if (url.startsWith(cdn)) {
@@ -35,13 +35,15 @@ function stageHTML(source, destination) {
     const target = path.resolve(path.dirname(destination), url)
     const file = path.relative(output, target).split(path.sep).join('/')
     assert.ok(!file.startsWith('..') && !path.isAbsolute(file), `Invalid Pages reference: ${url}`)
+    assert.ok([...demoFiles, ...assets].includes(file) && fs.existsSync(target),
+      `Missing or unlisted Pages asset in ${sourceFile}: ${url}`)
     if (tag.startsWith('<link') && tag.includes('rel="icon"')) {
       assert.equal(file, 'logo.svg', `Unexpected demo icon: ${url}`)
       return tag
     }
     const digest = 'sha384-' + createHash('sha384').update(fs.readFileSync(target)).digest('base64')
     if (file.startsWith('dist/')) {
-      assert.equal(digest, files[file.slice(5)], `Stale asset: ${file}`)
+      assert.equal(digest, files[file.slice(5)], `Stale Pages asset in ${sourceFile}: ${file}`)
     }
     return tag.slice(0, -1) + ` integrity="${digest}">`
   })
@@ -63,13 +65,13 @@ function build() {
     }
   }
 
-  stageHTML(html.replaceAll('href="../', 'href="./'), path.join(output, 'index.html'))
+  stageHTML(html.replaceAll('href="../', 'href="./'), path.join(output, 'index.html'), 'demo/index.html')
   const example = 'examples/overlay.html'
   // The downloadable example links to the public demo. Pages can use its own project root.
   const exampleHTML = fs.readFileSync(path.join(root, example), 'utf8')
     .replaceAll('../demo/', '../')
     .replace('href="https://bensitu.github.io/bootstrap-custom/"', 'href="../"')
-  stageHTML(exampleHTML, path.join(output, example))
+  stageHTML(exampleHTML, path.join(output, example), example)
   const actual = fs.readdirSync(output, { recursive: true, withFileTypes: true })
     .filter(entry => !entry.isDirectory())
     .map(entry => {
@@ -84,4 +86,4 @@ if (require.main === module) {
   build()
 }
 
-module.exports = { output, demoFiles }
+module.exports = { output, demoFiles, stageHTML }

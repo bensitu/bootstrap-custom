@@ -6,6 +6,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const { test, after } = require('node:test')
+const { output, stageHTML } = require('./pages')
 const draft = require('./draft-release')
 const { checkDistribution } = require('./distribution')
 const { metadata, pack, releaseNotes, sha256, verifiedAssets } = require('./release-package')
@@ -18,6 +19,14 @@ const directory = path.join(temp, 'release')
 after(() => fs.rmSync(temp, { recursive: true, force: true }))
 pack(directory, sha)
 const files = verifiedAssets(directory, tag)
+
+test('report the source page and missing asset before writing HTML', () => {
+  const page = path.join(output, 'examples/overlay.html')
+  assert.throws(() => stageHTML('<link href="../site.cs">', page, 'examples/overlay.html'),
+    /Missing or unlisted Pages asset in examples\/overlay.html: \.\.\/site.cs/)
+  assert.throws(() => stageHTML('<script src="../../app.js"></script>', page, 'examples/overlay.html'),
+    /Invalid Pages reference/)
+})
 
 test('pack only distributable files from the exact commit', () => {
   assert.throws(() => pack(directory, 'invalid'), /dispatched commit/)

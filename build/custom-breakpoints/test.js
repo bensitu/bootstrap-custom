@@ -38,18 +38,21 @@ function near(actual, expected, message) {
   checks++
 }
 
-function originalHashes() {
-  const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-  const hashes = { 'js/index.js': digest(path.join(root, 'js/index.js')) }
+function frameworkHashes(base) {
+  const hashes = {}
+  const digest = file => crypto.createHash('sha256').update(fs.readFileSync(path.join(base, file))).digest('hex')
+  // The repository also retains Bootstrap's module entry, omitted from the npm package.
+  if (base === root) {
+    hashes['js/index.js'] = digest('js/index.js')
+  }
   for (const folder of ['js/dist', 'js/src', 'scss']) {
-    const base = path.join(root, folder)
-    for (const file of fs.readdirSync(base, { recursive: true })) {
-      if (file.startsWith('bootstrap-custom-') || file.startsWith('custom' + path.sep)) {
+    for (const entry of fs.readdirSync(path.join(base, folder), { recursive: true })) {
+      const file = path.join(folder, entry).split(path.sep).join('/')
+      if (base === root && /^scss\/(bootstrap-custom-|custom\/)/.test(file)) {
         continue
       }
-      const source = path.join(base, file)
-      if (fs.statSync(source).isFile()) {
-        hashes[path.relative(root, source)] = digest(source)
+      if (fs.statSync(path.join(base, file)).isFile()) {
+        hashes[file] = digest(file)
       }
     }
   }
@@ -545,10 +548,18 @@ async function main() {
   if (allVersions) {
     testOfficialSass()
   }
-  const hashes = originalHashes()
-  equal(Object.keys(hashes).length, 129, 'All framework sources and internal plugin files are protected')
+  const hashes = frameworkHashes(root)
+  const reference = frameworkHashes(path.dirname(upstream.at(-1).dist))
+  equal(Object.keys(hashes).sort(), [...Object.keys(reference), 'js/index.js'].sort(),
+    'Framework files must match the locked Bootstrap package and the module entry')
+  for (const [file, hash] of Object.entries(reference)) {
+    // The repository's compiled plugins are checked against the release baseline separately.
+    if (!file.startsWith('js/dist/')) {
+      equal(hashes[file], hash, file + ' must match the locked Bootstrap source')
+    }
+  }
   execFileSync(process.execPath, [path.join(__dirname, 'build.js')], { stdio: 'inherit' })
-  equal(originalHashes(), hashes, 'Building the extensions leaves the framework unchanged')
+  equal(frameworkHashes(root), hashes, 'Building the extensions leaves the framework unchanged')
   for (const framework of frameworks) {
     testBreakpointCoverage(framework, 'css')
     testBreakpointCoverage(framework, 'min.css')

@@ -528,7 +528,9 @@ presets.forEach(([name, n], i) => {
   const button = document.createElement('button')
   button.dataset.preset = name
   button.className = i >= 5 ? 'extra' : ''
-  button.innerHTML = name + '<small>' + n + '</small>'
+  const size = document.createElement('small')
+  size.textContent = String(n)
+  button.append(name, size)
   button.setAttribute('aria-label', name + ' ' + n + 'px')
   button.addEventListener('click', () => resizeToWidth(n))
   $('presets').append(button)
@@ -603,6 +605,7 @@ $('copy').addEventListener('click', async () => {
     document.body.append(field)
     field.select()
     try {
+      // Keep the synchronous fallback for contexts without clipboard permission.
       ok = document.execCommand('copy')
     } catch {}
 
