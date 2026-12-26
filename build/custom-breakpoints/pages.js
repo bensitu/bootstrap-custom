@@ -10,12 +10,14 @@ const upstream = require('./cdn-integrity.json')
 const root = path.resolve(__dirname, '../..')
 const output = path.join(root, '.cache/pages')
 const demoFiles = ['demo.js', 'demo.css', 'site.css', 'logo.svg']
+const modules = ['overlay', 'styles', 'utilities', 'components', 'containers', 'forms', 'tables']
+const sheets = ['bootstrap-custom', ...modules.map(name => 'bootstrap-custom-' + name)]
 const assets = [
   'LICENSE',
   'examples/overlay.html',
   'examples/overlay.css',
-  ...['overlay', 'styles', 'utilities', 'components', 'containers', 'forms', 'tables'].flatMap(name => {
-    const css = `dist/css/bootstrap-custom-${name}.min.css`
+  ...sheets.flatMap(name => {
+    const css = `dist/css/${name}.min.css`
     return [css, css + '.map']
   })
 ]

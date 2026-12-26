@@ -25,7 +25,7 @@ const live = process.argv.includes('--live')
 const shared = staged ? '' : 'demo/'
 const logo = shared + 'logo.svg'
 const stylesheets = [
-  ...['overlay', 'styles', 'utilities', 'components', 'containers'].map(name => `dist/css/bootstrap-custom-${name}.min.css`),
+  'dist/css/bootstrap-custom.min.css',
   shared + 'site.css',
   'examples/overlay.css'
 ]
