@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
-## [1.4.2] - 2026-12-28
+## [1.4.2] - 2026-12-29
 
 ### Added
 
