@@ -69,7 +69,7 @@ Use the base class at all widths. For a responsive class, insert `sm`, `md`, `lg
 
 ### Rows and stacks
 
-Use `g-*` for grid rows. It adjusts the negative row margins and the spacing on direct children so two half-width columns still fit. Use `gx-*` or `gy-*` to change one axis. Bootstrap 4's `no-gutters` keeps horizontal gutters at zero.
+Use `g-*`, `gx-*` and `gy-*` on `.row`. These gutter classes require the base `.row` class, even when using a responsive row alias. The row adjusts its negative margins and child spacing so two half-width columns still fit. Keep Bootstrap's native spacing for `.form-row`. Use `gx-*` or `gy-*` to change one axis. Bootstrap 4's `no-gutters` keeps horizontal gutters at zero.
 
 ```html
 <div class="row g-2 g-lg-4">
@@ -103,7 +103,11 @@ For flex and CSS Grid layouts, use native `gap`. In browsers without flex gap su
 | Opacity | `opacity-0`, `opacity-25`, `opacity-50`, `opacity-75`, `opacity-100`. Pair a Bootstrap text color such as `text-primary` with `text-opacity-25` through `text-opacity-100` for text alone. |
 | Shadows | `shadow-xs`, `shadow-md`, `shadow-xl`, `shadow-xxl`, `shadow-inner`, `shadow-hover` |
 
-Logical sides follow the element's writing direction. The original Bootstrap 4 left and right classes keep their physical meaning. Use native `disabled` on disabled buttons. Pointer events alone do not block keyboard activation.
+Logical sides follow the element's writing direction. Use one spacing convention per axis across breakpoints. For example, use `ms-2 ms-md-3` for the start margin or `ml-2 ml-md-3` for the left margin. Mixing `ms-2` with `ml-md-3` or `mx-md-4` can leave the smaller margin in effect because the extension loads last.
+
+Logical floats fall back to left and right in browsers without `float: inline-start`. For RTL layouts, use browsers with logical float support. Logical offsets and sticky columns require `inset-inline-start` and `inset-inline-end`. For fixed physical offsets, use `left-*` or `right-*`.
+
+Use native `disabled` on disabled buttons. Pointer events alone do not block keyboard activation.
 
 ### Media ratios
 
@@ -154,9 +158,9 @@ Use `--bc-floating-color` on a floating field to match its input background. The
 
 ### Dialogs and floating labels
 
-Add `modal-fullscreen` to `modal-dialog` for all widths. The responsive variant `modal-fullscreen-{bp}-down` applies **below** the named breakpoint. A dialog with `modal-lg modal-fullscreen-md-down` returns to its usual size at 768px. Bootstrap 4 still handles opening, Escape and dismissal.
+Add `modal-fullscreen` to `modal-dialog` for all widths. The responsive variant `modal-fullscreen-{bp}-down` applies **below** the named breakpoint. A dialog with `modal-lg modal-fullscreen-md-down` returns to its usual size at 768px. Bootstrap 4 still handles opening, Escape and dismissal. A form directly inside `.modal-content` can wrap `.modal-body` and `.modal-footer`. Long content scrolls inside the body while the submit button stays visible.
 
-Place the input before its associated label and supply a placeholder, even if it contains only a space. A `textarea.form-control` works the same way. A `select.custom-select` keeps its label raised.
+Place the input before its associated label and supply a placeholder, even if it contains only a space. Set `rows` on `textarea.form-control` to reserve more space. A `select.custom-select` keeps its label raised and a multiple select retains its natural height.
 
 ```html
 <div class="form-floating">
@@ -187,10 +191,10 @@ Use a scrollable wrapper with a bounded height. Put sticky classes on the table.
 </div>
 ```
 
-- Use `table-sticky-footer` and `table-sticky-last-column` for totals and actions. Sticky positioning follows the nearest scrolling ancestor.
+- Use `table-sticky-footer` and `table-sticky-last-column` for totals and actions. Sticky positioning follows the nearest scrolling ancestor. A dropdown can overlap adjacent cells, but its scrollable wrapper can still clip the menu.
 - Choose `table-xs` or `table-lg` for spacing. Use `table-fixed`, `table-nowrap`, `table-striped-columns`, `table-bordered-horizontal` and `table-bordered-vertical` on the table. Add `table-group-divider` to a row group or `caption-top` to the table or caption.
 - In browsers supporting `:has()`, `table-hover-column` highlights the focused or hovered column for the first 12 cell positions. Use a regular grid without spanning cells.
-- Use `list-group list-group-numbered` on an ordered list with `list-group-item` children.
+- Use `list-group list-group-numbered` on an ordered list with `list-group-item` children. The counter starts at one. Use native list numbering for `start`, `reversed` or per-item `value` attributes.
 - Apply `btn-xs` or `btn-xl` alongside `btn`. Use `btn-group-xs` or `btn-group-xl` with `btn-group` to size a group.
 
 ### Loading and keyboard focus
@@ -204,6 +208,8 @@ Use a scrollable wrapper with a bounded height. Put sticky classes on the table.
   </div>
 </div>
 ```
+
+For a button placeholder, use a disabled button with a variant such as `btn btn-primary placeholder`. Check for existing `.placeholder` or `.skeleton` styles in your theme before loading this module.
 
 Use `placeholder-xs`, `placeholder-sm` or `placeholder-lg` with `placeholder`. Pair `skeleton` with `skeleton-circle`, `skeleton-image`, `skeleton-card`, `skeleton-button` or `skeleton-text`. The optional `placeholder-glow` and `placeholder-wave` effects respect reduced motion preferences.
 

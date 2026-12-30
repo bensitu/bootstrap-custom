@@ -21,6 +21,11 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
 ### Fixed
 
+- Kept submit buttons reachable in fullscreen dialogs with a form wrapping the scrollable body and footer.
+- Preserved textarea rows and multiple select heights in floating forms. Hidden toasts no longer block clicks.
+- Preserved contextual table colors and kept dropdowns above neighboring sticky cells.
+- Restored responsive border overrides on logical sides, added physical fallbacks for logical floats and preserved button placeholder colors.
+- Added clearer errors for incompatible Sass breakpoint and container units.
 - Added the standard line clamp declaration alongside the prefixed rules for two, three and four lines.
 - Improved diagnostics for missing or unlisted assets in the demo and standalone example on GitHub Pages.
 

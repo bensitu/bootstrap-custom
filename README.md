@@ -150,7 +150,7 @@ The extension adds no JavaScript. For interactive components, keep Bootstrap 4's
 
 ## Sass integration
 
-Use the `scss` folder from the full distribution with Dart Sass. Keep your existing Bootstrap import and load the complete bundle once.
+Use the `scss` folder from the full distribution with Dart Sass. The build uses Dart Sass 1.105.1 and depends on support for Bootstrap 4's legacy `@import` statements. Keep your existing Bootstrap import and load the complete bundle once.
 
 ```scss
 @use "scss/bootstrap";
@@ -167,7 +167,7 @@ For custom settings or a smaller build, replace the second line with the individ
 @use "scss/bootstrap-custom-containers";
 ```
 
-- To change breakpoints, give `$custom-grid-breakpoints` and `$custom-container-max-widths` the same ordered keys. Use increasing lengths with units. Each container must fit within its breakpoint.
+- To change breakpoints, give `$custom-grid-breakpoints` and `$custom-container-max-widths` the same ordered keys. Use increasing lengths in units compatible with the Bootstrap grid (px by default). Each container must fit within its breakpoint.
 - Choose new names that differ from Bootstrap's existing breakpoints and the reserved suffixes `fluid`, `auto`, `print`, `first`, `last` and `cols`.
 - Apply shared settings such as `$grid-columns`, `$grid-gutter-width` and `$theme-colors` to both Bootstrap and the overlay. Use `$custom-border-radii` in the styles module to customize numeric radii.
 
