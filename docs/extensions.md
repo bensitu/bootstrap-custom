@@ -18,11 +18,13 @@ Choose stylesheets according to the features available in your target browsers. 
 
 | Stylesheet | Browser features and fallback behavior |
 | --- | --- |
-| Overlay and breakpoints | The grid uses Flexbox and media queries. Use the overlay to preserve existing container widths. |
+| Overlay and breakpoints | The grid uses Flexbox and media queries. Combining responsive borders with `border-start` or `border-end` relies on `:is()`. |
 | Styles | Border widths and corner radii use standard CSS properties. |
 | Utilities | Mixed display and grid classes use `:where()`. Logical spacing, CSS Grid and flex gaps require the corresponding CSS features. Without line clamping, allow room for the full text. |
 | Containers | Layout changes require inline-size container queries. Grids and stacks default to one column. |
-| Components and individual modules | Button sizes use `:where()`. Sticky cells require `position: sticky`. Column highlighting uses `:has()` and is omitted where unsupported. |
+| Buttons and loading indicators | Button sizes and placeholder backgrounds use `:where()`. |
+| Forms and tables | Floating textarea sizing and several table styles use `:is()`. Sticky cells use `position: sticky` for placement and `:where()` for default backgrounds. Column highlighting requires `:has()`. |
+| Helpers | Focusable skip links use `:focus-within` to stay visible while a child has focus. |
 
 Test custom theme colors and any overlapping classes in the parts of your application that use these styles.
 
@@ -154,7 +156,7 @@ Sticky cells and accordion controls use paired foreground and background colors.
 }
 ```
 
-Use `--bc-floating-color` on a floating field to match its input background. The focus color applies to accordion buttons and `.focus-ring`. Check contrast against the actual field and panel backgrounds.
+Set `--bc-floating-color` to a label text color that contrasts with the input background. The focus color applies to accordion buttons and `.focus-ring`.
 
 ### Dialogs and floating labels
 
@@ -176,7 +178,7 @@ Use a button with `accordion-button` inside an `accordion-header` heading. Wrap 
 
 Follow the [working example](../examples/overlay.html) for matching IDs, `aria-expanded`, `aria-controls`, `data-toggle="collapse"`, `data-target` and `data-parent`. Use Bootstrap 4's Collapse plugin. An existing card accordion keeps its appearance.
 
-Use `toast-container` inside a positioned parent to group Bootstrap 4 toasts. Position it with utilities such as `top-0 end-0`. Put the live region in the page before showing a notification. Bootstrap 4's Toast plugin still controls visibility.
+Use `toast-container` inside a positioned parent to group Bootstrap 4 toasts. For placement with `top-0 end-0`, load the [Utilities module](#layout-and-utilities) alongside Helpers or Components, or use the complete bundle. Put the live region in the page before showing a notification. Bootstrap 4's Toast plugin still controls visibility.
 
 ### Tables, lists and buttons
 
@@ -234,7 +236,9 @@ Pass a map to the utilities module to add, replace or disable a family. Use a un
 );
 ```
 
-This produces `measure-narrow` and variants such as `measure-md-wide`. If you change `$custom-grid-breakpoints`, pass the same map to the overlay, utilities and components. Only the overlay and legacy breakpoint module need the matching container widths.
+This produces `measure-narrow` and variants such as `measure-md-wide`.
+
+Use the same `$custom-grid-breakpoints` map for your chosen breakpoint module, Utilities and Components (or standalone Dialogs). Only Overlay and Breakpoints need matching `$custom-container-max-widths`.
 
 ## Deploying the example
 

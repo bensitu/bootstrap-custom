@@ -27,7 +27,7 @@
   - [Optional stylesheets](#optional-stylesheets)
   - [Breakpoints and containers](#breakpoints-and-containers)
   - [Responsive utilities](#responsive-utilities)
-  - [Responsive components](#responsive-components)
+  - [Responsive component breakpoints](#responsive-component-breakpoints)
 - [Sass integration](#sass-integration)
 - [Compatibility and support](#compatibility-and-support)
 - [Copyright and license](#copyright-and-license)
@@ -103,6 +103,8 @@ Below 1400px, `.container.container-xxl` follows Bootstrap's usual width limits.
 
 ### Responsive utilities
 
+The complete bundle and both breakpoint stylesheets (Overlay and Breakpoints) include the classes below. For responsive gaps, gutters and logical spacing, see the [Utilities module](docs/extensions.md#layout-and-utilities).
+
 Replace `{bp}` with `sm` (576px), `md` (768px), `lg` (992px), `xl` (1200px), `xxl`, `xxxl` or `xxxxl`. Omit the breakpoint for the base style. For example, this panel uses the full width by default, 75% from 768px, 50% from 1200px and 25% from 1400px.
 
 ```html
@@ -124,7 +126,7 @@ Replace `{bp}` with `sm` (576px), `md` (768px), `lg` (992px), `xl` (1200px), `xx
 | Font weight | `font-weight-{bp}-bold` | `light`, `lighter`, `normal`, `bold`, `bolder` |
 | Text | `text-{bp}-truncate` | `wrap`, `nowrap`, `truncate`. Truncation needs a constrained block or inline block |
 
-The three large breakpoints also support Bootstrap's display, flex, float, text alignment, spacing, column order and offset classes. The grid keeps 12 columns and 30px gutters. You can use `col-xxl-4`, `col-xxl-auto`, `row-cols-{bp}-1` through `row-cols-{bp}-6` and the `row-{bp}` aliases.
+The three large breakpoints also support Bootstrap's display, flex, float, text alignment, spacing, column order and offset classes. The grid keeps 12 columns and 30px gutters. You can use `col-xxl-4`, `col-xxl-auto` and `row-cols-{bp}-1` through `row-cols-{bp}-6`. The row aliases are `row-xxl`, `row-xxxl` and `row-xxxxl`.
 
 #### Optional borders and corners
 
@@ -133,7 +135,9 @@ Border widths and corner radii are included in the complete bundle and available
 - Combine `.border` with `.border-1` through `.border-5` for widths of 1px through 5px.
 - Use `.rounded-1` through `.rounded-5` for radii of 0.25rem, 0.375rem, 0.5rem, 1rem and 2rem. The aliases `.rounded-xl` and `.rounded-xxl` match `.rounded-4` and `.rounded-5`.
 
-### Responsive components
+### Responsive component breakpoints
+
+The complete bundle, Overlay and Breakpoints extend these Bootstrap components to `xxl`, `xxxl` and `xxxxl`.
 
 | Example | Behavior |
 | --- | --- |
@@ -143,7 +147,7 @@ Border widths and corner radii are included in the complete bundle and available
 | `list-group list-group-horizontal-xxxxl` | Switch from a column to a row at 2000px. |
 | `modal-dialog modal-xxxl` | Follow the standard dialog limits, then grow to 1320px at 1400px and 1540px at 1600px. |
 
-Each component supports `xxl`, `xxxl` and `xxxxl`. Each modal stops growing at its own container maximum.
+Each modal stops growing at its own container maximum. For fullscreen dialogs such as `modal-fullscreen-md-down`, use the complete bundle or add the [Dialogs or Components stylesheet](docs/extensions.md#dialogs-and-floating-labels).
 
 The extension adds no JavaScript. For interactive components, keep Bootstrap 4's `data-toggle` and `data-target` attributes. Load jQuery before the Bootstrap bundle. If you use standalone Bootstrap JS, load Popper 1 between jQuery and Bootstrap. See the [complete jsDelivr example](examples/overlay.html).
 
