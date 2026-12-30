@@ -1065,34 +1065,44 @@
   .invisible-sm {
     visibility: hidden !important;
   }
-  .border-sm {
+  .border-sm,
+  .border-sm:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 1px solid #dee2e6 !important;
   }
-  .border-sm-0 {
+  .border-sm-0,
+  .border-sm-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 0 !important;
   }
-  .border-top-sm {
+  .border-top-sm,
+  .border-top-sm:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 1px solid #dee2e6 !important;
   }
-  .border-top-sm-0 {
+  .border-top-sm-0,
+  .border-top-sm-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 0 !important;
   }
-  .border-right-sm {
+  .border-right-sm,
+  .border-right-sm:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 1px solid #dee2e6 !important;
   }
-  .border-right-sm-0 {
+  .border-right-sm-0,
+  .border-right-sm-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 0 !important;
   }
-  .border-bottom-sm {
+  .border-bottom-sm,
+  .border-bottom-sm:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 1px solid #dee2e6 !important;
   }
-  .border-bottom-sm-0 {
+  .border-bottom-sm-0,
+  .border-bottom-sm-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 0 !important;
   }
-  .border-left-sm {
+  .border-left-sm,
+  .border-left-sm:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 1px solid #dee2e6 !important;
   }
-  .border-left-sm-0 {
+  .border-left-sm-0,
+  .border-left-sm-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 0 !important;
   }
   .border-sm.border-primary,
@@ -1299,34 +1309,44 @@
   .invisible-md {
     visibility: hidden !important;
   }
-  .border-md {
+  .border-md,
+  .border-md:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 1px solid #dee2e6 !important;
   }
-  .border-md-0 {
+  .border-md-0,
+  .border-md-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 0 !important;
   }
-  .border-top-md {
+  .border-top-md,
+  .border-top-md:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 1px solid #dee2e6 !important;
   }
-  .border-top-md-0 {
+  .border-top-md-0,
+  .border-top-md-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 0 !important;
   }
-  .border-right-md {
+  .border-right-md,
+  .border-right-md:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 1px solid #dee2e6 !important;
   }
-  .border-right-md-0 {
+  .border-right-md-0,
+  .border-right-md-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 0 !important;
   }
-  .border-bottom-md {
+  .border-bottom-md,
+  .border-bottom-md:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 1px solid #dee2e6 !important;
   }
-  .border-bottom-md-0 {
+  .border-bottom-md-0,
+  .border-bottom-md-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 0 !important;
   }
-  .border-left-md {
+  .border-left-md,
+  .border-left-md:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 1px solid #dee2e6 !important;
   }
-  .border-left-md-0 {
+  .border-left-md-0,
+  .border-left-md-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 0 !important;
   }
   .border-md.border-primary,
@@ -1533,34 +1553,44 @@
   .invisible-lg {
     visibility: hidden !important;
   }
-  .border-lg {
+  .border-lg,
+  .border-lg:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 1px solid #dee2e6 !important;
   }
-  .border-lg-0 {
+  .border-lg-0,
+  .border-lg-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 0 !important;
   }
-  .border-top-lg {
+  .border-top-lg,
+  .border-top-lg:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 1px solid #dee2e6 !important;
   }
-  .border-top-lg-0 {
+  .border-top-lg-0,
+  .border-top-lg-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 0 !important;
   }
-  .border-right-lg {
+  .border-right-lg,
+  .border-right-lg:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 1px solid #dee2e6 !important;
   }
-  .border-right-lg-0 {
+  .border-right-lg-0,
+  .border-right-lg-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 0 !important;
   }
-  .border-bottom-lg {
+  .border-bottom-lg,
+  .border-bottom-lg:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 1px solid #dee2e6 !important;
   }
-  .border-bottom-lg-0 {
+  .border-bottom-lg-0,
+  .border-bottom-lg-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 0 !important;
   }
-  .border-left-lg {
+  .border-left-lg,
+  .border-left-lg:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 1px solid #dee2e6 !important;
   }
-  .border-left-lg-0 {
+  .border-left-lg-0,
+  .border-left-lg-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 0 !important;
   }
   .border-lg.border-primary,
@@ -1767,34 +1797,44 @@
   .invisible-xl {
     visibility: hidden !important;
   }
-  .border-xl {
+  .border-xl,
+  .border-xl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 1px solid #dee2e6 !important;
   }
-  .border-xl-0 {
+  .border-xl-0,
+  .border-xl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 0 !important;
   }
-  .border-top-xl {
+  .border-top-xl,
+  .border-top-xl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 1px solid #dee2e6 !important;
   }
-  .border-top-xl-0 {
+  .border-top-xl-0,
+  .border-top-xl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 0 !important;
   }
-  .border-right-xl {
+  .border-right-xl,
+  .border-right-xl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 1px solid #dee2e6 !important;
   }
-  .border-right-xl-0 {
+  .border-right-xl-0,
+  .border-right-xl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 0 !important;
   }
-  .border-bottom-xl {
+  .border-bottom-xl,
+  .border-bottom-xl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 1px solid #dee2e6 !important;
   }
-  .border-bottom-xl-0 {
+  .border-bottom-xl-0,
+  .border-bottom-xl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 0 !important;
   }
-  .border-left-xl {
+  .border-left-xl,
+  .border-left-xl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 1px solid #dee2e6 !important;
   }
-  .border-left-xl-0 {
+  .border-left-xl-0,
+  .border-left-xl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 0 !important;
   }
   .border-xl.border-primary,
@@ -2490,34 +2530,44 @@
   .invisible-xxl {
     visibility: hidden !important;
   }
-  .border-xxl {
+  .border-xxl,
+  .border-xxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 1px solid #dee2e6 !important;
   }
-  .border-xxl-0 {
+  .border-xxl-0,
+  .border-xxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 0 !important;
   }
-  .border-top-xxl {
+  .border-top-xxl,
+  .border-top-xxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 1px solid #dee2e6 !important;
   }
-  .border-top-xxl-0 {
+  .border-top-xxl-0,
+  .border-top-xxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 0 !important;
   }
-  .border-right-xxl {
+  .border-right-xxl,
+  .border-right-xxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 1px solid #dee2e6 !important;
   }
-  .border-right-xxl-0 {
+  .border-right-xxl-0,
+  .border-right-xxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 0 !important;
   }
-  .border-bottom-xxl {
+  .border-bottom-xxl,
+  .border-bottom-xxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 1px solid #dee2e6 !important;
   }
-  .border-bottom-xxl-0 {
+  .border-bottom-xxl-0,
+  .border-bottom-xxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 0 !important;
   }
-  .border-left-xxl {
+  .border-left-xxl,
+  .border-left-xxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 1px solid #dee2e6 !important;
   }
-  .border-left-xxl-0 {
+  .border-left-xxl-0,
+  .border-left-xxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 0 !important;
   }
   .border-xxl.border-primary,
@@ -3213,34 +3263,44 @@
   .invisible-xxxl {
     visibility: hidden !important;
   }
-  .border-xxxl {
+  .border-xxxl,
+  .border-xxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 1px solid #dee2e6 !important;
   }
-  .border-xxxl-0 {
+  .border-xxxl-0,
+  .border-xxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 0 !important;
   }
-  .border-top-xxxl {
+  .border-top-xxxl,
+  .border-top-xxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 1px solid #dee2e6 !important;
   }
-  .border-top-xxxl-0 {
+  .border-top-xxxl-0,
+  .border-top-xxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 0 !important;
   }
-  .border-right-xxxl {
+  .border-right-xxxl,
+  .border-right-xxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 1px solid #dee2e6 !important;
   }
-  .border-right-xxxl-0 {
+  .border-right-xxxl-0,
+  .border-right-xxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 0 !important;
   }
-  .border-bottom-xxxl {
+  .border-bottom-xxxl,
+  .border-bottom-xxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 1px solid #dee2e6 !important;
   }
-  .border-bottom-xxxl-0 {
+  .border-bottom-xxxl-0,
+  .border-bottom-xxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 0 !important;
   }
-  .border-left-xxxl {
+  .border-left-xxxl,
+  .border-left-xxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 1px solid #dee2e6 !important;
   }
-  .border-left-xxxl-0 {
+  .border-left-xxxl-0,
+  .border-left-xxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 0 !important;
   }
   .border-xxxl.border-primary,
@@ -3936,34 +3996,44 @@
   .invisible-xxxxl {
     visibility: hidden !important;
   }
-  .border-xxxxl {
+  .border-xxxxl,
+  .border-xxxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 1px solid #dee2e6 !important;
   }
-  .border-xxxxl-0 {
+  .border-xxxxl-0,
+  .border-xxxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border: 0 !important;
   }
-  .border-top-xxxxl {
+  .border-top-xxxxl,
+  .border-top-xxxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 1px solid #dee2e6 !important;
   }
-  .border-top-xxxxl-0 {
+  .border-top-xxxxl-0,
+  .border-top-xxxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-top: 0 !important;
   }
-  .border-right-xxxxl {
+  .border-right-xxxxl,
+  .border-right-xxxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 1px solid #dee2e6 !important;
   }
-  .border-right-xxxxl-0 {
+  .border-right-xxxxl-0,
+  .border-right-xxxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-right: 0 !important;
   }
-  .border-bottom-xxxxl {
+  .border-bottom-xxxxl,
+  .border-bottom-xxxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 1px solid #dee2e6 !important;
   }
-  .border-bottom-xxxxl-0 {
+  .border-bottom-xxxxl-0,
+  .border-bottom-xxxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-bottom: 0 !important;
   }
-  .border-left-xxxxl {
+  .border-left-xxxxl,
+  .border-left-xxxxl:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 1px solid #dee2e6 !important;
   }
-  .border-left-xxxxl-0 {
+  .border-left-xxxxl-0,
+  .border-left-xxxxl-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
     border-left: 0 !important;
   }
   .border-xxxxl.border-primary,

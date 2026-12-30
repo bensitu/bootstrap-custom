@@ -89,11 +89,17 @@
     .visible#{$infix} { visibility: visible !important; }
     .invisible#{$infix} { visibility: hidden !important; }
 
-    .border#{$infix} { border: $border-width solid $border-color !important; }
-    .border#{$infix}-0 { border: 0 !important; }
-    @each $side in top, right, bottom, left {
-      .border-#{$side}#{$infix} { border-#{$side}: $border-width solid $border-color !important; }
-      .border-#{$side}#{$infix}-0 { border-#{$side}: 0 !important; }
+    // Keep later tiers effective when logical borders load after the grid.
+    @each $edge in "", "-top", "-right", "-bottom", "-left" {
+      .border#{$edge}#{$infix},
+      .border#{$edge}#{$infix}:is(.border-start, .border-end, .border-start-0, .border-end-0) {
+        border#{$edge}: $border-width solid $border-color !important;
+      }
+
+      .border#{$edge}#{$infix}-0,
+      .border#{$edge}#{$infix}-0:is(.border-start, .border-end, .border-start-0, .border-end-0) {
+        border#{$edge}: 0 !important;
+      }
     }
 
     // The border shorthand would otherwise erase Bootstrap's explicit theme color.

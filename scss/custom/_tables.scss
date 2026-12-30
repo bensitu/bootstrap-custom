@@ -4,7 +4,15 @@
 @mixin sticky-surface() {
   position: sticky;
   color: var(--bc-table-color, var(--bc-cell-color));
-  background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
+  // Let the host theme supply contextual row and cell colors, including hover states.
+  @at-root :where(#{&}) {
+    background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
+  }
+
+  // Bootstrap's active background is translucent. Use its opaque hover equivalent.
+  &:is(.table-active, .table-active > *) {
+    background-color: var(--bc-table-hover-bg, var(--bc-hover-bg));
+  }
 }
 
 @mixin sticky() {
@@ -63,6 +71,9 @@
         @include sticky-surface();
         inset-inline-#{$side}: 0;
         z-index: 1;
+
+        &:focus-within { z-index: 4; }
+        &:has(.dropdown-menu.show) { z-index: 4; }
       }
 
       &.table-sticky-header > thead > tr > :#{$edge}-child,

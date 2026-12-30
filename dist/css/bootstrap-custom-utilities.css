@@ -698,9 +698,11 @@
     text-align: end !important;
   }
   .float-start {
+    float: left !important;
     float: inline-start !important;
   }
   .float-end {
+    float: right !important;
     float: inline-end !important;
   }
   .sticky-bottom {
@@ -1307,9 +1309,11 @@
     text-align: end !important;
   }
   .float-sm-start {
+    float: left !important;
     float: inline-start !important;
   }
   .float-sm-end {
+    float: right !important;
     float: inline-end !important;
   }
   .sticky-sm-bottom {
@@ -1916,9 +1920,11 @@
     text-align: end !important;
   }
   .float-md-start {
+    float: left !important;
     float: inline-start !important;
   }
   .float-md-end {
+    float: right !important;
     float: inline-end !important;
   }
   .sticky-md-bottom {
@@ -2525,9 +2531,11 @@
     text-align: end !important;
   }
   .float-lg-start {
+    float: left !important;
     float: inline-start !important;
   }
   .float-lg-end {
+    float: right !important;
     float: inline-end !important;
   }
   .sticky-lg-bottom {
@@ -3134,9 +3142,11 @@
     text-align: end !important;
   }
   .float-xl-start {
+    float: left !important;
     float: inline-start !important;
   }
   .float-xl-end {
+    float: right !important;
     float: inline-end !important;
   }
   .sticky-xl-bottom {
@@ -3743,9 +3753,11 @@
     text-align: end !important;
   }
   .float-xxl-start {
+    float: left !important;
     float: inline-start !important;
   }
   .float-xxl-end {
+    float: right !important;
     float: inline-end !important;
   }
   .sticky-xxl-bottom {
@@ -4352,9 +4364,11 @@
     text-align: end !important;
   }
   .float-xxxl-start {
+    float: left !important;
     float: inline-start !important;
   }
   .float-xxxl-end {
+    float: right !important;
     float: inline-end !important;
   }
   .sticky-xxxl-bottom {
@@ -4961,9 +4975,11 @@
     text-align: end !important;
   }
   .float-xxxxl-start {
+    float: left !important;
     float: inline-start !important;
   }
   .float-xxxxl-end {
+    float: right !important;
     float: inline-end !important;
   }
   .sticky-xxxxl-bottom {

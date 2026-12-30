@@ -16,6 +16,9 @@ $defaults: (xxl: 1400px, xxxl: 1600px, xxxxl: 2000px);
     @if meta.type-of($width) != "number" or math.is-unitless($width) {
       @error "Breakpoint #{$name} must have length units.";
     }
+    @if not math.compatible($previous, $width) {
+      @error "Breakpoint #{$name} must use units compatible with #{math.unit($previous)}.";
+    }
     @if map.has-key($grid-breakpoints, $name) or $width <= $previous {
       @error "Custom breakpoint #{$name} must follow the existing breakpoints in ascending order.";
     }

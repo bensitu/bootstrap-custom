@@ -15,15 +15,22 @@ const componentFixture = `
     <span class="visually-hidden">Loading</span>
     <div class="form-floating"><input id="name" class="form-control" placeholder=" "><label for="name">Name</label></div>
     <div class="form-floating"><select id="plan" class="custom-select"><option>A</option></select><label for="plan">Plan</label></div>
+    <div class="form-floating"><textarea id="notes" class="form-control" rows="10" placeholder=" "></textarea><label for="notes">Notes</label></div>
+    <div class="form-floating"><select id="multi" class="custom-select" multiple>
+      <option>A</option><option>B</option><option>C</option><option>D</option></select><label for="multi">Options</label></div>
     <button class="btn btn-xs" type="button">Small</button>
     <div class="accordion-item" style="--bc-accordion-bg:#123;--bc-accordion-active-bg:#345">
       <button class="accordion-button" aria-expanded="false">Details</button>
     </div>
     <div class="btn-group btn-group-xl"><button class="btn" type="button">Large</button></div>
+    <button class="btn btn-primary placeholder" id="loading" disabled>Loading</button>
     <div class="placeholder-glow"><span class="placeholder col-6"></span></div>
     <div class="placeholder-wave"><span class="skeleton skeleton-circle"></span></div>
     <ol class="list-group list-group-numbered"><li class="list-group-item">Entry</li></ol>
-    <div class="toast-container"><div class="toast hide">Hidden</div></div>
+    <div style="position:fixed;right:0;top:0;width:200px;z-index:1080">
+      <button id="behind" style="width:100%;height:50px">Action</button>
+      <div class="toast-container" style="top:0"><div class="toast hide"><div class="toast-body">Message</div></div></div>
+    </div>
   </div>
   <div id="scroll" style="width:350px;height:140px;overflow:auto">
     <table id="table" style="width:800px" class="table table-dark table-striped table-xs caption-top table-fixed table-nowrap
@@ -60,11 +67,37 @@ async function checkFullscreen(page, tiers, equal) {
     await viewport(min)
     equal((await measure())[0], min >= 992 ? 800 : 500, 'Original modal size at ' + name)
   }
+  await viewport(375)
+  for (const variant of ['modal-fullscreen', 'modal-fullscreen-md-down']) {
+    const result = await dialog.evaluate((el, mode) => {
+      el.className = 'modal-dialog ' + mode
+      el.querySelector('.modal-content').innerHTML = `<form>
+        <div class="modal-header">Heading</div>
+        <div class="modal-body"><div style="height:1300px"></div><input></div>
+        <div class="modal-footer"><button type="submit">Save</button></div></form>`
+      const body = el.querySelector('.modal-body')
+      const button = el.querySelector('button')
+      body.scrollTop = body.scrollHeight
+      return [body.scrollTop > 0, body.querySelector('input').getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 1,
+        button.getBoundingClientRect().bottom <= window.innerHeight, getComputedStyle(body).overflowY]
+    }, variant)
+    equal(result, [true, true, true, 'auto'], variant + ' keeps wrapped form fields and submit button reachable')
+  }
   await page.locator('#full').evaluate(el => el.remove())
 }
 
 async function checkControls(page, equal) {
   const style = (selector, property) => page.locator(selector).evaluate((el, key) => getComputedStyle(el)[key], property)
+  const rows = await page.evaluate(() => ['notes', 'multi'].map(id => {
+    const control = document.getElementById(id)
+    const original = control.cloneNode(true)
+    original.removeAttribute('id')
+    document.body.append(original)
+    const preserved = control.offsetHeight >= original.offsetHeight
+    original.remove()
+    return preserved
+  }))
+  equal(rows, [true, true], 'Floating labels preserve textarea rows and multiple select options')
   const label = 'label[for="name"]'
   equal(await style(label, 'fontSize'), '16px', 'Empty floating input')
   await page.locator('#name').focus()
@@ -90,6 +123,16 @@ async function checkControls(page, equal) {
   await group.evaluate(node => node.classList.remove('bc-preserve-buttons'))
   equal(await style('.toast-container', 'pointerEvents'), 'none', 'Toast container does not block its surroundings')
   equal(await style('.toast', 'display'), 'none', 'Bootstrap still hides dismissed toasts')
+  const hits = await page.locator('.toast').evaluate(toast => {
+    const results = ['', 'showing', 'show', 'hide'].map(state => {
+      toast.className = 'toast ' + state
+      const target = document.elementFromPoint(window.innerWidth - 50, 20)
+      return toast.contains(target) ? 'toast' : target.id
+    })
+    toast.parentElement.parentElement.remove()
+    return results
+  })
+  equal(hits, ['behind', 'toast', 'toast', 'behind'], 'Only visible toasts intercept pointer events')
   equal(await style('.visually-hidden', 'width'), '1px', 'Hidden description')
   equal(await style('.visually-hidden-focusable', 'width'), '1px', 'Skip link hidden at rest')
   await page.locator('.visually-hidden-focusable').focus()
@@ -100,9 +143,13 @@ async function checkControls(page, equal) {
   equal(await style('.skeleton-circle', 'height'), '48px', 'Circle skeleton')
   equal(await page.locator('.list-group-item').evaluate(el =>
     getComputedStyle(el, '::before').content.includes('bc-item')), true, 'Numbered list')
+  const loading = page.locator('#loading')
+  const buttonColor = await style('#loading', 'backgroundColor')
+  await loading.evaluate(node => { node.disabled = false })
+  equal(await style('#loading', 'backgroundColor'), buttonColor, 'Placeholder retains the button variant color')
   for (const motion of ['reduce', 'no-preference']) {
     await page.emulateMedia({ reducedMotion: motion })
-    for (const [selector, animation] of [['.placeholder', 'glow'], ['.placeholder-wave', 'wave']]) {
+    for (const [selector, animation] of [['.placeholder-glow .placeholder', 'glow'], ['.placeholder-wave', 'wave']]) {
       equal(await style(selector, 'animationName'), motion === 'reduce' ? 'none' : 'bc-placeholder-' + animation,
         'Motion preference for ' + animation)
     }
@@ -135,10 +182,48 @@ async function checkStickyTable(page, equal) {
   equal(nested, ['sticky', 'rgb(33, 37, 41)', 'rgb(255, 255, 255)'], 'Nested sticky header ignores the outer stripe')
 }
 
+async function checkTableStates(page, equal) {
+  const states = await page.evaluate(() => {
+    const panel = document.createElement('div')
+    panel.style.cssText = 'position:fixed;inset:0;overflow:auto;background:white;z-index:1080'
+    panel.innerHTML = `<table class="table table-striped table-hover table-sticky-header table-sticky-first-column table-sticky-last-column">
+      <thead><tr class="table-warning"><th>Left</th><th>Center</th><th>Right</th></tr></thead>
+      <tbody>
+        <tr class="table-danger"><td>A</td><td>B</td><td>C</td></tr>
+        <tr><td class="table-success">A</td><td class="table-success">B</td><td>C</td></tr>
+        <tr class="table-active"><td>A</td><td>B</td><td>C</td></tr>
+        <tr><td><div class="dropdown"><button>Menu</button>
+          <div class="dropdown-menu show"><button class="dropdown-item">Item</button></div>
+        </div></td><td>B</td><td>C</td></tr>
+        <tr><td>A</td><td>B</td><td>C</td></tr>
+      </tbody></table>`
+    document.body.append(panel)
+    const bg = cell => getComputedStyle(cell).backgroundColor
+    const [head, danger, success, active] = panel.querySelector('table').rows
+    const reference = panel.querySelector('table').cloneNode(true)
+    reference.className = 'table table-striped table-hover'
+    panel.append(reference)
+    const same = row => bg(row.cells[0]) === bg(reference.rows[row.rowIndex].cells[0])
+    const item = panel.querySelector('.dropdown-item')
+    const hit = () => {
+      const box = item.getBoundingClientRect()
+      return document.elementFromPoint(box.left + 10, box.top + box.height / 2) === item
+    }
+    const beforeFocus = hit()
+    item.focus()
+    const result = [same(head), same(danger), same(success), /^rgb\(/.test(bg(active.cells[0])),
+      bg(active.cells[0]) !== 'rgb(255, 255, 255)', beforeFocus, hit()]
+    panel.remove()
+    return result
+  })
+  equal(states, [true, true, true, true, true, true, true], 'Sticky cells retain contextual colors and open menus stay clickable')
+}
+
 async function testComponents(page, tiers, equal) {
   await checkFullscreen(page, tiers, equal)
   await checkControls(page, equal)
   await checkStickyTable(page, equal)
+  await checkTableStates(page, equal)
 }
 
 module.exports = { componentFixture, testComponents }

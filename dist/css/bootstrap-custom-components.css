@@ -29,6 +29,12 @@
     border: 0;
     border-radius: 0;
   }
+  .modal-dialog.modal-fullscreen > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .modal-dialog.modal-fullscreen .modal-header,
   .modal-dialog.modal-fullscreen .modal-footer {
     flex-shrink: 0;
@@ -53,6 +59,12 @@
     overflow: hidden;
     border: 0;
     border-radius: 0;
+  }
+  .modal-dialog.modal-fullscreen-sm-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
   }
   .modal-dialog.modal-fullscreen-sm-down .modal-header,
   .modal-dialog.modal-fullscreen-sm-down .modal-footer {
@@ -79,6 +91,12 @@
     border: 0;
     border-radius: 0;
   }
+  .modal-dialog.modal-fullscreen-md-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .modal-dialog.modal-fullscreen-md-down .modal-header,
   .modal-dialog.modal-fullscreen-md-down .modal-footer {
     flex-shrink: 0;
@@ -103,6 +121,12 @@
     overflow: hidden;
     border: 0;
     border-radius: 0;
+  }
+  .modal-dialog.modal-fullscreen-lg-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
   }
   .modal-dialog.modal-fullscreen-lg-down .modal-header,
   .modal-dialog.modal-fullscreen-lg-down .modal-footer {
@@ -129,6 +153,12 @@
     border: 0;
     border-radius: 0;
   }
+  .modal-dialog.modal-fullscreen-xl-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .modal-dialog.modal-fullscreen-xl-down .modal-header,
   .modal-dialog.modal-fullscreen-xl-down .modal-footer {
     flex-shrink: 0;
@@ -153,6 +183,12 @@
     overflow: hidden;
     border: 0;
     border-radius: 0;
+  }
+  .modal-dialog.modal-fullscreen-xxl-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
   }
   .modal-dialog.modal-fullscreen-xxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxl-down .modal-footer {
@@ -179,6 +215,12 @@
     border: 0;
     border-radius: 0;
   }
+  .modal-dialog.modal-fullscreen-xxxl-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .modal-dialog.modal-fullscreen-xxxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxxl-down .modal-footer {
     flex-shrink: 0;
@@ -204,6 +246,12 @@
     border: 0;
     border-radius: 0;
   }
+  .modal-dialog.modal-fullscreen-xxxxl-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .modal-dialog.modal-fullscreen-xxxxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxxxl-down .modal-footer {
     flex-shrink: 0;
@@ -223,6 +271,10 @@
     height: 3.625rem;
     padding-top: 1.5rem;
     padding-bottom: 0.375rem;
+  }
+  .form-floating > .form-control:is(textarea),
+  .form-floating > .custom-select[multiple] {
+    height: auto;
   }
   .form-floating > textarea {
     min-height: 5rem;
@@ -344,7 +396,8 @@
     max-width: 100%;
     pointer-events: none;
   }
-  .toast-container > .toast {
+  .toast-container > .toast.show,
+  .toast-container > .toast.showing {
     pointer-events: auto;
   }
   .visually-hidden {
@@ -428,23 +481,50 @@
   .table-sticky-header > thead > tr > * {
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
+  }
+  :where(.table-sticky-header > thead > tr > *) {
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
+  }
+  .table-sticky-header > thead > tr > *:is(.table-active, .table-active > *) {
+    background-color: var(--bc-table-hover-bg, var(--bc-hover-bg));
+  }
+  .table-sticky-header > thead > tr > * {
     top: 0;
     z-index: 2;
   }
   .table-sticky-footer > tfoot > tr > * {
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
+  }
+  :where(.table-sticky-footer > tfoot > tr > *) {
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
+  }
+  .table-sticky-footer > tfoot > tr > *:is(.table-active, .table-active > *) {
+    background-color: var(--bc-table-hover-bg, var(--bc-hover-bg));
+  }
+  .table-sticky-footer > tfoot > tr > * {
     bottom: 0;
     z-index: 2;
   }
   .table-sticky-first-column > * > tr > :first-child {
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
+  }
+  :where(.table-sticky-first-column > * > tr > :first-child) {
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
+  }
+  .table-sticky-first-column > * > tr > :first-child:is(.table-active, .table-active > *) {
+    background-color: var(--bc-table-hover-bg, var(--bc-hover-bg));
+  }
+  .table-sticky-first-column > * > tr > :first-child {
     inset-inline-start: 0;
     z-index: 1;
+  }
+  .table-sticky-first-column > * > tr > :first-child:focus-within {
+    z-index: 4;
+  }
+  .table-sticky-first-column > * > tr > :first-child:has(.dropdown-menu.show) {
+    z-index: 4;
   }
   .table-sticky-first-column.table-sticky-header > thead > tr > :first-child, .table-sticky-first-column.table-sticky-footer > tfoot > tr > :first-child {
     z-index: 3;
@@ -452,9 +532,22 @@
   .table-sticky-last-column > * > tr > :last-child {
     position: sticky;
     color: var(--bc-table-color, var(--bc-cell-color));
+  }
+  :where(.table-sticky-last-column > * > tr > :last-child) {
     background-color: var(--bc-row-bg, var(--bc-table-surface, var(--bc-cell-bg)));
+  }
+  .table-sticky-last-column > * > tr > :last-child:is(.table-active, .table-active > *) {
+    background-color: var(--bc-table-hover-bg, var(--bc-hover-bg));
+  }
+  .table-sticky-last-column > * > tr > :last-child {
     inset-inline-end: 0;
     z-index: 1;
+  }
+  .table-sticky-last-column > * > tr > :last-child:focus-within {
+    z-index: 4;
+  }
+  .table-sticky-last-column > * > tr > :last-child:has(.dropdown-menu.show) {
+    z-index: 4;
   }
   .table-sticky-last-column.table-sticky-header > thead > tr > :last-child, .table-sticky-last-column.table-sticky-footer > tfoot > tr > :last-child {
     z-index: 3;
@@ -534,8 +627,10 @@
     display: inline-block;
     min-height: 1em;
     vertical-align: middle;
-    background-color: currentcolor;
     opacity: 0.35;
+  }
+  :where(.placeholder, .skeleton) {
+    background-color: currentcolor;
   }
   .placeholder {
     cursor: wait;

@@ -12,6 +12,11 @@
       padding-bottom: .375rem;
     }
 
+    > .form-control:is(textarea),
+    > .custom-select[multiple] {
+      height: auto;
+    }
+
     > textarea {
       min-height: 5rem;
     }
@@ -136,7 +141,8 @@
     max-width: 100%;
     pointer-events: none;
 
-    > .toast { pointer-events: auto; }
+    > .toast.show,
+    > .toast.showing { pointer-events: auto; }
   }
 
   .visually-hidden {

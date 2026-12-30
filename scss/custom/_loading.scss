@@ -6,8 +6,11 @@
     display: inline-block;
     min-height: 1em;
     vertical-align: middle;
-    background-color: currentcolor;
     opacity: .35;
+  }
+
+  :where(.placeholder, .skeleton) {
+    background-color: currentcolor;
   }
 
   .placeholder {

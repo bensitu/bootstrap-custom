@@ -117,8 +117,14 @@
   .justify-content#{$infix}-evenly { justify-content: space-evenly !important; }
   .text#{$infix}-start { text-align: start !important; }
   .text#{$infix}-end { text-align: end !important; }
-  .float#{$infix}-start { float: inline-start !important; }
-  .float#{$infix}-end { float: inline-end !important; }
+  .float#{$infix}-start {
+    float: left !important;
+    float: inline-start !important;
+  }
+  .float#{$infix}-end {
+    float: right !important;
+    float: inline-end !important;
+  }
 
   .sticky#{$infix}-bottom {
     position: sticky;

@@ -28,6 +28,7 @@ const utilityFixture = `
   <div id="stack" class="hstack gap-3 justify-content-evenly justify-content-md-between">
     <span>A</span><div class="vr"></div><span>B</span>
   </div>
+  <div id="space" class="ms-2 ms-md-3 pe-1 pe-md-5"></div>
   <div id="logical" dir="rtl" class="ms-2 me-3 ps-1 pe-2 text-start text-md-center"></div>
   <div dir="rtl" style="width: 100px"><div id="direction" class="border-start border-primary float-start float-md-none"></div></div>
   <div id="fit" class="object-fit-contain object-fit-md-cover overflow-x-auto overflow-y-hidden"></div>
@@ -57,6 +58,7 @@ async function testUtilityClasses(page, equal) {
         ratio: document.querySelector('#media').offsetHeight,
         grid: read('#grid', 'display', 'columnGap', 'rowGap'),
         stack: read('#stack', 'display', 'alignItems', 'justifyContent'),
+        space: read('#space', 'marginLeft', 'paddingRight'),
         rtl: read('#logical', 'marginRight', 'marginLeft', 'paddingRight', 'paddingLeft', 'textAlign'),
         fit: read('#fit', 'objectFit', 'overflowX', 'overflowY'),
         type: read('#type', 'fontWeight', 'fontStyle', 'textDecorationLine', 'lineHeight', 'color'),
@@ -77,6 +79,7 @@ async function testUtilityClasses(page, equal) {
     equal(result.grid, [width >= 1400 ? 'none' : xl ? 'inline-grid' : md ? 'flex' : 'grid',
       md ? '16px' : '8px', xl ? '4px' : md ? '16px' : '8px'], 'Mixed grid and original display cascade')
     equal(result.stack, ['flex', 'center', md ? 'space-between' : 'space-evenly'], 'Stack alignment')
+    equal(result.space, md ? ['16px', '48px'] : ['8px', '4px'], 'Logical spacing changes at its own breakpoint')
     equal(result.rtl, ['8px', '16px', '4px', '8px', md ? 'center' : 'start'], 'Logical spacing in RTL')
     equal(result.fit, [md ? 'cover' : 'contain', 'auto', 'hidden'], 'Object fit and overflow')
     equal(result.type, [md ? '600' : '500', 'italic', 'underline', '16px', 'rgba(0, 123, 255, 0.5)'], 'Typography')

@@ -20,7 +20,8 @@
     max-width: 100%;
     pointer-events: none;
   }
-  .toast-container > .toast {
+  .toast-container > .toast.show,
+  .toast-container > .toast.showing {
     pointer-events: auto;
   }
   .visually-hidden {

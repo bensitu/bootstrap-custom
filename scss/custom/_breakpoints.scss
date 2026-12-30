@@ -39,6 +39,9 @@ $custom-container-max-widths: (
     @if meta.type-of($container) != "number" or math.is-unitless($container) {
       @error "Breakpoint #{$name} and its container must have length units.";
     }
+    @if not math.compatible($container, $previous-container) or not math.compatible($container, $width) {
+      @error "Container #{$name} must use units compatible with #{math.unit($previous-container)}.";
+    }
     @if $container <= $previous-container or $container > $width {
       @error "Container #{$name} must increase in size without exceeding its breakpoint.";
     }

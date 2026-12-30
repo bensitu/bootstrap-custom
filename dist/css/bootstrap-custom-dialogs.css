@@ -18,6 +18,12 @@
     border: 0;
     border-radius: 0;
   }
+  .modal-dialog.modal-fullscreen > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .modal-dialog.modal-fullscreen .modal-header,
   .modal-dialog.modal-fullscreen .modal-footer {
     flex-shrink: 0;
@@ -42,6 +48,12 @@
     overflow: hidden;
     border: 0;
     border-radius: 0;
+  }
+  .modal-dialog.modal-fullscreen-sm-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
   }
   .modal-dialog.modal-fullscreen-sm-down .modal-header,
   .modal-dialog.modal-fullscreen-sm-down .modal-footer {
@@ -68,6 +80,12 @@
     border: 0;
     border-radius: 0;
   }
+  .modal-dialog.modal-fullscreen-md-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .modal-dialog.modal-fullscreen-md-down .modal-header,
   .modal-dialog.modal-fullscreen-md-down .modal-footer {
     flex-shrink: 0;
@@ -92,6 +110,12 @@
     overflow: hidden;
     border: 0;
     border-radius: 0;
+  }
+  .modal-dialog.modal-fullscreen-lg-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
   }
   .modal-dialog.modal-fullscreen-lg-down .modal-header,
   .modal-dialog.modal-fullscreen-lg-down .modal-footer {
@@ -118,6 +142,12 @@
     border: 0;
     border-radius: 0;
   }
+  .modal-dialog.modal-fullscreen-xl-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .modal-dialog.modal-fullscreen-xl-down .modal-header,
   .modal-dialog.modal-fullscreen-xl-down .modal-footer {
     flex-shrink: 0;
@@ -142,6 +172,12 @@
     overflow: hidden;
     border: 0;
     border-radius: 0;
+  }
+  .modal-dialog.modal-fullscreen-xxl-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
   }
   .modal-dialog.modal-fullscreen-xxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxl-down .modal-footer {
@@ -168,6 +204,12 @@
     border: 0;
     border-radius: 0;
   }
+  .modal-dialog.modal-fullscreen-xxxl-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .modal-dialog.modal-fullscreen-xxxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxxl-down .modal-footer {
     flex-shrink: 0;
@@ -192,6 +234,12 @@
     overflow: hidden;
     border: 0;
     border-radius: 0;
+  }
+  .modal-dialog.modal-fullscreen-xxxxl-down > .modal-content > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
   }
   .modal-dialog.modal-fullscreen-xxxxl-down .modal-header,
   .modal-dialog.modal-fullscreen-xxxxl-down .modal-footer {

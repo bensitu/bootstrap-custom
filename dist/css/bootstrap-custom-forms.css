@@ -13,6 +13,10 @@
     padding-top: 1.5rem;
     padding-bottom: 0.375rem;
   }
+  .form-floating > .form-control:is(textarea),
+  .form-floating > .custom-select[multiple] {
+    height: auto;
+  }
   .form-floating > textarea {
     min-height: 5rem;
   }

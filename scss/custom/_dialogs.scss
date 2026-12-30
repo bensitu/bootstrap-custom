@@ -14,6 +14,14 @@
     overflow: hidden;
     border: 0;
     @include border-radius(0);
+
+    // A form wrapper must pass the height constraint down to the scrolling body.
+    > form {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+    }
   }
 
   .modal-header,

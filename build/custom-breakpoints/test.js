@@ -128,7 +128,15 @@ function testBreakpointCoverage(framework, suffix) {
           `${rule.selector} must only apply to screens`)
       }
       const parsed = selectors.astSync(rule.selector)
-      parsed.walkClasses(node => names.add(node.value))
+      parsed.walkClasses(node => {
+        // In ".a, .a:is(.b)" only .a is provided by this module. Still check both
+        // selector branches below and keep every original Bootstrap class protected.
+        const parent = node.parent.parent
+        if (original && parent.value === ':is' && rule.selectors.includes(parent.prev()?.toString().trim())) {
+          return
+        }
+        names.add(node.value)
+      })
       for (const branch of parsed.nodes) {
         if (!original || requiresNewClass(branch, original)) {
           continue
@@ -218,6 +226,11 @@ function testSassImports() {
     assert.throws(() => compile(`@use "${name}" with (
       $custom-grid-breakpoints: (wide: ${width}), $custom-container-max-widths: (wide: ${container})
     );`), /length units/)
+  }
+  for (const [width, container] of [['90rem', '1400px'], ['1500px', '85rem']]) {
+    assert.throws(() => compile(`@use "${name}" with (
+      $custom-grid-breakpoints: (wide: ${width}), $custom-container-max-widths: (wide: ${container})
+    );`), /wide must use units compatible with px/)
   }
   for (const key of ['fluid', 'auto', 'print', 'first', 'last', 'cols']) {
     assert.throws(() => compile(`@use "${name}" with (
@@ -323,6 +336,7 @@ function fixture() {
 function utilityFixture() {
   return `<div style="width: 200px; height: 100px">
     <div id="cascade" class="w-100 w-md-75 w-lg-50 w-xxl-25 w-xxxxl-0 border border-md-0 border-lg border-xxl-0 fs-6 fs-md-4 fs-xxl-2"></div>
+    <div id="logical-border" dir="rtl" class="border-start border-md-0 border-lg border-right-xxl-0"></div>
     <div id="colored" class="border-primary border-md border-lg-0 border-right-xxl"></div>
     <div id="truncation" class="text-truncate text-md-wrap text-xl-truncate text-xxl-nowrap text-xxxxl-truncate">Text</div>
     ${Object.keys(tiers).slice(1).map(bp => `
@@ -334,7 +348,7 @@ function utilityFixture() {
   </div>`
 }
 
-async function testUtilities(page, width, print = false) {
+async function testUtilities(page, width, preserve, print = false) {
   const result = await page.evaluate(names => {
     const read = (element, keys) => {
       const style = getComputedStyle(element)
@@ -344,6 +358,7 @@ async function testUtilities(page, width, print = false) {
     return {
       variables: names.map(bp => root.getPropertyValue(`--breakpoint-${bp}`).trim()),
       cascade: read(document.querySelector('#cascade'), ['width', 'borderTopWidth', 'fontSize']),
+      logicalBorder: read(document.querySelector('#logical-border'), ['borderLeftWidth', 'borderRightWidth']),
       border: read(document.querySelector('#colored'), ['borderTopWidth', 'borderRightWidth', 'borderRightColor']),
       truncation: read(document.querySelector('#truncation'), ['whiteSpace', 'overflow', 'textOverflow']),
       tiers: Array.from(document.querySelectorAll('[data-tier]'), element => {
@@ -365,6 +380,10 @@ async function testUtilities(page, width, print = false) {
   if (print) {
     equal(result.cascade, ['200px', '1px', '16px'], 'Responsive utilities do not apply in print')
     return
+  }
+  if (preserve) {
+    equal(result.logicalBorder, [width >= 992 ? '1px' : '0px', width < 768 || (width >= 992 && width < 1400) ? '1px' : '0px'],
+      'Responsive borders override logical sides and allow later tiers to restore them')
   }
   const full = width >= 768 && width < 992
   equal(result.border.slice(0, 2), [full ? '1px' : '0px', full || width >= 1400 ? '1px' : '0px'], 'Responsive colored borders')
@@ -470,7 +489,7 @@ async function test(browser, framework, filename) {
       await baseline.setViewportSize({ width, height: 4000 })
       await page.setViewportSize({ width, height: 4000 })
       equal(await snapshot(page), await snapshot(baseline), `${filename}: original styles at ${width}px`)
-      await testUtilities(page, width)
+      await testUtilities(page, width, preserve)
       checkComponents(await readComponents(page), width, breakpoints, equal)
       const { grid, container, crossDisplay } = await measureGrid(page)
       const expectedMax = width >= 2000 ? 1800 : width >= 1600 ? 1540 : width >= 1400 ? 1320 : null
@@ -505,7 +524,7 @@ async function test(browser, framework, filename) {
     }
     await page.emulateMedia({ media: 'print' })
     await baseline.emulateMedia({ media: 'print' })
-    await testUtilities(page, null, true)
+    await testUtilities(page, null, preserve, true)
     // WebKit can cache screen styles below display:none. Verify the live
     // switch first, then measure freshly rendered components in print.
     for (const target of [baseline, page]) {
