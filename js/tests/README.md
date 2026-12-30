@@ -2,17 +2,16 @@
 
 Bootstrap Custom uses the upstream plugin suite to check compatibility. Extension-specific browser tests live in [build/custom-breakpoints](../../build/custom-breakpoints).
 
-Run `npm ci` at the repository root to install Bootstrap 4.6.2 for the bundle, integration and visual tests. Plugin coverage uses the local sources in `js/src`.
+The bundle and integration tests use Bootstrap 4.6.2 from npm. Plugin coverage uses the local sources in `js/src`.
 
-Bootstrap uses [QUnit](https://qunitjs.com/) and [Sinon](https://sinonjs.org/). Each plugin has a file dedicated to its tests in `unit/<plugin-name>.js`.
+## Running the tests
 
-* `unit/` contains the unit test files for each Bootstrap plugin.
-* `visual/` contains "visual" tests which are run interactively in real browsers and require manual verification by humans.
+Run `npm ci` and the following commands from the repository root.
 
-To run the unit test suite via [Karma](https://karma-runner.github.io/), run `npm run js-compile-plugins-coverage` followed by `npm run js-test` from the repository root.
-
-To run the unit test suite via a real web browser, open `index.html` in the browser.
-
+* For [Karma](https://karma-runner.github.io/), run `npm run js-compile-plugins-coverage` followed by `npm run js-test`.
+* To run the [QUnit](https://qunitjs.com/) suite with the plugins in `js/dist`, open [index.html](index.html) in a browser.
+* For the [integration example](integration/index.html), run `npm run js-test-integration` to generate `js/coverage/bundle.js` before opening the page.
+* Open the pages in [visual/](visual/) to check local plugins with Bootstrap CSS from npm.
 
 ## How do I add a new unit test?
 
@@ -35,24 +34,25 @@ The coverage run enforces 90% statements, 86% branches, 89% functions and 90% li
 
 ### Example tests
 
+These examples use [Sinon](https://sinonjs.org/) and the plugin aliases set up by the alert and tooltip test modules.
+
 ```js
 // Synchronous test
-QUnit.test('should describe the unit being tested', function (assert) {
+QUnit.test('clicking the close button hides the alert', function (assert) {
   assert.expect(1)
   var templateHTML = '<div class="alert alert-danger fade show">' +
-        '<a class="close" href="#" data-dismiss="alert">×</a>' +
-        '<p><strong>Template necessary for the test.</p>' +
+        '<button type="button" class="close" data-dismiss="alert" aria-label="Close">×</button>' +
+        '<p><strong>Saved.</strong></p>' +
         '</div>'
   var $alert = $(templateHTML).appendTo('#qunit-fixture').bootstrapAlert()
 
   $alert.find('.close').trigger('click')
 
-  // Make assertion
   assert.strictEqual($alert.hasClass('show'), false, 'remove .show class on .close click')
 })
 
 // Asynchronous test
-QUnit.test('should describe the unit being tested', function (assert) {
+QUnit.test('showing a tooltip triggers shown.bs.tooltip', function (assert) {
   assert.expect(2)
   var done = assert.async()
 
@@ -61,8 +61,8 @@ QUnit.test('should describe the unit being tested', function (assert) {
   var spyShow = sinon.spy(tooltipInstance, 'show')
 
   $tooltip.appendTo('#qunit-fixture')
-    .on('shown.bs.tooltip', function () {
-      assert.ok(true, '"shown" event was fired after calling "show"')
+    .one('shown.bs.tooltip', function (event) {
+      assert.strictEqual(event.target, $tooltip[0], 'event fired on the trigger')
       assert.ok(spyShow.called, 'show called')
       done()
     })
