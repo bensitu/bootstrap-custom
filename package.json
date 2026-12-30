@@ -45,7 +45,10 @@
     "js-test-minified-bundle": "cross-env BUNDLE=true MINIFIED=true WITH_POPPER=true npm run js-test-karma",
     "js-test-integration": "rollup --config js/tests/integration/rollup.bundle.js",
     "lint": "npm-run-all --aggregate-output --continue-on-error --parallel js-lint css-lint lockfile-lint",
-    "lockfile-lint": "lockfile-lint --allowed-hosts npm --allowed-schemes https: --empty-hostname false --type npm --path package-lock.json",
+    "lockfile-lint": "npm-run-all lockfile-lint-*",
+    "lockfile-lint-root": "lockfile-lint --allowed-hosts npm --allowed-schemes https: --empty-hostname false --type npm --path package-lock.json",
+    "lockfile-lint-extensions": "lockfile-lint --allowed-hosts npm --allowed-schemes https: --empty-hostname false --type npm --path build/custom-breakpoints/package-lock.json",
+    "lockfile-lint-themes": "lockfile-lint --allowed-hosts npm --allowed-schemes https: --empty-hostname false --type npm --path build/custom-breakpoints/themes/package-lock.json",
     "release-sri": "node build/generate-sri.js",
     "dist": "npm-run-all css-custom release-sri",
     "dist:release": "npm run dist",
@@ -88,14 +91,14 @@
     "sinon": "^7.5.0",
     "stylelint": "^14.9.1",
     "stylelint-config-twbs-bootstrap": "^4.0.0",
-    "vnu-jar": "26.12.9"
+    "vnu-jar": "26.12.22"
   },
   "overrides": {
     "file-entry-cache@6.0.1": {
       "flat-cache": "4.0.1"
     },
     "nodemon@3.1.14": {
-      "minimatch": "11.0.12"
+      "minimatch": "11.0.25"
     }
   }
 }

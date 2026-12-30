@@ -32,6 +32,9 @@ jobs:
           git diff --exit-code 4825e933263649148a3a4a34241e4165cf72943a "$GITHUB_SHA" -- \
             js/src js/dist js/index.js scss \
             ':(exclude)scss/bootstrap-custom.scss' ':(exclude)scss/bootstrap-custom-*' ':(exclude)scss/custom'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
       - name: Check extension distribution, version and changelog
         run: node -e "require('./build/custom-breakpoints/release-package').metadata()"
 

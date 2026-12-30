@@ -29,6 +29,9 @@ function writeStylesheet(name, css, map) {
     sourceMap: true,
     sourceMapInlineSources: true
   }).minify({ [output]: { styles: css, sourceMap: JSON.stringify(map) } })
+  if (minified.warnings.length > 0) {
+    console.warn(name, minified.warnings.join('\n'))
+  }
   if (minified.errors.length > 0) {
     throw new Error(minified.errors.join('\n'))
   }

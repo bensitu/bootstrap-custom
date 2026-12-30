@@ -10,7 +10,10 @@ const BUNDLE = enabled(process.env.BUNDLE)
 const MINIFIED = enabled(process.env.MINIFIED)
 const WITH_POPPER = BUNDLE && enabled(process.env.WITH_POPPER)
 const JQUERY_FILE = USE_OLD_JQUERY ?
-  'https://cdn.jsdelivr.net/npm/jquery@1.9.1/jquery.min.js' :
+  {
+    pattern: 'https://cdn.jsdelivr.net/npm/jquery@1.9.1/jquery.min.js',
+    integrity: 'sha384-EaUkI/FiMJtEXWAl0dCczvbFvjfzsIF1UNKGJvu9p5JIG71Kih7/kQJvYbBL7HOn'
+  } :
   'node_modules/jquery/dist/jquery.slim.min.js'
 
 const frameworks = [
@@ -73,6 +76,7 @@ const conf = {
   }
 }
 
+// Compare the official npm bundles with the plugin sources covered by the default suite.
 if (BUNDLE) {
   files = [...files,
     JQUERY_FILE,
