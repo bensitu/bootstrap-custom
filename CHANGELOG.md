@@ -4,7 +4,7 @@ All notable changes to Bootstrap Custom are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
+Bootstrap Custom is versioned independently of Bootstrap 4.6.x.
 
 ## [1.4.2] - 2026-12-29
 
@@ -53,7 +53,7 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 ### Changed
 
 - Updated the project description and reporting policies to direct extension issues to Bootstrap Custom.
-- Added integrity checks to the deployed demo and example. Release checks now validate the distributed files and the Pages site directly.
+- Added integrity checks to the demo and example. Release checks validate the distributed files and the staged GitHub Pages site.
 
 ### Removed
 
@@ -64,21 +64,21 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 - Paired foreground and background colors on sticky cells and accordion controls to keep text readable with dark themes.
 - Made release ZIPs reproducible across build time zones.
 
-## [1.3.0] - 2026-12-13
+## [1.3.0] - 2026-12-15
 
 ### Added
 
 - Added an optional utilities stylesheet and a configurable Sass utility generator. New classes cover responsive gaps, grid gutters, stacks, alignment, logical spacing, positioning, ratios, media sizing, overflow, opacity, cursors, typography, stacking order and shadows.
 - Added an independent component stylesheet with responsive fullscreen dialogs, floating labels, loading placeholders and skeletons, accordion controls, extra button sizes, sticky table cells, table utilities, numbered lists and toast containers.
 - Added focus rings, visually hidden labels and focusable skip links. Loading animations respect reduced motion preferences.
-- Added side-by-side [demo comparisons](demo/index.html) for responsive gutters, horizontal stacks, floating labels and sticky table headers. Each example identifies its stylesheet and includes reusable HTML.
+- Added side-by-side [demo comparisons](https://github.com/bensitu/bootstrap-custom/blob/v1.3.0/demo/index.html) for responsive gutters, horizontal stacks, floating labels and sticky table headers. Each example identifies its stylesheet and includes reusable HTML.
 
 ## [1.2.0] - 2026-12-12
 
 ### Added
 
-- Added [bootstrap-custom-overlay.min.css](dist/css/bootstrap-custom-overlay.min.css) for unmodified Bootstrap 4.6.x installations. Existing container widths stay intact. Add `.container-xxl` alongside `.container` to opt into wider layouts.
-- Added a [side-by-side layout comparison](demo/index.html), a GitHub Actions workflow for Pages deployment and a [jsDelivr example](examples/overlay.html) with the standard Bootstrap plugins.
+- Added [bootstrap-custom-overlay.min.css](https://github.com/bensitu/bootstrap-custom/blob/v1.2.0/dist/css/bootstrap-custom-overlay.min.css) for unmodified Bootstrap 4.6.x installations. Existing container widths stay intact. Add `.container-xxl` alongside `.container` to opt into wider layouts.
+- Added a [side-by-side layout comparison](https://github.com/bensitu/bootstrap-custom/blob/v1.2.0/demo/index.html), a GitHub Actions workflow for Pages deployment and a [jsDelivr example](https://github.com/bensitu/bootstrap-custom/blob/v1.2.0/examples/overlay.html) with the standard Bootstrap plugins.
 - Extended responsive sizing, viewport units, positioning, borders, visibility, font weight and text wrapping to `sm` through `xl`. These utilities now cover all seven responsive tiers through `xxxxl`.
 - Added font sizes `.fs-1` through `.fs-6` and their responsive variants, zero widths and heights, and minimum and maximum sizing utilities.
 - Added navbar expansion, responsive tables, dropdown alignment, horizontal list groups and modal sizes for `xxl`, `xxxl` and `xxxxl`.
@@ -87,10 +87,10 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 
 ### Changed
 
-- Limited `npm run dist` and `npm run dist:release` to extension assets and the local integrity manifest. Use `npm run dist:framework` to rebuild the bundled framework explicitly.
-- Rebuilt the bundled Bootstrap 4.6.2 CSS, JavaScript, plugins and source maps. Self-hosted deployments should refresh cached assets and use the new [SHA-384 hashes](dist/integrity.json). Official CDN files retain their own hashes.
+- Limited `npm run dist` and `npm run dist:release` to extension assets and the local integrity manifest. The separate `npm run dist:framework` command rebuilt the bundled framework.
+- Rebuilt the bundled Bootstrap 4.6.2 CSS, JavaScript, plugins and source maps and updated their [SHA-384 hashes](https://github.com/bensitu/bootstrap-custom/blob/v1.2.0/dist/integrity.json). Official CDN files retained their own hashes.
 - Switched the framework build from Node Sass to Dart Sass and separated framework and extension CSS output.
-- Isolated extension Sass settings from Bootstrap defaults. Use `$custom-border-radii` for numeric radii and matching ordered keys for custom breakpoint and container maps. See the [Sass integration guide](README.md#sass-integration).
+- Isolated extension Sass settings from Bootstrap defaults. Use `$custom-border-radii` for numeric radii and matching ordered keys for custom breakpoint and container maps. See the [Sass integration guide](https://github.com/bensitu/bootstrap-custom/blob/v1.2.0/README.md#sass-integration).
 
 ### Fixed
 
@@ -130,3 +130,11 @@ Bootstrap Custom is versioned independently of Bootstrap 4.6.X.
 - Added large-screen display, flex, float, spacing, sizing, positioning, border, visibility and text utilities.
 - Shipped optional border widths `.border-1` through `.border-5`, numeric radii `.rounded-1` through `.rounded-5` and the `.rounded-xl` and `.rounded-xxl` aliases.
 - Provided separate breakpoint and style Sass entry points, expanded and minified CSS, and source maps.
+
+[1.4.2]: https://github.com/bensitu/bootstrap-custom/releases/tag/v1.4.2
+[1.4.1]: https://github.com/bensitu/bootstrap-custom/releases/tag/v1.4.1
+[1.4.0]: https://github.com/bensitu/bootstrap-custom/releases/tag/v1.4.0
+[1.3.0]: https://github.com/bensitu/bootstrap-custom/releases/tag/v1.3.0
+[1.2.0]: https://github.com/bensitu/bootstrap-custom/releases/tag/v1.2.0
+[1.1.0]: https://github.com/bensitu/bootstrap-custom/releases/tag/1.1.0
+[1.0.0]: https://github.com/bensitu/bootstrap-custom/releases/tag/1.0.0
